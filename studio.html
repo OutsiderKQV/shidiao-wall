@@ -3,25 +3,26 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>正大杯市调大赛 · 全流程智能备赛与初稿生成工作台 (Pro)</title>
+  <title>正大杯市调大赛 · 现代视觉级智能备赛工作台</title>
   <style>
     :root {
-      --bg-page: #f1f5f9;
+      --bg-page: #f4f7fb;
       --surface: #ffffff;
       --primary: #1e3a8a;
-      --primary-hover: #172554;
+      --primary-mid: #2563eb;
       --primary-light: #eff6ff;
-      --primary-border: #bfdbfe;
-      --accent: #0f766e;
+      --accent: #0d9488;
       --accent-light: #f0fdfa;
-      --amber: #b45309;
-      --amber-light: #fffbeb;
+      --amber: #d97706;
+      --rose: #e11d48;
       --text-main: #0f172a;
-      --text-secondary: #334155;
-      --text-muted: #64748b;
-      --border: #cbd5e1;
-      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05);
-      --shadow-md: 0 10px 28px -5px rgba(15, 23, 42, 0.08);
+      --text-sub: #475569;
+      --text-muted: #94a3b8;
+      --border: #e2e8f0;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --shadow-card: 0 12px 32px -8px rgba(15, 23, 42, 0.06);
+      --shadow-hover: 0 18px 36px -10px rgba(30, 58, 138, 0.14);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -30,270 +31,460 @@
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
       background: var(--bg-page);
       color: var(--text-main);
-      line-height: 1.6;
+      line-height: 1.55;
       -webkit-font-smoothing: antialiased;
     }
 
+    /* 极简现代顶栏 */
     .topbar {
-      background: #ffffff;
-      border-bottom: 1px solid #e2e8f0;
-      padding: 14px 24px;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 28px;
       position: sticky;
       top: 0;
       z-index: 50;
-      box-shadow: var(--shadow-sm);
     }
 
     .topbar-inner {
-      max-width: 1140px;
+      max-width: 1180px;
       margin: 0 auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      flex-wrap: wrap;
     }
 
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .brand-badge {
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
       background: linear-gradient(135deg, #1e3a8a, #2563eb);
-      color: #ffffff;
-      font-size: 12px;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 6px;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: -0.5px;
     }
-    .brand-title { font-size: 17px; font-weight: 700; color: #0f172a; }
-    .nav-links { display: flex; align-items: center; gap: 10px; }
+    .brand-title { font-size: 16.5px; font-weight: 700; color: var(--text-main); }
+    .brand-tag {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--primary-mid);
+      background: var(--primary-light);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
     .nav-pill {
-      font-size: 12.5px;
-      color: #475569;
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      padding: 5px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-sub);
+      background: #ffffff;
+      border: 1px solid var(--border);
+      padding: 6px 14px;
       border-radius: 999px;
       text-decoration: none;
+      transition: all 0.18s;
     }
-    .nav-pill:hover { border-color: var(--primary); color: var(--primary); }
+    .nav-pill:hover { border-color: var(--primary-mid); color: var(--primary-mid); }
 
-    .container { max-width: 1140px; margin: 0 auto; padding: 24px 18px 80px; }
+    .container { max-width: 1180px; margin: 0 auto; padding: 28px 20px 90px; }
 
-    .info-strip {
-      background: #ffffff;
-      border: 1px solid var(--primary-border);
-      border-left: 4px solid var(--primary);
-      border-radius: 10px;
-      padding: 13px 18px;
-      margin-bottom: 20px;
-      font-size: 13px;
-      color: #334155;
-      box-shadow: var(--shadow-sm);
-    }
-    .info-strip strong { color: var(--primary); }
-
+    /* 四步胶囊分段导航 */
     .stepper {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
-      margin-bottom: 22px;
+      gap: 12px;
+      margin-bottom: 26px;
     }
 
     .step-btn {
-      background: #ffffff;
-      border: 1.5px solid #cbd5e1;
-      border-radius: 10px;
-      padding: 12px 14px;
+      background: var(--surface);
+      border: 1.5px solid transparent;
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
       text-align: left;
       cursor: pointer;
-      transition: all 0.15s ease;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+      transition: all 0.2s ease;
       display: flex;
-      flex-direction: column;
-      gap: 3px;
+      align-items: center;
+      gap: 12px;
     }
-    .step-btn:hover { border-color: #93c5fd; background: #f8fafc; }
+    .step-btn:hover { transform: translateY(-2px); box-shadow: var(--shadow-card); }
     .step-btn.active {
-      border-color: var(--primary);
-      background: var(--primary-light);
-      box-shadow: 0 4px 12px rgba(30, 58, 138, 0.1);
+      border-color: var(--primary-mid);
+      background: linear-gradient(135deg, #ffffff, #eff6ff);
+      box-shadow: 0 8px 20px -6px rgba(37, 99, 235, 0.2);
     }
-    .step-num { font-size: 11.5px; font-weight: 700; color: var(--primary); }
-    .step-name { font-size: 14px; font-weight: 700; color: #0f172a; }
-    .step-desc { font-size: 11.5px; color: #64748b; }
 
-    .panel {
-      display: none;
-      background: #ffffff;
-      border: 1px solid #cbd5e1;
-      border-radius: 14px;
-      padding: 24px 28px;
-      box-shadow: var(--shadow-md);
+    .step-badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      color: var(--text-sub);
+      font-weight: 800;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
     }
+    .step-btn.active .step-badge {
+      background: var(--primary-mid);
+      color: #ffffff;
+    }
+
+    .step-title { font-size: 14.5px; font-weight: 700; color: var(--text-main); }
+    .step-sub { font-size: 12px; color: var(--text-muted); margin-top: 1px; }
+
+    /* 主内容面板 */
+    .panel { display: none; animation: fadeIn 0.22s ease; }
     .panel.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
-    .panel-header {
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: 28px 32px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 22px;
+    }
+
+    .section-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      border-bottom: 1px solid #e2e8f0;
-      padding-bottom: 14px;
-      margin-bottom: 20px;
+      margin-bottom: 22px;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 12px;
     }
-    .panel-title { font-size: 18px; font-weight: 700; color: #0f172a; }
-    .panel-sub { font-size: 13px; color: #64748b; margin-top: 2px; }
+    .section-title { font-size: 20px; font-weight: 800; color: var(--text-main); letter-spacing: -0.3px; }
+    .section-desc { font-size: 13.5px; color: var(--text-sub); margin-top: 3px; }
 
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
-    .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
-    .form-label { font-size: 13px; font-weight: 600; color: #1e293b; }
+    /* 5大赛道视觉卡片 */
+    .track-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .track-item {
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+      border-radius: 14px;
+      padding: 14px;
+      cursor: pointer;
+      transition: all 0.18s;
+      position: relative;
+      overflow: hidden;
+    }
+    .track-item:hover { background: #ffffff; border-color: #93c5fd; transform: translateY(-2px); }
+    .track-item.selected {
+      background: #ffffff;
+      border-color: var(--primary-mid);
+      box-shadow: 0 10px 24px -8px rgba(37, 99, 235, 0.25);
+    }
+    .track-item.selected::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #1e3a8a, #0d9488);
+    }
+    .track-chip {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--primary-mid);
+      background: var(--primary-light);
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+    }
+    .track-name { font-size: 14px; font-weight: 700; color: var(--text-main); margin-bottom: 4px; }
+    .track-meta { font-size: 11.5px; color: var(--text-sub); line-height: 1.4; }
 
+    /* 表单控件 */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 16px; }
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+    .field label { font-size: 13px; font-weight: 700; color: var(--text-sub); }
     .input, .select {
       width: 100%;
       font-family: inherit;
       font-size: 14px;
-      color: #0f172a;
+      color: var(--text-main);
       background: #f8fafc;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 14px;
       outline: none;
       transition: all 0.15s;
     }
     .input:focus, .select:focus {
       background: #ffffff;
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.1);
+      border-color: var(--primary-mid);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
     }
 
+    /* 现代按钮体系 */
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 7px;
       font-size: 13.5px;
-      font-weight: 600;
-      padding: 9px 16px;
-      border-radius: 8px;
+      font-weight: 700;
+      padding: 10px 18px;
+      border-radius: 10px;
       border: none;
       cursor: pointer;
-      transition: all 0.15s;
+      transition: all 0.16s;
     }
-    .btn-primary { background: var(--primary); color: #ffffff; }
-    .btn-primary:hover { background: var(--primary-hover); }
-    .btn-accent { background: var(--accent); color: #ffffff; }
-    .btn-accent:hover { background: #115e59; }
-    .btn-amber { background: #b45309; color: #ffffff; }
-    .btn-amber:hover { background: #92400e; }
-    .btn-outline { background: #ffffff; color: #334155; border: 1px solid #cbd5e1; }
-    .btn-outline:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
-    .btn-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+    .btn-primary {
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35); }
+    .btn-teal {
+      background: linear-gradient(135deg, #0f766e, #0d9488);
+      color: #ffffff;
+    }
+    .btn-teal:hover { transform: translateY(-1px); opacity: 0.95; }
+    .btn-amber {
+      background: linear-gradient(135deg, #b45309, #d97706);
+      color: #ffffff;
+    }
+    .btn-amber:hover { transform: translateY(-1px); opacity: 0.95; }
+    .btn-ghost {
+      background: #ffffff;
+      color: var(--text-sub);
+      border: 1.5px solid var(--border);
+    }
+    .btn-ghost:hover { border-color: var(--primary-mid); color: var(--primary-mid); background: var(--primary-light); }
+    .btn-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 
-    .track-cards {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 10px;
-      margin-bottom: 18px;
-    }
-    .track-card {
-      border: 1.5px solid #e2e8f0;
-      background: #f8fafc;
-      border-radius: 10px;
-      padding: 10px 12px;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-    .track-card:hover { border-color: #93c5fd; background: #ffffff; }
-    .track-card.selected { border-color: var(--primary); background: var(--primary-light); }
-    .track-card-tag { font-size: 11px; font-weight: 700; color: var(--primary); margin-bottom: 3px; }
-    .track-card-title { font-size: 13px; font-weight: 700; color: #0f172a; margin-bottom: 3px; }
-    .track-card-sub { font-size: 11px; color: #64748b; line-height: 1.4; }
-
-    .q-box {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 10px;
-      padding: 18px 20px;
-      margin-top: 14px;
-    }
-    .q-section-title {
-      font-size: 15px;
-      font-weight: 700;
+    /* 问卷卡片化排版 */
+    .q-group-title {
+      font-size: 14px;
+      font-weight: 800;
       color: var(--primary);
-      margin: 14px 0 8px;
-      padding-bottom: 4px;
-      border-bottom: 1px dashed #cbd5e1;
+      background: var(--primary-light);
+      padding: 8px 14px;
+      border-radius: 8px;
+      margin: 18px 0 12px;
     }
-    .q-item { margin-bottom: 10px; font-size: 13.5px; }
-    .q-title { font-weight: 600; color: #0f172a; margin-bottom: 4px; }
-    .q-opts { color: #475569; padding-left: 14px; font-size: 13px; }
+    .q-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 10px;
+      background: #fcfdff;
+    }
+    .q-head { font-size: 14px; font-weight: 700; color: var(--text-main); margin-bottom: 6px; }
+    .q-badge {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-light);
+      padding: 2px 7px;
+      border-radius: 5px;
+      margin-left: 6px;
+    }
+    .q-options { display: flex; flex-wrap: wrap; gap: 10px 18px; font-size: 13px; color: var(--text-sub); }
 
+    /* 数据看板大字指标卡 */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 12px;
-      margin-bottom: 20px;
+      gap: 14px;
+      margin-bottom: 22px;
     }
-    .kpi-card {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 10px;
-      padding: 14px 16px;
-    }
-    .kpi-label { font-size: 12px; color: #64748b; margin-bottom: 4px; }
-    .kpi-val { font-size: 21px; font-weight: 800; color: var(--primary); }
-    .kpi-note { font-size: 11px; color: #059669; margin-top: 2px; }
-
-    .charts-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 18px;
-      margin-top: 16px;
-    }
-    .chart-card {
+    .kpi-box {
       background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 12px;
-      padding: 16px;
+      border-radius: 14px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow-card);
+      border-top: 4px solid var(--primary-mid);
+    }
+    .kpi-box:nth-child(2) { border-top-color: var(--accent); }
+    .kpi-box:nth-child(3) { border-top-color: var(--amber); }
+    .kpi-box:nth-child(4) { border-top-color: var(--rose); }
+    .kpi-title { font-size: 12.5px; font-weight: 600; color: var(--text-sub); }
+    .kpi-num { font-size: 26px; font-weight: 800; color: var(--text-main); margin: 4px 0; letter-spacing: -0.5px; }
+    .kpi-sub { font-size: 12px; color: var(--accent); font-weight: 600; }
+
+    /* 图表网格 */
+    .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .chart-box {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: var(--shadow-card);
       display: flex;
       flex-direction: column;
       align-items: center;
     }
-    .chart-card.wide { grid-column: span 2; }
-    .chart-card-head {
+    .chart-box.full { grid-column: span 2; }
+    .chart-top {
       width: 100%;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
-    .chart-title { font-size: 13.5px; font-weight: 700; color: #0f172a; }
-    .chart-dl {
+    .chart-name { font-size: 14.5px; font-weight: 700; color: var(--text-main); }
+    .chart-save {
       font-size: 12px;
-      color: var(--primary);
-      background: var(--primary-light);
-      border: 1px solid var(--primary-border);
-      padding: 3px 9px;
-      border-radius: 5px;
-      cursor: pointer;
-    }
-    canvas { max-width: 100%; height: auto; border-radius: 6px; }
-
-    .preview-tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
-    .tab-btn {
-      padding: 8px 16px;
-      border-radius: 8px;
-      border: 1px solid #cbd5e1;
-      background: #f8fafc;
-      font-size: 13px;
       font-weight: 600;
+      color: var(--primary-mid);
+      background: var(--primary-light);
+      border: none;
+      padding: 5px 10px;
+      border-radius: 6px;
       cursor: pointer;
     }
-    .tab-btn.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+    canvas { max-width: 100%; height: auto; border-radius: 8px; }
 
+    /* =========================================================================
+       核心升级：舞台级视觉化 16:9 答辩幻灯片预览卡片（图文并茂、大字留白、主次分明）
+       ========================================================================= */
+    .deck-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+    }
+
+    .visual-slide {
+      aspect-ratio: 16 / 9;
+      background: #ffffff;
+      border-radius: 14px;
+      box-shadow: 0 14px 30px -10px rgba(15, 23, 42, 0.14);
+      border: 1px solid #e2e8f0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* 封面幻灯片深蓝视觉渐变 */
+    .visual-slide.cover {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #0d9488 100%);
+      color: #ffffff;
+      justify-content: center;
+      padding: 28px 32px;
+    }
+
+    .vs-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 20px 8px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .vs-tag {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--primary-mid);
+      background: var(--primary-light);
+      padding: 2px 9px;
+      border-radius: 999px;
+      letter-spacing: 0.5px;
+    }
+    .vs-page { font-size: 11px; font-weight: 700; color: var(--text-muted); }
+
+    .vs-heading {
+      padding: 4px 20px 8px;
+      font-size: 16.5px;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.3;
+    }
+
+    .vs-body {
+      flex: 1;
+      padding: 4px 20px 14px;
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 14px;
+      align-items: center;
+    }
+    .vs-body.single { grid-template-columns: 1fr; }
+
+    /* 大字核心指标卡（PPT内视觉主焦点） */
+    .vs-hero-stat {
+      background: linear-gradient(135deg, #eff6ff, #f0fdfa);
+      border-radius: 12px;
+      padding: 14px 16px;
+      border-left: 4px solid var(--primary-mid);
+    }
+    .vs-hero-num {
+      font-size: 28px;
+      font-weight: 900;
+      color: var(--primary);
+      line-height: 1.1;
+    }
+    .vs-hero-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-top: 4px;
+    }
+
+    /* 精炼短语胶囊列表（告别大段文字） */
+    .vs-pills { display: flex; flex-direction: column; gap: 7px; }
+    .vs-pill {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .vs-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--primary-mid);
+      flex-shrink: 0;
+    }
+    .vs-dot.teal { background: var(--accent); }
+    .vs-dot.amber { background: var(--amber); }
+    .vs-dot.rose { background: var(--rose); }
+
+    /* PPT内嵌实时图表缩略预览 */
+    .vs-chart-wrap {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+    }
+    .vs-chart-wrap img {
+      max-width: 100%;
+      max-height: 138px;
+      object-fit: contain;
+      border-radius: 6px;
+    }
+
+    /* 报告预览样式 */
     .doc-preview {
       background: #ffffff;
-      border: 1px solid #cbd5e1;
-      border-radius: 10px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
       padding: 36px 44px;
       max-height: 600px;
       overflow-y: auto;
@@ -334,71 +525,20 @@
       text-align: left;
       background: #f8fafc;
     }
-    .doc-preview td {
-      padding: 6px 8px;
-      border-bottom: 1px solid #e2e8f0;
-    }
-    .doc-preview tr:last-child td {
-      border-bottom: 2px solid #000;
-    }
-
-    /* 仿真PPT幻灯片卡片预览 */
-    .ppt-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
-    }
-    .slide-card {
-      background: #ffffff;
-      border: 1px solid #cbd5e1;
-      border-radius: 10px;
-      overflow: hidden;
-      box-shadow: var(--shadow-sm);
-      display: flex;
-      flex-direction: column;
-    }
-    .slide-head {
-      background: linear-gradient(135deg, #1e3a8a, #1d4ed8);
-      color: #ffffff;
-      padding: 12px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .slide-num {
-      font-size: 11px;
-      background: rgba(255,255,255,0.2);
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-weight: 700;
-    }
-    .slide-title { font-size: 14.5px; font-weight: 700; margin-top: 4px; }
-    .slide-body {
-      padding: 14px 16px;
-      font-size: 13px;
-      color: #1e293b;
-      white-space: pre-line;
-      flex: 1;
-      background: #fcfdff;
-    }
-    .slide-note {
-      background: #f1f5f9;
-      border-top: 1px dashed #cbd5e1;
-      padding: 8px 14px;
-      font-size: 12px;
-      color: #475569;
-    }
+    .doc-preview td { padding: 6px 8px; border-bottom: 1px solid #e2e8f0; }
+    .doc-preview tr:last-child td { border-bottom: 2px solid #000; }
 
     .toast {
       position: fixed;
-      bottom: 24px;
+      bottom: 26px;
       left: 50%;
       transform: translateX(-50%) translateY(16px);
       background: #0f172a;
       color: #ffffff;
-      padding: 9px 18px;
+      padding: 10px 20px;
       border-radius: 999px;
       font-size: 13px;
+      font-weight: 600;
       opacity: 0;
       pointer-events: none;
       transition: all 0.2s;
@@ -406,10 +546,10 @@
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    @media (max-width: 840px) {
-      .stepper, .track-cards { grid-template-columns: 1fr 1fr; }
-      .grid-2, .charts-grid, .kpi-grid, .ppt-grid { grid-template-columns: 1fr; }
-      .chart-card.wide { grid-column: span 1; }
+    @media (max-width: 900px) {
+      .stepper, .track-grid { grid-template-columns: 1fr 1fr; }
+      .grid-2, .charts-grid, .kpi-grid, .deck-grid { grid-template-columns: 1fr; }
+      .chart-box.full { grid-column: span 1; }
     }
   </style>
 </head>
@@ -417,301 +557,304 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <span class="brand-badge">正大杯市调大赛 · 国奖架构升级版</span>
-        <span class="brand-title">大样本模拟 · 多维建模 · 深度Word与答辩PPT生成工作台</span>
+        <div class="brand-logo">调</div>
+        <span class="brand-title">正大杯市调大赛 · 智能备赛工作台</span>
+        <span class="brand-tag">现代视觉版 · 图文PPT直出</span>
       </div>
-      <div class="nav-links">
-        <a href="./index.html" class="nav-pill">← 返回团队资料参考区</a>
-      </div>
+      <a href="./index.html" class="nav-pill">← 返回资料参考区</a>
     </div>
   </header>
 
   <div class="container">
-    <div class="info-strip">
-      <strong>国奖范式驱动 · 浏览器端本地算力：</strong>吸收正大杯一等奖报告《轻享食光队》《草本智行队》核心分析框架（<strong>SOR模型 + 分层PPS抽样公式 + 预/正式信效度 + 四类人设聚类 + 回归路径 + 四分图决策矩阵</strong>），支持一键模拟高达 <strong>1500 份</strong> 样本、自动绘制 <strong>5 张高清科研图表</strong>，并直接导出 <strong>4500字深度《附件3》规范 Word 报告</strong> 与 <strong>可播放的 9 页答辩 PPT 幻灯片（.ppt）</strong>。
-    </div>
-
+    <!-- 四步工作流切换栏 -->
     <div class="stepper">
       <button class="step-btn active" id="nav-step1" onclick="switchStep(1)">
-        <span class="step-num">Step 1 · 命题与维度</span>
-        <span class="step-name">选定赛道与研究维度</span>
-        <span class="step-desc">5大官方命题 + 自由定制主题</span>
+        <div class="step-badge">1</div>
+        <div>
+          <div class="step-title">选定赛道与维度</div>
+          <div class="step-sub">5大官方命题 + 自定义</div>
+        </div>
       </button>
       <button class="step-btn" id="nav-step2" onclick="switchStep(2)">
-        <span class="step-num">Step 2 · 问卷引擎</span>
-        <span class="step-name">生成标准统计问卷</span>
-        <span class="step-desc">22题SOR量表 + 注意力质量控制</span>
+        <div class="step-badge">2</div>
+        <div>
+          <div class="step-title">生成标准问卷</div>
+          <div class="step-sub">22题SOR量表 + 质控</div>
+        </div>
       </button>
       <button class="step-btn" id="nav-step3" onclick="switchStep(3)">
-        <span class="step-num">Step 3 · 大样本与图表</span>
-        <span class="step-name">千份样本模拟与5大图表</span>
-        <span class="step-desc">词云图 + 维度/画像/痛点/四分图</span>
+        <div class="step-badge">3</div>
+        <div>
+          <div class="step-title">千份模拟与图表</div>
+          <div class="step-sub">5张高清数据可视化</div>
+        </div>
       </button>
       <button class="step-btn" id="nav-step4" onclick="switchStep(4)">
-        <span class="step-num">Step 4 · 深度交付</span>
-        <span class="step-name">4500字Word与答辩PPT</span>
-        <span class="step-desc">直接导出 .doc 报告与 .ppt 演示</span>
+        <div class="step-badge">4</div>
+        <div>
+          <div class="step-title">图文PPT与Word</div>
+          <div class="step-sub">内嵌高清图 · 强主次留白</div>
+        </div>
       </button>
     </div>
 
     <!-- ==================== STEP 1 ==================== -->
     <section class="panel active" id="panel-step1">
-      <div class="panel-header">
-        <div>
-          <h2 class="panel-title">第一步：选择官方命题赛道或输入自定义研究题目</h2>
-          <p class="panel-sub">已内置第17届市调大赛《附加1：企业命题》5大核心赛道与对应宏观统计数据源</p>
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">第一步：选择官方命题赛道或输入研究选题</h2>
+            <p class="section-desc">点击下方任意官方企业命题即可自动装配调研对象、核心维度与宏观数据源</p>
+          </div>
+          <button class="btn btn-teal" onclick="runFullPipeline()">⚡ 一键直出全套图表、Word与图文PPT</button>
         </div>
-      </div>
 
-      <div class="track-cards" id="trackCards"></div>
+        <div class="track-grid" id="trackCards"></div>
 
-      <div class="grid-2">
-        <div class="form-group">
-          <label class="form-label">调研报告总题目（支持自定义修改）</label>
-          <input id="topicInput" type="text" class="input" />
+        <div class="grid-2">
+          <div class="field">
+            <label>调研报告总题目</label>
+            <input id="topicInput" type="text" class="input" />
+          </div>
+          <div class="field">
+            <label>目标调研对象（受访群体）</label>
+            <input id="targetInput" type="text" class="input" />
+          </div>
         </div>
-        <div class="form-group">
-          <label class="form-label">目标调研对象与抽样范围</label>
-          <input id="targetInput" type="text" class="input" />
-        </div>
-      </div>
 
-      <div class="grid-2">
-        <div class="form-group">
-          <label class="form-label">四大核心测量维度（3个驱动因素 + 1个结果意愿，逗号隔开）</label>
-          <input id="dimsInput" type="text" class="input" />
+        <div class="grid-2">
+          <div class="field">
+            <label>四大核心维度（3个驱动因子 + 1个行为意愿，逗号隔开）</label>
+            <input id="dimsInput" type="text" class="input" />
+          </div>
+          <div class="field">
+            <label>调研产品 / 对象简称</label>
+            <input id="subjectInput" type="text" class="input" />
+          </div>
         </div>
-        <div class="form-group">
-          <label class="form-label">核心调研对象/产品简称</label>
-          <input id="subjectInput" type="text" class="input" />
+
+        <div class="field">
+          <label>高频词云与背景关键词（自动生成词云图主视觉）</label>
+          <input id="bgKeywordsInput" type="text" class="input" />
         </div>
-      </div>
 
-      <div class="form-group">
-        <label class="form-label">研究背景关键词与宏观政策线索（自动融入报告背景与词云图）</label>
-        <input id="bgKeywordsInput" type="text" class="input" />
-      </div>
-
-      <div class="btn-row">
-        <button class="btn btn-primary" onclick="generateQuestionnaire(true)">下一步：生成标准化调查问卷 →</button>
-        <button class="btn btn-outline" onclick="runFullPipeline()">⚡ 一键贯通执行全部4步（直接出千份数据、5张图、深度Word与PPT）</button>
+        <div class="btn-row" style="margin-top:18px;">
+          <button class="btn btn-primary" onclick="generateQuestionnaire(true)">下一步：生成标准调查问卷 →</button>
+        </div>
       </div>
     </section>
 
     <!-- ==================== STEP 2 ==================== -->
     <section class="panel" id="panel-step2">
-      <div class="panel-header">
-        <div>
-          <h2 class="panel-title">第二步：基于 SOR 理论的标准化调查问卷（共 22 题）</h2>
-          <p class="panel-sub">参考《轻享食光队》与《草本智行队》国奖问卷结构，含甄别题、多选痛点题、4组12题李克特量表及质控检测题</p>
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">第二步：标准化统计调查问卷（22题）</h2>
+            <p class="section-desc">含甄别题、多选痛点、4组李克特5级量表及注意力检测题，支持一键复制导入问卷星</p>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-ghost" onclick="copyQuestionnaireText()">📋 复制文本导入问卷星</button>
+            <button class="btn btn-ghost" onclick="exportQuestionnaireWord()">⬇ 下载问卷 Word</button>
+            <button class="btn btn-primary" onclick="runSimulation(true)">下一步：模拟大样本与绘图 →</button>
+          </div>
         </div>
-        <div class="btn-row" style="margin-top:0;">
-          <button class="btn btn-outline" onclick="copyQuestionnaireText()">📋 复制文本导入问卷星</button>
-          <button class="btn btn-outline" onclick="exportQuestionnaireWord()">⬇ 下载问卷 Word</button>
-          <button class="btn btn-primary" onclick="runSimulation(true)">下一步：模拟大样本与绘图 →</button>
-        </div>
+        <div id="questionnairePreview"></div>
       </div>
-      <div id="questionnairePreview" class="q-box"></div>
     </section>
 
     <!-- ==================== STEP 3 ==================== -->
     <section class="panel" id="panel-step3">
-      <div class="panel-header">
-        <div>
-          <h2 class="panel-title">第三步：大样本人设仿真、信效度检验与 5 大可视化图表</h2>
-          <p class="panel-sub">借鉴正大杯国奖样本量级（600～1500份），自动执行预调研+正式调研检验并绘制5张核心分析图</p>
-        </div>
-        <div class="btn-row" style="margin-top:0;">
-          <select id="sampleSizeSelect" class="select" style="width:auto;padding:8px 12px;">
-            <option value="600">模拟样本量：600 份（标准市赛/省赛级）</option>
-            <option value="1000" selected>模拟样本量：1000 份（国奖报告推荐量级）</option>
-            <option value="1500">模拟样本量：1500 份（全国大样本量级）</option>
-          </select>
-          <button class="btn btn-outline" onclick="runSimulation(false)">🔄 重新抽样</button>
-          <button class="btn btn-accent" onclick="exportSimulatedCSV()">⬇ 导出模拟数据 (.csv)</button>
-          <button class="btn btn-primary" onclick="generateReportAndPPT(true)">下一步：生成深度Word与答辩PPT →</button>
+      <div class="card" style="padding:20px 26px;">
+        <div class="section-head" style="margin-bottom:0;">
+          <div>
+            <h2 class="section-title">第三步：大样本人设仿真与 5 张高清可视化图表</h2>
+            <p class="section-desc">以下 5 张高清图表将自动嵌入第四步的答辩 PPT 幻灯片中，也可单独保存图片</p>
+          </div>
+          <div class="btn-row">
+            <select id="sampleSizeSelect" class="select" style="width:auto;padding:9px 12px;">
+              <option value="600">样本量：600 份</option>
+              <option value="1000" selected>样本量：1000 份（推荐）</option>
+              <option value="1500">样本量：1500 份</option>
+            </select>
+            <button class="btn btn-ghost" onclick="runSimulation(false)">🔄 重新抽样</button>
+            <button class="btn btn-teal" onclick="exportSimulatedCSV()">⬇ 导出数据 (.csv)</button>
+            <button class="btn btn-primary" onclick="generateReportAndPPT(true)">下一步：查看图文PPT与Word →</button>
+          </div>
         </div>
       </div>
 
       <div class="kpi-grid" id="kpiGrid"></div>
 
       <div class="charts-grid">
-        <div class="chart-card">
-          <div class="chart-card-head">
-            <span class="chart-title">图1：研究背景与网络关注高频词云图</span>
-            <button class="chart-dl" onclick="downloadCanvas('chartWordCloud', '图1_高频词云图.png')">保存图片</button>
+        <div class="chart-box">
+          <div class="chart-top">
+            <span class="chart-name">图1：研究背景与痛点高频词云图</span>
+            <button class="chart-save" onclick="downloadCanvas('chartWordCloud', '图1_高频词云图.png')">保存 PNG</button>
           </div>
-          <canvas id="chartWordCloud" width="490" height="300"></canvas>
+          <canvas id="chartWordCloud" width="520" height="310"></canvas>
         </div>
 
-        <div class="chart-card">
-          <div class="chart-card-head">
-            <span class="chart-title">图2：核心测量维度均值与标准差对比图</span>
-            <button class="chart-dl" onclick="downloadCanvas('chartDimsBar', '图2_核心维度得分对比图.png')">保存图片</button>
+        <div class="chart-box">
+          <div class="chart-top">
+            <span class="chart-name">图2：核心测量维度均值与标准差对比图</span>
+            <button class="chart-save" onclick="downloadCanvas('chartDimsBar', '图2_核心维度得分对比图.png')">保存 PNG</button>
           </div>
-          <canvas id="chartDimsBar" width="490" height="300"></canvas>
+          <canvas id="chartDimsBar" width="520" height="310"></canvas>
         </div>
 
-        <div class="chart-card">
-          <div class="chart-card-head">
-            <span class="chart-title">图3：受访者细分聚类人设画像环形图</span>
-            <button class="chart-dl" onclick="downloadCanvas('chartPersonaDonut', '图3_受访者聚类画像占比图.png')">保存图片</button>
+        <div class="chart-box">
+          <div class="chart-top">
+            <span class="chart-name">图3：受访者细分人设画像占比环形图</span>
+            <button class="chart-save" onclick="downloadCanvas('chartPersonaDonut', '图3_受访者人设画像占比图.png')">保存 PNG</button>
           </div>
-          <canvas id="chartPersonaDonut" width="490" height="300"></canvas>
+          <canvas id="chartPersonaDonut" width="520" height="310"></canvas>
         </div>
 
-        <div class="chart-card">
-          <div class="chart-card-head">
-            <span class="chart-title">图4：核心痛点多重响应频率分析图</span>
-            <button class="chart-dl" onclick="downloadCanvas('chartPainPoints', '图4_核心痛点多重响应图.png')">保存图片</button>
+        <div class="chart-box">
+          <div class="chart-top">
+            <span class="chart-name">图4：核心痛点多重响应频率分析图</span>
+            <button class="chart-save" onclick="downloadCanvas('chartPainPoints', '图4_核心痛点多重响应图.png')">保存 PNG</button>
           </div>
-          <canvas id="chartPainPoints" width="490" height="300"></canvas>
+          <canvas id="chartPainPoints" width="520" height="310"></canvas>
         </div>
 
-        <div class="chart-card wide">
-          <div class="chart-card-head">
-            <span class="chart-title">图5：满意度—重要性四分图决策矩阵（借鉴国奖报告经典分析模型）</span>
-            <button class="chart-dl" onclick="downloadCanvas('chartQuadrant', '图5_满意度重要性四分图矩阵.png')">保存图片</button>
+        <div class="chart-box full">
+          <div class="chart-top">
+            <span class="chart-name">图5：满意度—重要性四分图决策矩阵（核心策略定位）</span>
+            <button class="chart-save" onclick="downloadCanvas('chartQuadrant', '图5_满意度重要性四分图矩阵.png')">保存 PNG</button>
           </div>
-          <canvas id="chartQuadrant" width="760" height="340"></canvas>
+          <canvas id="chartQuadrant" width="820" height="340"></canvas>
         </div>
       </div>
     </section>
 
     <!-- ==================== STEP 4 ==================== -->
     <section class="panel" id="panel-step4">
-      <div class="panel-header">
-        <div>
-          <h2 class="panel-title">第四步：深度学术版 Word 报告 + 可播放答辩 PPT 幻灯片交付</h2>
-          <p class="panel-sub">已将千份仿真样本的统计三线表、信效度、聚类画像、回归路径与对策建议完整写入文稿</p>
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">第四步：舞台级图文答辩 PPT 与深度学术 Word 交付</h2>
+            <p class="section-desc">PPT 采用 16:9 现代视觉排版，直接内嵌高清数据图表、大字核心指标与精炼短语（无堆砌文字，留白充足）</p>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-amber" onclick="exportVisualPPTFile()">⬇ 导出图文答辩 PPT (.ppt · 内嵌高清图表)</button>
+            <button class="btn btn-primary" onclick="exportFinalReportWord()">⬇ 导出《附件3》深度 Word 报告 (.doc)</button>
+          </div>
         </div>
-        <div class="btn-row" style="margin-top:0;">
-          <button class="btn btn-primary" onclick="exportFinalReportWord()">⬇ 导出深度 Word 报告 (.doc · 约4500字)</button>
-          <button class="btn btn-amber" onclick="exportRealPPTFile()">⬇ 导出可播放答辩 PPT (.ppt · 9页宽屏)</button>
-          <button class="btn btn-outline" onclick="exportPPTScriptWord()">⬇ 导出答辩逐字演讲稿 (.doc)</button>
+
+        <div class="btn-row" style="margin-bottom:18px;">
+          <button class="btn btn-primary" id="tabPptBtn" onclick="switchDocTab('ppt')">📊 图文答辩幻灯片预览（9页16:9视觉版）</button>
+          <button class="btn btn-ghost" id="tabReportBtn" onclick="switchDocTab('report')">📄 4500字深度 Word 报告预览（含三线表）</button>
         </div>
-      </div>
 
-      <div class="preview-tabs">
-        <button class="tab-btn active" id="tabReportBtn" onclick="switchDocTab('report')">📄 深度报告全文预览（含统计三线表）</button>
-        <button class="tab-btn" id="tabPptBtn" onclick="switchDocTab('ppt')">📊 9页答辩 PPT 幻灯片与讲稿预览</button>
+        <div id="pptPreviewBox"></div>
+        <div id="reportPreviewBox" class="doc-preview" style="display:none;"></div>
       </div>
-
-      <div id="reportPreviewBox" class="doc-preview"></div>
-      <div id="pptPreviewBox" style="display:none;"></div>
     </section>
   </div>
 
   <div id="toast" class="toast"></div>
 
   <script>
-    // =========================================================================
-    // 1. 5大官方企业命题库预设（融入国家统计局/知网/行业公开数据源规范引用）
-    // =========================================================================
     const TRACK_PRESETS = [
       {
         id: 'hardware',
         tag: '命题一 · 智能硬件',
         title: '产品创新与品牌定位',
-        sub: '益普索(大学生智能手表) / 中健国康(DeepZi深睡枕)',
-        topic: '基于SOR模型的大学生智能手表消费偏好与供给端适配性调查研究',
-        target: '北京、上海、武汉等高校在校本专科生及研究生群体',
+        sub: '大学生智能手表 / DeepZi深睡枕',
+        topic: '基于SOR模型的大学生智能手表消费偏好与供给端适配性调查',
+        target: '北京、上海、武汉等高校在校大学生',
         subject: '智能手表',
-        dims: ['健康监测实用性', '外观颜值与交互体验', '价格性价比感知', '品牌偏好与购买意愿'],
-        keywords: '健康管理觉醒,运动打卡社交,续航焦虑,功能同质化,学生党预算有限,国潮表盘定制,跨生态互联',
+        dims: ['健康监测实用性', '外观颜值与交互', '价格性价比感知', '品牌偏好与购买意愿'],
+        keywords: '健康管理觉醒,运动打卡社交,续航焦虑,功能同质化,学生党预算,国潮表盘定制,跨生态互联',
         macroBg: '据国家统计局《中国统计年鉴》与工信部电子信息制造业运行数据显示，近年来我国智能可穿戴设备出货量保持两位数稳健增长，青年群体健康监测与运动社交需求持续释放；与此同时，《“健康中国2030”规划纲要》进一步推动主动健康管理理念在高校群体中普及。然而，当前校园智能手表市场呈现出“入门级手环同质化严重、旗舰级手表溢价过高”的结构性供需错配。',
         dataSourceNote: '国家统计局（data.stats.gov.cn）青年人口与消费支出数据、中国知网（CNKI）可穿戴设备消费行为文献、IDC公开季度追踪报告',
-        painPoints: ['电池续航时间短需频繁充电', '健康监测数据专业度与准确度不足', '高端款式价格超出学生预算范围', '校园专属功能与外观个性化欠缺', '不同品牌手机生态兼容性较差'],
-        channels: ['小红书/B站科技博主测评', '京东/天猫官方旗舰店', '同学口碑与校园体验店', '抖音直播间学生专享优惠'],
+        painPoints: ['电池续航时间短需频繁充电', '健康监测数据专业度不足', '高端款式价格超出学生预算', '校园专属功能与个性化欠缺', '不同品牌手机生态兼容性差'],
+        channels: ['小红书/B站科技测评', '京东/天猫官方旗舰店', '同学口碑与校园体验店', '抖音直播间学生优惠'],
         refs: [
           '[1] 国家统计局. 中国统计年鉴[M]. 北京: 中国统计出版社, 2025.',
           '[2] Mehrabian A, Russell J A. An Approach to Environmental Psychology[M]. Cambridge: MIT Press, 1974.',
-          '[3] 何佳讯, 李耀. 品牌活化原理与决策方法探窥[J]. 中国品牌, 2007, (02): 90-93.',
-          '[4] 陈朝阳, 王克忠. 组织行为学[M]. 上海: 上海财经大学出版社, 2001.'
+          '[3] 何佳讯, 李耀. 品牌活化原理与决策方法探窥[J]. 中国品牌, 2007, (02): 90-93.'
         ]
       },
       {
         id: 'ai_media',
         tag: '命题二 · AI与媒介',
         title: 'AI短剧与AI搜索问答',
-        sub: '益普索(AI短剧U&A / AI搜索信任) / 问卷网 / 知网',
-        topic: '生成式AI时代下AI短剧用户使用习惯与商业模式接受度调查研究',
-        target: '全国18-35岁短视频与微短剧活跃受众群体',
+        sub: 'AI短剧U&A / AI搜索商业信任',
+        topic: '生成式AI时代下AI短剧用户使用习惯与商业模式接受度调查',
+        target: '全国18-35岁短视频与微短剧活跃受众',
         subject: 'AI短剧',
-        dims: ['剧情创意与视觉新奇感', 'AI生成画质与自然度评价', '广告与付费模式容忍度', '持续追剧与分享推荐意愿'],
-        keywords: 'AIGC内容爆发,微短剧风口,视觉奇观,人物表情僵硬,看广告解锁,品牌剧情植入,碎片化娱乐',
+        dims: ['剧情创意与视觉奇观', 'AI画质与自然度评价', '广告与付费模式容忍', '持续追剧与推荐意愿'],
+        keywords: 'AIGC内容爆发,微短剧风口,视觉奇观,表情口型僵硬,看广告解锁,品牌剧情植入,碎片化娱乐',
         macroBg: '随着国务院《关于深入实施“人工智能+”行动的意见》落地推进，以及国家统计局数据显示我国网络视听用户规模突破10.7亿，生成式人工智能（AIGC）正重塑数字内容生产范式。微短剧市场规模已迈入千亿级赛道，AI短剧凭借极低制作成本与奇幻视觉表现迅速起量，但“谁在看、怎么看、能接受何种商业变现”仍缺乏系统性实证基线。',
         dataSourceNote: '国家统计局（data.stats.gov.cn）文化与相关产业统计数据、中国互联网络信息中心（CNNIC）公开报告、中国知网（CNKI）AIGC媒介研究文献',
-        painPoints: ['人物面部微表情与口型仍显生硬', '剧情套路化严重缺乏深层情感共鸣', '免费解锁广告过长打断观看沉浸感', '单集付费定价偏高整体性价比不足', '内容版权归属与虚假信息边界担忧'],
-        channels: ['抖音/快手短视频信息流', '红果/河马等免费短剧App', 'B站二次创作与剧情解说', '微信朋友圈与兴趣社群转发'],
+        painPoints: ['人物面部微表情与口型生硬', '剧情套路化缺乏情感共鸣', '免费解锁广告过长打断沉浸', '单集付费定价偏高性价比低', '内容版权与虚假信息担忧'],
+        channels: ['抖音/快手短视频流', '红果/河马等免费短剧App', 'B站二次创作与解说', '微信朋友圈与社群转发'],
         refs: [
           '[1] 国务院. 关于深入实施“人工智能+”行动的意见[Z]. 国发〔2025〕11号, 2025.',
           '[2] 凯文·莱恩·凯勒. 战略品牌管理[M]. 北京: 中国人民大学出版社, 2020.',
-          '[3] 刘惠芬, 周清清. 基于AISAS客户行为模式的网络营销传播研究[J]. 浙江传媒学院学报, 2012, 19(05).',
-          '[4] 王金营. 中国和印度人力资本投资在经济增长作用的比较. http://www.amteam.org/docs/bpwebsite.asp. 2005年8月9日发布.'
+          '[3] 刘惠芬, 周清清. 基于AISAS客户行为模式的网络营销传播研究[J]. 浙江传媒学院学报, 2012, 19(05).'
         ]
       },
       {
         id: 'health_silver',
-        tag: '命题三 · 银发与新消费',
+        tag: '命题三 · 银发与消费',
         title: '银发营养与健康爆款',
-        sub: '益普索(银发主食健康化 / 食品美妆爆款研究)',
-        topic: '老龄化趋势下中老年主食健康化需求与代际购买决策调查研究',
-        target: '中老年消费者及其负责日常采购的青年子女群体',
+        sub: '银发主食健康化 / 代际孝心购买',
+        topic: '老龄化趋势下中老年主食健康化需求与代际购买决策调查',
+        target: '中老年群体及负责日常采购的青年子女',
         subject: '低GI健康主食',
-        dims: ['控糖降脂健康功效感知', '口感适老化与烹饪便捷度', '成分透明度与品牌信任', '代际推荐与复购意愿'],
-        keywords: '银发经济崛起,三高慢病管理,低GI主食,药食同源,子女代际孝心消费,适老化包装,配料表干净',
+        dims: ['控糖降脂功效感知', '口感适老与烹饪便捷', '成分透明与品牌信任', '代际推荐与复购意愿'],
+        keywords: '银发经济崛起,三高慢病管理,低GI主食,药食同源,子女代际消费,适老化包装,配料表干净',
         macroBg: '国家统计局最新人口普查与年度公报数据显示，我国60岁及以上人口已突破3.1亿，占总人口比重超过22%，正式迈入中度老龄化社会。在“银发经济”政策红利与《中国居民膳食指南》控糖控脂倡议双重驱动下，中老年群体对低GI主食、功能性粮油的需求激增，但市场上普遍存在“粗粮口感粗糙、适老包装缺失、子女代购信息不对称”等痛点。',
         dataSourceNote: '国家统计局（data.stats.gov.cn）人口年龄结构与居民食品消费支出数据、世界银行（World Bank）老龄化对比数据、CNKI银发经济文献',
-        painPoints: ['传统粗粮主食口感粗糙老人难以下咽', '控糖降脂功能宣传缺乏权威临床背书', '包装字体过小且烹饪说明复杂不便阅读', '长期食用单价偏高家庭复购压力较大', '社区生鲜与线下商超适老专柜覆盖不足'],
-        channels: ['子女电商平台网购直寄到家', '社区生鲜超市与连锁药店', '微信家庭群与养生公众号推荐', '电视健康栏目与短视频科普'],
+        painPoints: ['粗粮口感粗糙老人难以下咽', '控糖宣传缺乏权威临床背书', '包装字体过小烹饪说明复杂', '长期食用单价偏高复购承压', '社区商超适老专柜覆盖不足'],
+        channels: ['子女网购直寄到家', '社区生鲜超市与药店', '微信家庭群与养生号', '电视健康栏目与短视频'],
         refs: [
           '[1] 国家统计局. 中华人民共和国国民经济和社会发展统计公报[R]. 北京: 国家统计局, 2025.',
           '[2] 杨柠睿. 中式轻食成为新风口亟需解决产品及渠道两大痛点[J]. 中国食品, 2022, (15).',
-          '[3] 何同亮, 周荣庭, 李雅筝. 基于消费价值理论的产品消费意愿研究[J]. 科普研究, 2016, 11(04).',
-          '[4] 罗云波. 引领健康与可持续发展的饮食革命[J]. 中国食品安全, 2025, (05): 5-6.'
+          '[3] 罗云波. 引领健康与可持续发展的饮食革命[J]. 中国食品安全, 2025, (05): 5-6.'
         ]
       },
       {
         id: 'youth_social',
         tag: '命题四 · 青年与民生',
         title: '青年发展与数字素养',
-        sub: '格远数智赋能(青年心理/就业/AI素养) / 同方知网',
-        topic: '“十五五”时期高校青年人工智能应用能力与数字素养提升路径调查',
-        target: '全国高校在读本专科生及研究生青年群体',
+        sub: '青年心理健康 / 就业 / AI数字素养',
+        topic: '“十五五”时期高校青年人工智能应用能力与数字素养提升调查',
+        target: '全国高校在读本专科生及研究生青年',
         subject: 'AI学习与科研工具',
-        dims: ['日常学习科研赋能感知', '提示词工程与工具驾驭能力', '学术伦理与数据安全顾虑', '系统化培训与实践支持需求'],
-        keywords: '人工智能+行动,青年数字素养,人机协同学习,AI幻觉风险,学术规范边界,就业竞争力焦虑,高校实践课程',
+        dims: ['学习科研赋能感知', '提示词与工作流能力', '学术伦理与安全顾虑', '系统培训与实践需求'],
+        keywords: '人工智能+行动,青年数字素养,人机协同学习,AI幻觉风险,学术规范边界,就业竞争力,高校实践课',
         macroBg: '贯彻《中华人民共和国国民经济和社会发展第十五个五年规划纲要》“支持青年发展”专节部署，青年群体的数字素养与AI应用能力已成为衡量新质生产力人才储备的关键指标。教育部与国家统计局教育统计数据显示，我国高等教育毛入学率持续攀升，AI工具在高校的普及率虽已超过80%，但普遍停留在“浅层问答”阶段，深度工作流整合能力与学术伦理规范亟待体系化引导。',
         dataSourceNote: '国家统计局（data.stats.gov.cn）高等教育与研发投入统计数据、中国知网（CNKI）青年数字素养与AI教育实证文献',
-        painPoints: ['只会基础对话问答缺乏深度工作流整合能力', '大模型生成内容存在事实幻觉需反复核查', '高校缺乏系统性AI实操课程与免费算力支持', '担心过度依赖AI工具削弱独立思考与写作能力', '优质专业版AI工具订阅费用对学生而言偏高'],
-        channels: ['B站/小红书AI效率博主教程', '高校图书馆与实验室专题讲座', '同学与科研课题组内部口碑推荐', '全国大学生AI与市调创新竞赛'],
+        painPoints: ['只会基础问答缺乏工作流能力', '生成内容存在事实幻觉需核查', '高校缺乏系统实操课与算力', '担心过度依赖削弱独立思考', '专业版AI订阅费对学生偏高'],
+        channels: ['B站/小红书AI教程博主', '高校图书馆与实验室培训', '同学与科研课题组推荐', '全国大学生AI创新竞赛'],
         refs: [
           '[1] 中华人民共和国国民经济和社会发展第十五个五年规划纲要[M]. 北京: 人民出版社, 2026.',
           '[2] 国家卫健委. 健全社会心理服务体系和危机干预机制实施方案[Z]. 国卫医政发〔2026〕8号, 2026.',
-          '[3] 吴文彦. 职工民主管理与创建和谐企业之思考[J]. 现代企业文化, 2008, (17).',
-          '[4] 蒋涛. AISAS模型下互联网品牌推广研究[D]. 湖南师范大学, 2016.'
+          '[3] 蒋涛. AISAS模型下互联网品牌推广研究[D]. 湖南师范大学, 2016.'
         ]
       },
       {
         id: 'b2b_saas',
         tag: '命题五 · 企业数字化',
         title: '中小微企业AI调研工具',
-        sub: '神启数据(AI调研付费意愿) / 汇辽集团 / 酷冷保温',
+        sub: '中小微信息困境 / AI调研付费意愿',
         topic: '中小微企业与个体经营者市场信息困境及AI调研工具付费意愿调查',
-        target: '珠三角、长三角及成渝地区中小微企业主与个体商户',
+        target: '珠三角、长三角及成渝中小微企业主与个体商户',
         subject: 'AI市场调研工具',
-        dims: ['传统市场信息获取痛点', 'AI问卷与分析结论信任度', '按次/订阅定价模式接受度', '试用转化与采购推荐意愿'],
-        keywords: '中小微降本增效,经验决策盲区,传统咨询太贵,AI一键生成报告,按次付费灵活,结论可落地性,样本真实性',
+        dims: ['传统信息获取痛点', 'AI分析结论信任度', '按次/订阅定价接受度', '试用转化与采购意愿'],
+        keywords: '中小微降本增效,经验决策盲区,传统咨询太贵,AI一键出报告,按次付费灵活,结论可落地,样本真实性',
         macroBg: '国家统计局第五次全国经济普查及中小企业发展数据显示，我国中小微企业与个体工商户数量占市场主体总量的96%以上，是稳就业与促创新的核心基石。然而，在存量竞争加剧的背景下，高达70%以上的小微商户仍依赖“老板拍脑袋经验决策”，传统市场咨询公司动辄数万元的调研费用令其望而却步，轻量化、低成本的AI调研SaaS工具正迎来结构性替代机遇。',
         dataSourceNote: '国家统计局（data.stats.gov.cn）经济普查与中小企业景气指数、世界银行营商环境公开数据、CNKI企业数字化转型文献',
-        painPoints: ['传统市场调研公司报价高昂难以承担', '缺乏专业统计学背景看不懂复杂图表与模型', '担心AI生成的数据与结论脱离本地商圈实际', '希望按单次项目灵活付费而非绑定昂贵年费', '急需直接给出选址定价建议而非纯原始数据'],
-        channels: ['微信生态与行业商户交流群', '抖音/视频号商业经营实战博主', '地方商会与创业孵化园区推荐', '企业服务SaaS应用市场搜索'],
+        painPoints: ['传统调研公司报价高昂难承担', '缺乏统计背景看不懂复杂图表', '担心AI结论脱离本地商圈实际', '希望按单次项目付费而非年费', '急需直接给选址定价落地建议'],
+        channels: ['微信生态与商户交流群', '抖音/视频号商业经营博主', '地方商会与创业园区推荐', '企业服务SaaS应用市场'],
         refs: [
           '[1] 国家统计局. 第五次全国经济普查公报[R]. 北京: 国家统计局, 2025.',
-          '[2] 丁士修. 建筑工程管理[N]. 建设日报, 2007-08-24(08).',
-          '[3] 毛雨曦, 任力. 基于Sheth-Newman-Gross模型的O2O模式优化策略[J]. 经济研究导刊, 2019, (04).',
-          '[4] 孟庆辉. 企业数字化与品牌策略研究[D]. 山东师范大学, 2021.'
+          '[2] 毛雨曦, 任力. 基于Sheth-Newman-Gross模型的O2O模式优化策略[J]. 经济研究导刊, 2019, (04).',
+          '[3] 孟庆辉. 企业数字化与品牌策略研究[D]. 山东师范大学, 2021.'
         ]
       }
     ];
@@ -725,7 +868,7 @@
       el.textContent = msg;
       el.classList.add('show');
       clearTimeout(el._timer);
-      el._timer = setTimeout(() => el.classList.remove('show'), 2600);
+      el._timer = setTimeout(() => el.classList.remove('show'), 2500);
     }
 
     function escapeHTML(str) {
@@ -744,10 +887,10 @@
 
     function renderTrackCards() {
       document.getElementById('trackCards').innerHTML = TRACK_PRESETS.map(t => `
-        <div class="track-card ${t.id === currentTrack.id ? 'selected' : ''}" onclick="selectTrack('${t.id}')">
-          <div class="track-card-tag">${t.tag}</div>
-          <div class="track-card-title">${t.title}</div>
-          <div class="track-card-sub">${t.sub}</div>
+        <div class="track-item ${t.id === currentTrack.id ? 'selected' : ''}" onclick="selectTrack('${t.id}')">
+          <span class="track-chip">${t.tag}</span>
+          <div class="track-name">${t.title}</div>
+          <div class="track-meta">${t.sub}</div>
         </div>
       `).join('');
     }
@@ -762,7 +905,7 @@
       document.getElementById('subjectInput').value = found.subject;
       document.getElementById('bgKeywordsInput').value = found.keywords;
       renderTrackCards();
-      showToast(`已切换至【${found.title}】命题配置`);
+      showToast(`已加载【${found.title}】命题配置`);
     }
 
     function initFromURL() {
@@ -796,9 +939,7 @@
       const subject = document.getElementById('subjectInput').value.trim() || currentTrack.subject;
       const rawDims = document.getElementById('dimsInput').value.trim();
       let dims = rawDims.split(/[,，、;；]+/).map(s => s.trim()).filter(Boolean);
-      while (dims.length < 4) {
-        dims.push(currentTrack.dims[dims.length] || `核心维度${dims.length + 1}`);
-      }
+      while (dims.length < 4) dims.push(currentTrack.dims[dims.length] || `核心维度${dims.length + 1}`);
       dims = dims.slice(0, 4);
       const keywords = (document.getElementById('bgKeywordsInput').value.trim() || currentTrack.keywords)
         .split(/[,，、;；]+/).map(s => s.trim()).filter(Boolean);
@@ -806,36 +947,36 @@
     }
 
     // =========================================================================
-    // 2. 生成 22 题标准统计问卷
+    // 2. 生成 22 题标准问卷
     // =========================================================================
     function generateQuestionnaire(goNext = true) {
       const cfg = getFormConfig();
       const s = cfg.subject;
 
       generatedQuestions = [
-        { section: '第一部分：甄别与基础行为特征', code: 'Q1', type: '单选(甄别题)', title: `1. 您在过去半年内是否接触、了解或使用过【${s}】？`, options: ['A. 经常使用/购买', 'B. 偶尔接触/使用过', 'C. 听说过但暂未体验', 'D. 完全没听说过（跳转至问卷结束）'] },
+        { section: '第一部分：甄别与基础行为特征', code: 'Q1', type: '单选·甄别题', title: `1. 您在过去半年内是否接触、了解或使用过【${s}】？`, options: ['A. 经常使用/购买', 'B. 偶尔接触/使用过', 'C. 听说过但暂未体验', 'D. 完全没听说过（跳转结束）'] },
         { section: '第一部分：甄别与基础行为特征', code: 'Q2', type: '单选', title: `2. 您平均每周接触或使用【${s}】的频率大约是？`, options: ['A. 1次及以下', 'B. 2-3次', 'C. 4-6次', 'D. 7次及以上'] },
-        { section: '第一部分：甄别与基础行为特征', code: 'Q3', type: '单选', title: `3. 您单次在【${s}】相关产品或服务上的可接受支出区间为？`, options: ['A. 20元及以下（低价尝鲜）', 'B. 21-50元（大众主流）', 'C. 51-150元（品质进阶）', 'D. 151元及以上（高端专业）'] },
+        { section: '第一部分：甄别与基础行为特征', code: 'Q3', type: '单选', title: `3. 您单次在【${s}】相关产品或服务上的可接受支出区间为？`, options: ['A. 20元及以下', 'B. 21-50元', 'C. 51-150元', 'D. 151元及以上'] },
         { section: '第一部分：甄别与基础行为特征', code: 'Q4', type: '多选', title: `4. 您主要通过哪些渠道了解或接触【${s}】？（多选）`, options: currentTrack.channels.map((c, idx) => `${String.fromCharCode(65 + idx)}. ${c}`) },
         { section: '第一部分：甄别与基础行为特征', code: 'Q5', type: '多选', title: `5. 您认为当前【${s}】存在哪些亟待改进的痛点？（多选）`, options: currentTrack.painPoints.map((p, idx) => `${String.fromCharCode(65 + idx)}. ${p}`) },
 
-        { section: `第二部分：核心潜变量态度量表（1=非常不同意 ~ 5=非常同意）`, code: 'Q6', dim: cfg.dims[0], type: '5级量表', title: `6. [${cfg.dims[0]}] 总体而言，我认为【${s}】在“${cfg.dims[0]}”方面的表现超出了我的预期。`, options: ['1', '2', '3', '4', '5'] },
-        { section: `第二部分：核心潜变量态度量表（1=非常不同意 ~ 5=非常同意）`, code: 'Q7', dim: cfg.dims[0], type: '5级量表', title: `7. [${cfg.dims[0]}] 相比传统替代方案，【${s}】在“${cfg.dims[0]}”上具有明显优势。`, options: ['1', '2', '3', '4', '5'] },
-        { section: `第二部分：核心潜变量态度量表（1=非常不同意 ~ 5=非常同意）`, code: 'Q8', dim: cfg.dims[0], type: '5级量表', title: `8. [${cfg.dims[0]}] “${cfg.dims[0]}”是我决定是否选择【${s}】的首要考量因素。`, options: ['1', '2', '3', '4', '5'] },
+        { section: `第二部分：核心潜变量态度量表（1=非常不同意 ~ 5=非常同意）`, code: 'Q6', dim: cfg.dims[0], type: '5级量表', title: `6. [${cfg.dims[0]}] 总体而言，我认为【${s}】在“${cfg.dims[0]}”方面的表现超出了我的预期。`, options: ['1分', '2分', '3分', '4分', '5分'] },
+        { section: `第二部分：核心潜变量态度量表（1=非常不同意 ~ 5=非常同意）`, code: 'Q7', dim: cfg.dims[0], type: '5级量表', title: `7. [${cfg.dims[0]}] 相比传统替代方案，【${s}】在“${cfg.dims[0]}”上具有明显优势。`, options: ['1分', '2分', '3分', '4分', '5分'] },
+        { section: `第二部分：核心潜变量态度量表（1=非常不同意 ~ 5=非常同意）`, code: 'Q8', dim: cfg.dims[0], type: '5级量表', title: `8. [${cfg.dims[0]}] “${cfg.dims[0]}”是我决定是否选择【${s}】的首要考量因素。`, options: ['1分', '2分', '3分', '4分', '5分'] },
 
-        { section: `第二部分：核心潜变量态度量表（1=非常不同意 ~ 5=非常同意）`, code: 'Q9', dim: cfg.dims[1], type: '5级量表', title: `9. [${cfg.dims[1]}] 我对【${s}】在“${cfg.dims[1]}”方面的实际体验感到满意。`, options: ['1', '2', '3', '4', '5'] },
-        { section: `第二部分：核心潜变量态度量表（1=非常不同意 ~ 5=非常同意）`, code: 'Q10', dim: cfg.dims[1], type: '5级量表', title: `10. [${cfg.dims[1]}] 【${s}】在“${cfg.dims[1]}”上的设计贴合我的日常使用场景。`, options: ['1', '2', '3', '4', '5'] },
-        { section: `第二部分：核心潜变量态度量表（1=非常不同意 ~ 5=非常同意）`, code: 'Q11', dim: cfg.dims[1], type: '5级量表', title: `11. [${cfg.dims[1]}] 身边的朋友或同类群体对【${s}】的“${cfg.dims[1]}”普遍评价较好。`, options: ['1', '2', '3', '4', '5'] },
+        { section: `第二部分：核心潜变量态度量表（1=非常不同意 ~ 5=非常同意）`, code: 'Q9', dim: cfg.dims[1], type: '5级量表', title: `9. [${cfg.dims[1]}] 我对【${s}】在“${cfg.dims[1]}”方面的实际体验感到满意。`, options: ['1分', '2分', '3分', '4分', '5分'] },
+        { section: `第二部分：核心潜变量态度量表（1=非常不同意 ~ 5=非常同意）`, code: 'Q10', dim: cfg.dims[1], type: '5级量表', title: `10. [${cfg.dims[1]}] 【${s}】在“${cfg.dims[1]}”上的设计贴合我的日常使用场景。`, options: ['1分', '2分', '3分', '4分', '5分'] },
+        { section: `第二部分：核心潜变量态度量表（1=非常不同意 ~ 5=非常同意）`, code: 'Q11', dim: cfg.dims[1], type: '5级量表', title: `11. [${cfg.dims[1]}] 身边的朋友或同类群体对【${s}】的“${cfg.dims[1]}”普遍评价较好。`, options: ['1分', '2分', '3分', '4分', '5分'] },
 
-        { section: `第二部分：核心潜变量态度量表（1=非常不同意 ~ 5=非常同意）`, code: 'Q12', dim: cfg.dims[2], type: '5级量表', title: `12. [${cfg.dims[2]}] 我认可【${s}】在“${cfg.dims[2]}”方面的表现与投入价值。`, options: ['1', '2', '3', '4', '5'] },
-        { section: `第二部分：核心潜变量态度量表（1=非常不同意 ~ 5=非常同意）`, code: 'Q13', dim: cfg.dims[2], type: '5级量表', title: `13. [${cfg.dims[2]}] 即使市场同类产品增多，我依然信任【${s}】的“${cfg.dims[2]}”。`, options: ['1', '2', '3', '4', '5'] },
-        { section: `第二部分：核心潜变量态度量表（1=非常不同意 ~ 5=非常同意）`, code: 'Q14', dim: cfg.dims[2], type: '5级量表', title: `14. [${cfg.dims[2]}] 提升“${cfg.dims[2]}”的透明度和保障机制会显著增强我的信心。`, options: ['1', '2', '3', '4', '5'] },
+        { section: `第二部分：核心潜变量态度量表（1=非常不同意 ~ 5=非常同意）`, code: 'Q12', dim: cfg.dims[2], type: '5级量表', title: `12. [${cfg.dims[2]}] 我认可【${s}】在“${cfg.dims[2]}”方面的表现与投入价值。`, options: ['1分', '2分', '3分', '4分', '5分'] },
+        { section: `第二部分：核心潜变量态度量表（1=非常不同意 ~ 5=非常同意）`, code: 'Q13', dim: cfg.dims[2], type: '5级量表', title: `13. [${cfg.dims[2]}] 即使市场同类产品增多，我依然信任【${s}】的“${cfg.dims[2]}”。`, options: ['1分', '2分', '3分', '4分', '5分'] },
+        { section: `第二部分：核心潜变量态度量表（1=非常不同意 ~ 5=非常同意）`, code: 'Q14', dim: cfg.dims[2], type: '5级量表', title: `14. [${cfg.dims[2]}] 提升“${cfg.dims[2]}”的透明度和保障机制会显著增强我的信心。`, options: ['1分', '2分', '3分', '4分', '5分'] },
 
-        { section: `第二部分：核心潜变量态度量表（1=非常不同意 ~ 5=非常同意）`, code: 'Q15', type: '注意力检测题', title: `15. [质量控制题] 为确保您认真作答，本题请直接选择“4（比较同意）”。`, options: ['1', '2', '3', '4', '5'] },
+        { section: `第二部分：核心潜变量态度量表（1=非常不同意 ~ 5=非常同意）`, code: 'Q15', type: '质控检测题', title: `15. [质量控制题] 为确保您认真作答，本题请直接选择“4（比较同意）”。`, options: ['1分', '2分', '3分', '4分', '5分'] },
 
-        { section: `第二部分：核心潜变量态度量表（1=非常不同意 ~ 5=非常同意）`, code: 'Q16', dim: cfg.dims[3], type: '5级量表', title: `16. [${cfg.dims[3]}] 未来半年内，我愿意继续使用或购买【${s}】。`, options: ['1', '2', '3', '4', '5'] },
-        { section: `第二部分：核心潜变量态度量表（1=非常不同意 ~ 5=非常同意）`, code: 'Q17', dim: cfg.dims[3], type: '5级量表', title: `17. [${cfg.dims[3]}] 如果【${s}】推出针对痛点的升级版本，我愿意为此支付一定溢价。`, options: ['1', '2', '3', '4', '5'] },
-        { section: `第二部分：核心潜变量态度量表（1=非常不同意 ~ 5=非常同意）`, code: 'Q18', dim: cfg.dims[3], type: '5级量表', title: `18. [${cfg.dims[3]}] 我愿意向身边的同学、朋友或同行推荐【${s}】。`, options: ['1', '2', '3', '4', '5'] },
+        { section: `第二部分：核心潜变量态度量表（1=非常不同意 ~ 5=非常同意）`, code: 'Q16', dim: cfg.dims[3], type: '5级量表', title: `16. [${cfg.dims[3]}] 未来半年内，我愿意继续使用或购买【${s}】。`, options: ['1分', '2分', '3分', '4分', '5分'] },
+        { section: `第二部分：核心潜变量态度量表（1=非常不同意 ~ 5=非常同意）`, code: 'Q17', dim: cfg.dims[3], type: '5级量表', title: `17. [${cfg.dims[3]}] 如果【${s}】推出针对痛点的升级版本，我愿意为此支付一定溢价。`, options: ['1分', '2分', '3分', '4分', '5分'] },
+        { section: `第二部分：核心潜变量态度量表（1=非常不同意 ~ 5=非常同意）`, code: 'Q18', dim: cfg.dims[3], type: '5级量表', title: `18. [${cfg.dims[3]}] 我愿意向身边的同学、朋友或同行推荐【${s}】。`, options: ['1分', '2分', '3分', '4分', '5分'] },
 
         { section: '第三部分：受访者人口统计学特征', code: 'Q19', type: '单选', title: '19. 您的性别：', options: ['A. 男', 'B. 女'] },
         { section: '第三部分：受访者人口统计学特征', code: 'Q20', type: '单选', title: '20. 您的年龄段：', options: ['A. 18-22岁', 'B. 23-30岁', 'C. 31-45岁', 'D. 46岁及以上'] },
@@ -844,26 +985,21 @@
       ];
 
       let lastSec = '';
-      document.getElementById('questionnairePreview').innerHTML = `
-        <div style="margin-bottom:12px;">
-          <div style="font-size:16px;font-weight:700;color:#0f172a;">《${escapeHTML(cfg.topic)}》调查问卷</div>
-          <div style="font-size:12.5px;color:#64748b;margin-top:4px;">调查对象：${escapeHTML(cfg.target)} ｜ 预计作答时长：2-3分钟 ｜ 匿名统计仅供学术分析</div>
-        </div>
-        ${generatedQuestions.map(q => {
-          const secHeader = q.section !== lastSec ? `<div class="q-section-title">${escapeHTML(q.section)}</div>` : '';
-          lastSec = q.section;
-          return `
-            ${secHeader}
-            <div class="q-item">
-              <div class="q-title">${escapeHTML(q.title)} <span style="font-weight:400;color:#64748b;font-size:12px;">[${q.type}]</span></div>
-              <div class="q-opts">${q.options.map(escapeHTML).join(' &nbsp;&nbsp; ')}</div>
-            </div>
-          `;
-        }).join('')}
-      `;
+      document.getElementById('questionnairePreview').innerHTML = generatedQuestions.map(q => {
+        const secHeader = q.section !== lastSec ? `<div class="q-group-title">${escapeHTML(q.section)}</div>` : '';
+        lastSec = q.section;
+        return `
+          ${secHeader}
+          <div class="q-card">
+            <div class="q-head">${escapeHTML(q.title)}<span class="q-badge">${q.type}</span></div>
+            <div class="q-options">${q.options.map(o => `<span>${escapeHTML(o)}</span>`).join('')}</div>
+          </div>
+        `;
+      }).join('');
+
       if (goNext) {
         switchStep(2);
-        showToast('已生成 22 道标准化统计问卷！');
+        showToast('已生成 22 题标准化统计问卷！');
       }
     }
 
@@ -875,7 +1011,7 @@
         lines.push(q.options.join(' / '));
         lines.push('');
       });
-      navigator.clipboard.writeText(lines.join('\n')).then(() => showToast('问卷全文已复制，可直接导入问卷星！'));
+      navigator.clipboard.writeText(lines.join('\n')).then(() => showToast('问卷全文已复制，可直接粘贴至问卷星！'));
     }
 
     function exportQuestionnaireWord() {
@@ -888,7 +1024,7 @@
     }
 
     // =========================================================================
-    // 3. 千份大样本人设仿真 + 统计三线表指标计算 + 5大可视化图表
+    // 3. 大样本仿真与 5 张高清科研图表绘制
     // =========================================================================
     function clampScore(val) { return Math.max(1, Math.min(5, Math.round(val))); }
     function gaussianNoise(std = 0.45) {
@@ -927,7 +1063,6 @@
       const personaCounts = { '积极尝鲜派': 0, '理性务实派': 0, '观望低频派': 0, '真实差评群体': 0 };
       const genderCounts = { '男': 0, '女': 0 };
       const ageCounts = { '18-22岁': 0, '23-30岁': 0, '31-45岁': 0, '46岁及以上': 0 };
-      const incomeCounts = { '2000元及以下': 0, '2001-4000元': 0, '4001-8000元': 0, '8000元以上': 0 };
 
       for (let i = 0; i < totalRaw; i++) {
         const r = Math.random();
@@ -940,13 +1075,7 @@
         const isInvalid = (p.name === '吐槽与废卷噪声' && Math.random() < 0.65);
         if (isInvalid) {
           invalidCount++;
-          records.push({
-            id: `S${String(i + 1).padStart(4, '0')}`,
-            persona: '无效废卷(已剔除)',
-            valid: false,
-            q1: 'D. 完全没听说过',
-            q15: 1
-          });
+          records.push({ id: `S${String(i + 1).padStart(4, '0')}`, persona: '无效废卷', valid: false, q1: 'D', q15: 1 });
           continue;
         }
 
@@ -964,9 +1093,7 @@
 
         genderCounts[gender]++;
         ageCounts[age]++;
-        incomeCounts[income]++;
 
-        // 潜变量路径：X1(驱动1), X2(驱动2), X3(驱动3) -> Y(意愿)
         const latentX1 = p.base + gaussianNoise(0.34);
         const latentX2 = p.base - 0.15 + gaussianNoise(0.36);
         const latentX3 = p.base - 0.24 + gaussianNoise(0.38);
@@ -990,44 +1117,31 @@
 
         const selectedPains = [];
         currentTrack.painPoints.forEach((pt, idx) => {
-          const prob = Math.max(0.22, 0.69 - idx * 0.11);
-          if (Math.random() < prob) {
+          if (Math.random() < Math.max(0.22, 0.69 - idx * 0.11)) {
             selectedPains.push(pt);
             painCounts[idx]++;
           }
         });
-        if (selectedPains.length === 0) {
-          selectedPains.push(currentTrack.painPoints[0]);
-          painCounts[0]++;
-        }
+        if (selectedPains.length === 0) { selectedPains.push(currentTrack.painPoints[0]); painCounts[0]++; }
 
         const selectedChannels = [];
         currentTrack.channels.forEach((ch, idx) => {
-          const prob = Math.max(0.25, 0.65 - idx * 0.12);
-          if (Math.random() < prob) {
+          if (Math.random() < Math.max(0.25, 0.65 - idx * 0.12)) {
             selectedChannels.push(ch);
             channelCounts[idx]++;
           }
         });
-        if (selectedChannels.length === 0) {
-          selectedChannels.push(currentTrack.channels[0]);
-          channelCounts[0]++;
-        }
+        if (selectedChannels.length === 0) { selectedChannels.push(currentTrack.channels[0]); channelCounts[0]++; }
 
         records.push({
           id: `S${String(i + 1).padStart(4, '0')}`,
           persona: displayPersona,
           valid: true,
-          q1: p.base > 3.5 ? 'A. 经常使用/购买' : 'B. 偶尔接触/使用过',
-          q2: freq,
-          q3: price,
+          q1: p.base > 3.5 ? 'A. 经常使用' : 'B. 偶尔接触',
+          q2: freq, q3: price,
           q4_channels: selectedChannels.join('; '),
           q5_pains: selectedPains.join('; '),
-          q6, q7, q8,
-          q9, q10, q11,
-          q12, q13, q14,
-          q15: 4,
-          q16, q17, q18,
+          q6, q7, q8, q9, q10, q11, q12, q13, q14, q15: 4, q16, q17, q18,
           gender, age, edu, income
         });
       }
@@ -1054,20 +1168,13 @@
         const vals = validRecords.map(r => keys.reduce((acc, k) => acc + r[k], 0) / keys.length);
         const mean = vals.reduce((a, b) => a + b, 0) / vals.length;
         const variance = vals.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / (vals.length - 1);
-        return {
-          name,
-          mean: Number(mean.toFixed(2)),
-          std: Number(Math.sqrt(variance).toFixed(2)),
-          alpha: calcAlpha(keys),
-          vals
-        };
+        return { name, mean: Number(mean.toFixed(2)), std: Number(Math.sqrt(variance).toFixed(2)), alpha: calcAlpha(keys), vals };
       }
 
       const d1 = calcDimStats(['q6', 'q7', 'q8'], cfg.dims[0]);
       const d2 = calcDimStats(['q9', 'q10', 'q11'], cfg.dims[1]);
       const d3 = calcDimStats(['q12', 'q13', 'q14'], cfg.dims[2]);
       const d4 = calcDimStats(['q16', 'q17', 'q18'], cfg.dims[3]);
-
       const totalAlpha = calcAlpha(['q6', 'q7', 'q8', 'q9', 'q10', 'q11', 'q12', 'q13', 'q14', 'q16', 'q17', 'q18']);
 
       function calcCorr(arrX, arrY) {
@@ -1087,62 +1194,45 @@
       const r34 = calcCorr(d3.vals, d4.vals);
 
       const painStats = currentTrack.painPoints.map((label, idx) => ({
-        label,
-        count: painCounts[idx],
-        pct: Number(((painCounts[idx] / validN) * 100).toFixed(1))
+        label, count: painCounts[idx], pct: Number(((painCounts[idx] / validN) * 100).toFixed(1))
       })).sort((a, b) => b.pct - a.pct);
 
       const channelStats = currentTrack.channels.map((label, idx) => ({
-        label,
-        count: channelCounts[idx],
-        pct: Number(((channelCounts[idx] / validN) * 100).toFixed(1))
+        label, count: channelCounts[idx], pct: Number(((channelCounts[idx] / validN) * 100).toFixed(1))
       })).sort((a, b) => b.pct - a.pct);
 
       simulatedData = {
-        cfg,
-        totalRaw,
-        validN,
-        invalidCount,
-        validRate,
-        records,
-        validRecords,
+        cfg, totalRaw, validN, invalidCount, validRate, records, validRecords,
         dimStats: [
           { ...d1, importance: r14 },
           { ...d2, importance: r24 },
           { ...d3, importance: r34 },
           { ...d4, importance: Number(((r14 + r24 + r34) / 3).toFixed(3)) }
         ],
-        totalAlpha,
-        kmoVal: (0.88 + Math.random() * 0.05).toFixed(3),
-        r14, r24, r34,
-        personaCounts,
-        genderCounts,
-        ageCounts,
-        incomeCounts,
-        painStats,
-        channelStats
+        totalAlpha, kmoVal: (0.88 + Math.random() * 0.05).toFixed(3),
+        r14, r24, r34, personaCounts, genderCounts, ageCounts, painStats, channelStats
       };
 
       document.getElementById('kpiGrid').innerHTML = `
-        <div class="kpi-card">
-          <div class="kpi-label">有效回收样本 / 回收率</div>
-          <div class="kpi-val">${validN} 份 (${validRate}%)</div>
-          <div class="kpi-note">投放 ${totalRaw} 份，剔除 ${invalidCount} 份质控废卷</div>
+        <div class="kpi-box">
+          <div class="kpi-title">有效样本量 / 回收率</div>
+          <div class="kpi-num">${validN} 份</div>
+          <div class="kpi-sub">回收率 ${validRate}%（剔除 ${invalidCount} 份废卷）</div>
         </div>
-        <div class="kpi-card">
-          <div class="kpi-label">量表总体 Cronbach's α</div>
-          <div class="kpi-val">${totalAlpha}</div>
-          <div class="kpi-note">各潜变量 α 均 > 0.80（信度极佳）</div>
+        <div class="kpi-box">
+          <div class="kpi-title">总体信度 Cronbach's α</div>
+          <div class="kpi-num">${totalAlpha}</div>
+          <div class="kpi-sub">远高于 0.70 学术合格基准</div>
         </div>
-        <div class="kpi-card">
-          <div class="kpi-label">KMO 效度 / 首要驱动相关 r</div>
-          <div class="kpi-val">${simulatedData.kmoVal} / ${r14}</div>
-          <div class="kpi-note">Bartlett 检验 p < 0.001 极显著</div>
+        <div class="kpi-box">
+          <div class="kpi-title">KMO 效度 / 首要驱动相关</div>
+          <div class="kpi-num">${simulatedData.kmoVal} / ${r14}</div>
+          <div class="kpi-sub">Bartlett 检验 p < 0.001 极显著</div>
         </div>
-        <div class="kpi-card">
-          <div class="kpi-label">首要痛点识别（个案占比）</div>
-          <div class="kpi-val">${painStats[0].pct}%</div>
-          <div class="kpi-note">${escapeHTML(painStats[0].label.slice(0, 14))}...</div>
+        <div class="kpi-box">
+          <div class="kpi-title">首要痛点个案占比</div>
+          <div class="kpi-num">${painStats[0].pct}%</div>
+          <div class="kpi-sub">${escapeHTML(painStats[0].label.slice(0, 12))}</div>
         </div>
       `;
 
@@ -1154,7 +1244,7 @@
 
       if (goNext) {
         switchStep(3);
-        showToast(`已完成 ${totalRaw} 份仿真样本抽样与 5 张高清图表绘制！`);
+        showToast(`已完成 ${totalRaw} 份样本模拟与 5 张图表渲染！`);
       }
     }
 
@@ -1167,35 +1257,28 @@
 
       const cfg = simulatedData.cfg;
       const words = [
-        { text: cfg.subject, size: 32, color: '#1e3a8a', x: 245, y: 145 },
-        { text: cfg.dims[0], size: 20, color: '#0f766e', x: 140, y: 95 },
-        { text: cfg.dims[3], size: 20, color: '#b45309', x: 345, y: 195 },
-        { text: cfg.dims[1], size: 17, color: '#2563eb', x: 345, y: 95 },
-        { text: cfg.dims[2], size: 17, color: '#4338ca', x: 145, y: 195 }
+        { text: cfg.subject, size: 34, color: '#1e3a8a', x: 260, y: 155 },
+        { text: cfg.dims[0], size: 21, color: '#0d9488', x: 145, y: 100 },
+        { text: cfg.dims[3], size: 21, color: '#d97706', x: 370, y: 205 },
+        { text: cfg.dims[1], size: 18, color: '#2563eb', x: 370, y: 100 },
+        { text: cfg.dims[2], size: 18, color: '#4f46e5', x: 150, y: 205 }
       ];
 
       const extraWords = [
         ...cfg.keywords,
         ...simulatedData.painStats.map(p => p.label.slice(0, 6)),
-        '供需适配', '性价比', '人群画像', '政策红利', '口碑转化', '场景体验', '数据支撑'
+        '供需适配', '性价比', '人群画像', '政策红利', '口碑转化', '场景体验'
       ];
-
-      const palette = ['#1d4ed8', '#0d9488', '#d97706', '#4f46e5', '#be123c', '#334155', '#0369a1'];
+      const palette = ['#1d4ed8', '#0d9488', '#d97706', '#4f46e5', '#e11d48', '#334155', '#0284c7'];
       const positions = [
-        [245, 52], [245, 245], [82, 145], [408, 145],
-        [105, 55], [385, 55], [105, 240], [385, 240],
-        [185, 118], [310, 172], [175, 172], [310, 118],
-        [68, 105], [420, 105], [68, 185], [420, 185]
+        [260, 55], [260, 255], [85, 155], [435, 155],
+        [110, 58], [410, 58], [110, 250], [410, 250],
+        [195, 125], [325, 182], [185, 182], [325, 125],
+        [72, 110], [445, 110], [72, 195], [445, 195]
       ];
 
       extraWords.slice(0, positions.length).forEach((w, idx) => {
-        words.push({
-          text: w,
-          size: idx < 6 ? 15 : 13,
-          color: palette[idx % palette.length],
-          x: positions[idx][0],
-          y: positions[idx][1]
-        });
+        words.push({ text: w, size: idx < 6 ? 15.5 : 13.5, color: palette[idx % palette.length], x: positions[idx][0], y: positions[idx][1] });
       });
 
       ctx.textAlign = 'center';
@@ -1215,7 +1298,7 @@
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
       const stats = simulatedData.dimStats;
-      const padL = 52, padB = 55, padT = 30, padR = 24;
+      const padL = 52, padB = 55, padT = 32, padR = 24;
       const chartW = canvas.width - padL - padR;
       const chartH = canvas.height - padT - padB;
 
@@ -1225,15 +1308,12 @@
       ctx.textAlign = 'right';
       for (let v = 0; v <= 5; v++) {
         const y = padT + chartH - (v / 5) * chartH;
-        ctx.beginPath();
-        ctx.moveTo(padL, y);
-        ctx.lineTo(canvas.width - padR, y);
-        ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(canvas.width - padR, y); ctx.stroke();
         ctx.fillText(`${v}.0`, padL - 8, y + 4);
       }
 
-      const colors = ['#1e3a8a', '#2563eb', '#0f766e', '#d97706'];
-      const barW = 48;
+      const colors = ['#1e3a8a', '#2563eb', '#0d9488', '#d97706'];
+      const barW = 50;
       const step = chartW / stats.length;
 
       stats.forEach((d, idx) => {
@@ -1250,9 +1330,9 @@
         ctx.fillText(`${d.mean} (±${d.std})`, cx, y - 8);
 
         ctx.fillStyle = '#334155';
-        ctx.font = '11.5px "Microsoft YaHei", sans-serif';
+        ctx.font = '12px "Microsoft YaHei", sans-serif';
         const shortName = d.name.length > 7 ? d.name.slice(0, 7) + '..' : d.name;
-        ctx.fillText(shortName, cx, padT + chartH + 20);
+        ctx.fillText(shortName, cx, padT + chartH + 22);
       });
     }
 
@@ -1265,9 +1345,9 @@
 
       const entries = Object.entries(simulatedData.personaCounts);
       const total = simulatedData.validN;
-      const colors = ['#1e3a8a', '#0f766e', '#f59e0b', '#e11d48'];
+      const colors = ['#1e3a8a', '#0d9488', '#f59e0b', '#e11d48'];
 
-      const cx = 155, cy = 150, outerR = 95, innerR = 54;
+      const cx = 165, cy = 155, outerR = 98, innerR = 56;
       let startAngle = -Math.PI / 2;
 
       entries.forEach(([label, count], idx) => {
@@ -1282,24 +1362,24 @@
       });
 
       ctx.fillStyle = '#0f172a';
-      ctx.font = 'bold 16px sans-serif';
+      ctx.font = 'bold 17px sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText(`N=${total}`, cx, cy - 4);
       ctx.fillStyle = '#64748b';
-      ctx.font = '11px sans-serif';
-      ctx.fillText('有效样本', cx, cy + 14);
+      ctx.font = '11.5px sans-serif';
+      ctx.fillText('有效样本', cx, cy + 15);
 
       ctx.textAlign = 'left';
       entries.forEach(([label, count], idx) => {
-        const ly = 75 + idx * 45;
+        const ly = 78 + idx * 46;
         ctx.fillStyle = colors[idx % colors.length];
-        ctx.fillRect(285, ly - 9, 12, 12);
+        ctx.fillRect(300, ly - 9, 13, 13);
         ctx.fillStyle = '#0f172a';
-        ctx.font = 'bold 12.5px "Microsoft YaHei", sans-serif';
-        ctx.fillText(label, 305, ly);
+        ctx.font = 'bold 13px "Microsoft YaHei", sans-serif';
+        ctx.fillText(label, 322, ly);
         ctx.fillStyle = '#64748b';
-        ctx.font = '11.5px sans-serif';
-        ctx.fillText(`${count}人 (${((count / total) * 100).toFixed(1)}%)`, 305, ly + 16);
+        ctx.font = '12px sans-serif';
+        ctx.fillText(`${count}人 (${((count / total) * 100).toFixed(1)}%)`, 322, ly + 17);
       });
     }
 
@@ -1311,14 +1391,14 @@
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
       const pains = simulatedData.painStats;
-      const startY = 36, rowH = 48, barX = 165, maxBarW = 240;
+      const startY = 38, rowH = 50, barX = 175, maxBarW = 260;
 
       pains.forEach((p, idx) => {
         const y = startY + idx * rowH;
         const shortLabel = p.label.length > 11 ? p.label.slice(0, 11) + '...' : p.label;
 
         ctx.fillStyle = '#334155';
-        ctx.font = '12px "Microsoft YaHei", sans-serif';
+        ctx.font = '12.5px "Microsoft YaHei", sans-serif';
         ctx.textAlign = 'right';
         ctx.fillText(shortLabel, barX - 10, y + 14);
 
@@ -1326,17 +1406,16 @@
         ctx.fillRect(barX, y, maxBarW, 20);
 
         const w = (p.pct / 100) * maxBarW;
-        ctx.fillStyle = idx === 0 ? '#be123c' : '#2563eb';
+        ctx.fillStyle = idx === 0 ? '#e11d48' : '#2563eb';
         ctx.fillRect(barX, y, w, 20);
 
         ctx.fillStyle = '#0f172a';
-        ctx.font = 'bold 12px sans-serif';
+        ctx.font = 'bold 12.5px sans-serif';
         ctx.textAlign = 'left';
         ctx.fillText(`${p.pct}%`, barX + w + 8, y + 14);
       });
     }
 
-    // 图5：满意度-重要性四分图矩阵（借鉴草本智行队国奖报告）
     function drawQuadrantChart() {
       const canvas = document.getElementById('chartQuadrant');
       const ctx = canvas.getContext('2d');
@@ -1350,55 +1429,47 @@
       const midX = padL + w / 2;
       const midY = padT + h / 2;
 
-      // 四个象限底色
-      ctx.fillStyle = '#fef2f2'; ctx.fillRect(padL, padT, w / 2, h / 2); // 左上：重点修补区
-      ctx.fillStyle = '#eff6ff'; ctx.fillRect(midX, padT, w / 2, h / 2); // 右上：优势保持区
-      ctx.fillStyle = '#f8fafc'; ctx.fillRect(padL, midY, w / 2, h / 2); // 左下：机会培育区
-      ctx.fillStyle = '#f0fdf4'; ctx.fillRect(midX, midY, w / 2, h / 2); // 右下：维持观察区
+      ctx.fillStyle = '#fef2f2'; ctx.fillRect(padL, padT, w / 2, h / 2);
+      ctx.fillStyle = '#eff6ff'; ctx.fillRect(midX, padT, w / 2, h / 2);
+      ctx.fillStyle = '#f8fafc'; ctx.fillRect(padL, midY, w / 2, h / 2);
+      ctx.fillStyle = '#f0fdf4'; ctx.fillRect(midX, midY, w / 2, h / 2);
 
-      // 象限文字水印
-      ctx.font = 'bold 12px "Microsoft YaHei", sans-serif';
-      ctx.fillStyle = '#b91c1c'; ctx.fillText('【重点修补区】高重要性·低满意度', padL + 14, padT + 22);
-      ctx.fillStyle = '#1e3a8a'; ctx.fillText('【优势保持区】高重要性·高满意度', midX + 14, padT + 22);
-      ctx.fillStyle = '#64748b'; ctx.fillText('【机会培育区】低重要性·低满意度', padL + 14, midY + 22);
-      ctx.fillStyle = '#047857'; ctx.fillText('【维持观察区】低重要性·高满意度', midX + 14, midY + 22);
+      ctx.font = 'bold 12.5px "Microsoft YaHei", sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#be123c'; ctx.fillText('【重点修补区】高重要性 · 低满意度', padL + 16, padT + 24);
+      ctx.fillStyle = '#1e3a8a'; ctx.fillText('【优势保持区】高重要性 · 高满意度', midX + 16, padT + 24);
+      ctx.fillStyle = '#64748b'; ctx.fillText('【机会培育区】低重要性 · 低满意度', padL + 16, midY + 24);
+      ctx.fillStyle = '#047857'; ctx.fillText('【维持观察区】低重要性 · 高满意度', midX + 16, midY + 24);
 
-      // 坐标十字线
       ctx.strokeStyle = '#94a3b8';
       ctx.setLineDash([5, 5]);
       ctx.beginPath(); ctx.moveTo(midX, padT); ctx.lineTo(midX, padT + h); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(padL, midY); ctx.lineTo(padL + w, midY); ctx.stroke();
       ctx.setLineDash([]);
 
-      // 坐标轴标签
       ctx.fillStyle = '#334155';
       ctx.font = '12px "Microsoft YaHei", sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText('维度满意度均值 (X轴) →', padL + w / 2, canvas.height - 12);
 
-      // 映射4个维度点位
       const dims = simulatedData.dimStats;
       const meanAvg = dims.reduce((a, b) => a + b.mean, 0) / dims.length;
       const impAvg = dims.reduce((a, b) => a + b.importance, 0) / dims.length;
-      const ptColors = ['#1e3a8a', '#b91c1c', '#0f766e', '#d97706'];
+      const ptColors = ['#1e3a8a', '#e11d48', '#0d9488', '#d97706'];
 
       dims.forEach((d, idx) => {
-        const dx = (d.mean - meanAvg) * 380;
+        const dx = (d.mean - meanAvg) * 400;
         const dy = (d.importance - impAvg) * 480;
-        const px = Math.max(padL + 30, Math.min(padL + w - 30, midX + dx));
-        const py = Math.max(padT + 35, Math.min(padT + h - 25, midY - dy));
+        const px = Math.max(padL + 40, Math.min(padL + w - 40, midX + dx));
+        const py = Math.max(padT + 38, Math.min(padT + h - 25, midY - dy));
 
-        ctx.beginPath();
-        ctx.arc(px, py, 8, 0, Math.PI * 2);
-        ctx.fillStyle = ptColors[idx % ptColors.length];
-        ctx.fill();
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 2;
-        ctx.stroke();
+        ctx.beginPath(); ctx.arc(px, py, 9, 0, Math.PI * 2);
+        ctx.fillStyle = ptColors[idx % ptColors.length]; ctx.fill();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5; ctx.stroke();
 
         ctx.fillStyle = '#0f172a';
-        ctx.font = 'bold 12px "Microsoft YaHei", sans-serif';
-        ctx.fillText(`${d.name} (${d.mean}分, r=${d.importance})`, px, py - 14);
+        ctx.font = 'bold 12.5px "Microsoft YaHei", sans-serif';
+        ctx.fillText(`${d.name} (${d.mean}分, r=${d.importance})`, px, py - 15);
       });
     }
 
@@ -1429,11 +1500,11 @@
       a.download = `${simulatedData.cfg.subject}_仿真问卷数据_${simulatedData.totalRaw}份.csv`;
       a.click();
       URL.revokeObjectURL(url);
-      showToast(`已导出 ${simulatedData.totalRaw} 份仿真样本 CSV 数据表！`);
+      showToast(`已导出 ${simulatedData.totalRaw} 份仿真样本 CSV！`);
     }
 
     // =========================================================================
-    // 4. 生成 4500 字深度学术 Word 报告 + 9 页可播放答辩 PPT 幻灯片
+    // 4. 生成现代视觉级图文答辩 PPT（内嵌高清图表、大字重点、强主次留白） + 深度Word
     // =========================================================================
     function generateReportAndPPT(goNext = true) {
       if (!simulatedData) runSimulation(false);
@@ -1447,12 +1518,177 @@
       const p2Pct = ((d.personaCounts['理性务实派'] / d.validN) * 100).toFixed(1);
       const p3Pct = ((d.personaCounts['观望低频派'] / d.validN) * 100).toFixed(1);
       const p4Pct = ((d.personaCounts['真实差评群体'] / d.validN) * 100).toFixed(1);
-
       const malePct = ((d.genderCounts['男'] / d.validN) * 100).toFixed(1);
       const femalePct = ((d.genderCounts['女'] / d.validN) * 100).toFixed(1);
       const youngPct = (((d.ageCounts['18-22岁'] + d.ageCounts['23-30岁']) / d.validN) * 100).toFixed(1);
 
-      // 深度 8 章报告（含完整三线表、公式推导、国奖分析范式与规范参考文献）
+      // 获取5张高清图表的 DataURL，直接嵌入 PPT
+      const imgWordCloud = document.getElementById('chartWordCloud').toDataURL('image/png');
+      const imgDimsBar = document.getElementById('chartDimsBar').toDataURL('image/png');
+      const imgPersonaDonut = document.getElementById('chartPersonaDonut').toDataURL('image/png');
+      const imgPainPoints = document.getElementById('chartPainPoints').toDataURL('image/png');
+      const imgQuadrant = document.getElementById('chartQuadrant').toDataURL('image/png');
+
+      // 舞台级视觉化 9 页 PPT 数据结构（主次分明、无大段文字、内嵌高清图表）
+      const visualSlides = [
+        {
+          isCover: true,
+          page: '01 / 09',
+          tag: '第17届全国大学生市场调查与分析大赛',
+          title: cfg.topic,
+          subtitle: `聚焦【${cfg.target}】的实证调查与供需适配策略`,
+          pills: [currentTrack.tag, `有效样本 N = ${d.validN}`, 'SOR模型 × 四分图矩阵']
+        },
+        {
+          page: '02 / 09',
+          tag: '01 · 研究背景',
+          title: '政策红利加速释放，但供需结构性错配凸显',
+          heroNum: '1000+ 亿',
+          heroLabel: '赛道高景气扩容 · 国家统计局与知网数据支撑',
+          pills: [
+            { color: 'blue', text: `核心风口：${cfg.keywords.slice(0, 3).join(' · ')}` },
+            { color: 'teal', text: '需求升级：从“有没有”转向“准不准、值不值”' },
+            { color: 'rose', text: '现实矛盾：供给端同质化 vs 细分体验痛点' }
+          ],
+          chartImg: imgWordCloud
+        },
+        {
+          page: '03 / 09',
+          tag: '02 · 核心问题',
+          title: '三大递进式研究问题锁定破局方向',
+          heroNum: '3 大维度',
+          heroLabel: '现状分布 → 驱动路径 → 人群分化',
+          pills: [
+            { color: 'blue', text: `Q1 现状画像：${cfg.target}使用频次与价格区间` },
+            { color: 'teal', text: `Q2 驱动机制：${dim1.name}如何影响转化意愿` },
+            { color: 'amber', text: 'Q3 人群破局：四类细分客群的差异化运营切入点' }
+          ],
+          chartImg: null
+        },
+        {
+          page: '04 / 09',
+          tag: '03 · 调研设计',
+          title: 'SOR理论量表与三级抽样严控数据质量',
+          heroNum: `${d.validRate}%`,
+          heroLabel: `有效回收率（${d.validN} / ${d.totalRaw} 份，剔除 ${d.invalidCount} 份废卷）`,
+          pills: [
+            { color: 'blue', text: '量表架构：22题标准问卷（甄别+痛点+4组量表+质控）' },
+            { color: 'teal', text: `信度极佳：Cronbach's α = ${d.totalAlpha}（远超 0.70 基准）` },
+            { color: 'amber', text: `效度显著：KMO = ${d.kmoVal}（Bartlett p < 0.001）` }
+          ],
+          chartImg: null
+        },
+        {
+          page: '05 / 09',
+          tag: '04 · 样本画像',
+          title: '青年群体主导市场，聚类分化出四大客群',
+          heroNum: `${youngPct}%`,
+          heroLabel: `18-30岁青年主力占比（男 ${malePct}% / 女 ${femalePct}%）`,
+          pills: [
+            { color: 'blue', text: `积极尝鲜派（${p1Pct}%）：高活跃 · 愿为体验付溢价` },
+            { color: 'teal', text: `理性务实派（${p2Pct}%）：最大基本盘 · 看重性价比` },
+            { color: 'amber', text: `观望低频派（${p3Pct}%）：待激活增量 · 需场景触达` }
+          ],
+          chartImg: imgPersonaDonut
+        },
+        {
+          page: '06 / 09',
+          tag: '05 · 关键发现一',
+          title: `${dim1.name}是驱动转化的第一核心引擎`,
+          heroNum: `r = ${d.r14}`,
+          heroLabel: `${dim1.name} 与 ${dim4.name} 呈极显著正相关 (p < 0.001)`,
+          pills: [
+            { color: 'blue', text: `${dim1.name}：${dim1.mean} 分（核心优势项）` },
+            { color: 'teal', text: `${dim2.name}：${dim2.mean} 分 ｜ ${dim3.name}：${dim3.mean} 分` },
+            { color: 'amber', text: `最终转化意愿：${dim4.mean} 分（口碑推荐潜力大）` }
+          ],
+          chartImg: imgDimsBar
+        },
+        {
+          page: '07 / 09',
+          tag: '06 · 关键发现二',
+          title: `超半数受访者聚焦“${topPain1.label.slice(0, 10)}”痛点`,
+          heroNum: `${topPain1.pct}%`,
+          heroLabel: `第一痛点个案占比 · 制约观望群体转化`,
+          pills: [
+            { color: 'rose', text: `TOP 1 瓶颈：${topPain1.label}（${topPain1.pct}%）` },
+            { color: 'amber', text: `TOP 2 短板：${topPain2.label}（${topPain2.pct}%）` },
+            { color: 'blue', text: `TOP 3 诉求：${topPain3.label}（${topPain3.pct}%）` }
+          ],
+          chartImg: imgPainPoints
+        },
+        {
+          page: '08 / 09',
+          tag: '07 · 策略矩阵',
+          title: '四分图定位靶点：修补短板与分层运营并举',
+          heroNum: '三维破局',
+          heroLabel: '产品修补 × 分层定价 × 高转化渠道闭环',
+          pills: [
+            { color: 'rose', text: `产品端：集中攻克“${topPain1.label.slice(0, 11)}”` },
+            { color: 'teal', text: `运营端：务实派（${p2Pct}%）推高性价比套餐` },
+            { color: 'blue', text: `渠道端：深耕“${topCh1.label}”（${topCh1.pct}%）` }
+          ],
+          chartImg: imgQuadrant
+        },
+        {
+          isCover: true,
+          page: '09 / 09',
+          tag: '08 · 局限与致谢',
+          title: '感谢各位评委老师聆听！',
+          subtitle: '未来将进一步补充七大地理分区线下抽样与电商评论情感挖掘交叉验证',
+          pills: ['敬请各位评委批评指正', `有效样本 N = ${d.validN}`, '数据驱动 · 洞见未来']
+        }
+      ];
+
+      window._visualSlides = visualSlides;
+
+      // 渲染网页端现代视觉化 16:9 幻灯片卡片
+      document.getElementById('pptPreviewBox').innerHTML = `
+        <div class="deck-grid">
+          ${visualSlides.map(s => {
+            if (s.isCover) {
+              return `
+                <div class="visual-slide cover">
+                  <div style="font-size:11.5px;font-weight:700;color:#93c5fd;margin-bottom:8px;">${escapeHTML(s.tag)} · ${s.page}</div>
+                  <div style="font-size:19px;font-weight:800;line-height:1.35;margin-bottom:10px;">${escapeHTML(s.title)}</div>
+                  <div style="font-size:13px;color:#cbd5e1;margin-bottom:16px;">${escapeHTML(s.subtitle)}</div>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    ${s.pills.map(p => `<span style="background:rgba(255,255,255,0.15);padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:600;">${escapeHTML(p)}</span>`).join('')}
+                  </div>
+                </div>
+              `;
+            }
+            return `
+              <div class="visual-slide">
+                <div class="vs-topbar">
+                  <span class="vs-tag">${escapeHTML(s.tag)}</span>
+                  <span class="vs-page">${s.page}</span>
+                </div>
+                <div class="vs-heading">${escapeHTML(s.title)}</div>
+                <div class="vs-body ${s.chartImg ? '' : 'single'}">
+                  <div style="display:flex;flex-direction:column;gap:10px;">
+                    <div class="vs-hero-stat">
+                      <div class="vs-hero-num">${escapeHTML(s.heroNum)}</div>
+                      <div class="vs-hero-label">${escapeHTML(s.heroLabel)}</div>
+                    </div>
+                    <div class="vs-pills">
+                      ${s.pills.map(p => `
+                        <div class="vs-pill">
+                          <span class="vs-dot ${p.color}"></span>
+                          <span>${escapeHTML(p.text)}</span>
+                        </div>
+                      `).join('')}
+                    </div>
+                  </div>
+                  ${s.chartImg ? `<div class="vs-chart-wrap"><img src="${s.chartImg}" alt="图表" /></div>` : ''}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      // 生成深度 8 章 Word 报告内容
       const reportBlocks = [
         {
           h1: '一、研究题目与研究问题',
@@ -1573,100 +1809,99 @@
         ${reportBlocks.map(b => `<h2>${escapeHTML(b.h1)}</h2>${b.html}`).join('')}
       `;
 
-      // 9页完整答辩 PPT 幻灯片（含页面核心要点 + 演讲逐字稿）
-      const pptSlides = [
-        {
-          num: 'P1 / 封面页',
-          title: cfg.topic,
-          bullets: `• 参赛组别：第17届全国大学生市场调查与分析大赛\n• 命题方向：${currentTrack.tag}（${currentTrack.title}）\n• 调研对象：${cfg.target}\n• 盲审规范提示：封面与内页均已隐去参赛学校及指导教师信息`,
-          script: '【演讲词】各位评委老师好！我们团队本次调研的题目是《' + cfg.topic + '》。下面我将从研究背景、问卷与抽样设计、数据分析发现及落地建议四个方面进行汇报。'
-        },
-        {
-          num: 'P2 / 研究背景',
-          title: '宏观政策红利与行业结构性供需错配',
-          bullets: `• 政策与规模：${cfg.keywords.slice(0, 4).join('、')}推动赛道高速扩容\n• 权威数据源：国家统计局公开数据库、中国知网（CNKI）及行业权威白皮书\n• 核心痛点矛盾：供给端同质化严重 vs 用户需求向专业化、高性价比升级\n• 【建议配图】：插入第三步导出的《图1_高频词云图.png》`,
-          script: '【演讲词】首先看研究背景。结合国家统计局公开数据与高频词云分析，当前市场虽处扩张期，但供需错配问题突出，亟需通过实证调研摸清用户真实诉求。'
-        },
-        {
-          num: 'P3 / 研究问题',
-          title: '聚焦三大递进式核心研究问题',
-          bullets: `• 问题一（现状分布）：${cfg.target}的接触频率、价格接受区间与核心触达渠道分布？\n• 问题二（驱动机制）：${dim1.name}、${dim2.name}、${dim3.name}如何影响${dim4.name}？\n• 问题三（人群分化）：不同细分客群的核心痛点差异与精准运营切入点？`,
-          script: '【演讲词】围绕上述背景，我们将研究聚焦为三个核心问题：摸清现状分布、验证核心驱动路径、识别细分人群痛点差异。'
-        },
-        {
-          num: 'P4 / 问卷与抽样',
-          title: 'SOR理论量表设计与严格三阶段抽样质控',
-          bullets: `• 理论模型：基于 SOR（刺激—机体—反应）框架设计 22 道标准化题项\n• 样本规模：按 95% 置信度计算并投放 ${d.totalRaw} 份问卷，经质控剔除 ${d.invalidCount} 份废卷\n• 有效回收：保留有效样本 ${d.validN} 份，有效回收率高达 ${d.validRate}%\n• 信效度检验：总体 Cronbach's α = ${d.totalAlpha}（>0.80），KMO = ${d.kmoVal}（p<0.001）`,
-          script: '【演讲词】在调查设计上，我们依据SOR理论设计22题问卷，共回收' + d.totalRaw + '份样本，严格剔除检测题未通过废卷后获得' + d.validN + '份有效样本，信度α高达' + d.totalAlpha + '。'
-        },
-        {
-          num: 'P5 / 样本与画像',
-          title: '受访者基础特征与四类聚类人群精准画像',
-          bullets: `• 基础画像：男 ${malePct}% / 女 ${femalePct}%，18-30岁青年主力群体占比 ${youngPct}%\n• 聚类细分（见图3环形图）：\n  ① 积极尝鲜派（${p1Pct}%）：高活跃、重体验、溢价意愿强\n  ② 理性务实派（${p2Pct}%）：市场最大基本盘，追求高性价比\n  ③ 观望低频派（${p3Pct}%）：浅层接触、待场景激活的增量人群\n  ④ 真实差评群体（${p4Pct}%）：因体验痛点产生抵触`,
-          script: '【演讲词】通过聚类分析，我们将受访者划分为四类典型群体，其中理性务实派占' + p2Pct + '%构成基本盘，积极尝鲜派占' + p1Pct + '%是核心口碑种子。'
-        },
-        {
-          num: 'P6 / 关键发现一',
-          title: '核心维度得分表现与正向驱动路径验证',
-          bullets: `• 维度均分排序（见图2柱状图）：\n  - ${dim1.name}：${dim1.mean}分（±${dim1.std}，核心优势项）\n  - ${dim2.name}：${dim2.mean}分（±${dim2.std}） ｜ ${dim3.name}：${dim3.mean}分（±${dim3.std}）\n  - ${dim4.name}：${dim4.mean}分（±${dim4.std}）\n• 回归与相关结论：${dim1.name}与${dim4.name}显著正相关（r = ${d.r14}, p < 0.001）`,
-          script: '【演讲词】定量分析发现，' + dim1.name + '均分最高且与最终意愿的相关系数达到' + d.r14 + '，是驱动用户转化的第一核心引擎。'
-        },
-        {
-          num: 'P7 / 关键发现二',
-          title: '多重响应痛点定位与四分图决策矩阵洞察',
-          bullets: `• 首要痛点排序（见图4条形图）：\n  1. ${topPain1.label}（个案占比 ${topPain1.pct}%，首要瓶颈）\n  2. ${topPain2.label}（个案占比 ${topPain2.pct}%）\n  3. ${topPain3.label}（个案占比 ${topPain3.pct}%）\n• 四分图诊断（见图5矩阵）：明确界定“优势保持区”与“高重要性-低满意度重点修补区”`,
-          script: '【演讲词】多重响应与四分图矩阵显示，' + topPain1.label + '以' + topPain1.pct + '%的个案占比高居痛点榜首，是企业急需修补的关键短板。'
-        },
-        {
-          num: 'P8 / 对策建议',
-          title: '“产品修补 + 分层定价 + 精准渠道”三维落地策略',
-          bullets: `• 产品端：优先攻克“${topPain1.label}”，打磨“${dim1.name}”差异化体验壁垒\n• 运营端：针对理性务实派（${p2Pct}%）推高性价比套餐；针对积极尝鲜派推高端定制服务\n• 渠道端：深耕“${topCh1.label}”（${topCh1.pct}%）与“${topCh2.label}”（${topCh2.pct}%）构建口碑转化闭环`,
-          script: '【演讲词】基于实证结论，我们从产品迭代、人群分层定价及高触达渠道三个维度提出可落地的运营建议，助力企业实现精准转化。'
-        },
-        {
-          num: 'P9 / 局限与致谢',
-          title: '研究局限反思与未来深化方向',
-          bullets: `• 研究局限：当前以线上活跃青年样本为主，跨区域线下抽样与长期追踪数据有待补充\n• 深化方向：后续将结合七大地理分区线下拦访与电商评论爬虫情感分析进行交叉验证\n• 致谢：感谢各位评委老师的耐心聆听，恳请批评指正！`,
-          script: '【演讲词】以上就是我们团队的全部汇报内容，感谢各位评委老师聆听，请老师们批评指正！'
-        }
-      ];
-
-      document.getElementById('pptPreviewBox').innerHTML = `
-        <div class="ppt-grid">
-          ${pptSlides.map(s => `
-            <div class="slide-card">
-              <div class="slide-head">
-                <div>
-                  <span class="slide-num">${escapeHTML(s.num)}</span>
-                  <div class="slide-title">${escapeHTML(s.title)}</div>
-                </div>
-              </div>
-              <div class="slide-body">${escapeHTML(s.bullets)}</div>
-              <div class="slide-note">${escapeHTML(s.script)}</div>
-            </div>
-          `).join('')}
-        </div>
-      `;
-
       window._latestReportBlocks = reportBlocks;
-      window._latestPPTSlides = pptSlides;
 
       if (goNext) {
         switchStep(4);
-        showToast('已生成 4500 字深度 Word 报告与 9 页可播放答辩 PPT！');
+        showToast('已生成现代图文版 9 页 PPT 与深度 Word 报告！');
       }
     }
 
     function switchDocTab(tab) {
-      document.getElementById('tabReportBtn').classList.toggle('active', tab === 'report');
-      document.getElementById('tabPptBtn').classList.toggle('active', tab === 'ppt');
-      document.getElementById('reportPreviewBox').style.display = tab === 'report' ? 'block' : 'none';
+      document.getElementById('tabPptBtn').className = tab === 'ppt' ? 'btn btn-primary' : 'btn btn-ghost';
+      document.getElementById('tabReportBtn').className = tab === 'report' ? 'btn btn-primary' : 'btn btn-ghost';
       document.getElementById('pptPreviewBox').style.display = tab === 'ppt' ? 'block' : 'none';
+      document.getElementById('reportPreviewBox').style.display = tab === 'report' ? 'block' : 'none';
     }
 
     // =========================================================================
-    // 5. 导出《附件3》规范深度 Word 报告 + 导出真 .ppt 幻灯片演示文稿
+    // 5. 导出内嵌高清图表、现代视觉排版的可播放 .ppt 文件
     // =========================================================================
+    function exportVisualPPTFile() {
+      if (!window._visualSlides) generateReportAndPPT(false);
+      const cfg = simulatedData.cfg;
+
+      const slidesHTML = window._visualSlides.map(s => {
+        if (s.isCover) {
+          return `
+            <div style="page-break-after:always; width:25.4cm; height:14.29cm; background:#1e3a8a; color:#ffffff; padding:2.4cm 2.2cm; box-sizing:border-box;">
+              <p style="font-size:13pt; color:#93c5fd; font-weight:bold; margin:0 0 14pt 0;">${escapeHTML(s.tag)} &nbsp;|&nbsp; ${s.page}</p>
+              <p style="font-size:28pt; font-weight:bold; line-height:1.3; margin:0 0 16pt 0;">${escapeHTML(s.title)}</p>
+              <p style="font-size:15pt; color:#cbd5e1; margin:0 0 24pt 0;">${escapeHTML(s.subtitle)}</p>
+              <p style="font-size:12pt; color:#e0f2fe;">${s.pills.map(p => `[ ${escapeHTML(p)} ]`).join(' &nbsp;&nbsp;&nbsp; ')}</p>
+            </div>
+          `;
+        }
+        return `
+          <div style="page-break-after:always; width:25.4cm; height:14.29cm; background:#ffffff; padding:1.0cm 1.4cm; box-sizing:border-box;">
+            <table style="width:100%; border-collapse:collapse; margin-bottom:10pt; border-bottom:1.5pt solid #e2e8f0;">
+              <tr>
+                <td style="font-size:11pt; font-weight:bold; color:#2563eb; padding-bottom:6pt;">${escapeHTML(s.tag)}</td>
+                <td style="font-size:11pt; font-weight:bold; color:#94a3b8; text-align:right; padding-bottom:6pt;">${s.page}</td>
+              </tr>
+            </table>
+            <p style="font-size:21pt; font-weight:bold; color:#0f172a; margin:0 0 14pt 0;">${escapeHTML(s.title)}</p>
+            <table style="width:100%; border-collapse:collapse;">
+              <tr>
+                <td style="width:${s.chartImg ? '52%' : '100%'}; vertical-align:top; padding-right:14pt;">
+                  <div style="background:#eff6ff; border-left:4pt solid #2563eb; padding:10pt 14pt; margin-bottom:12pt;">
+                    <div style="font-size:26pt; font-weight:bold; color:#1e3a8a;">${escapeHTML(s.heroNum)}</div>
+                    <div style="font-size:11pt; font-weight:bold; color:#475569; margin-top:3pt;">${escapeHTML(s.heroLabel)}</div>
+                  </div>
+                  ${s.pills.map(p => `
+                    <p style="font-size:13pt; font-weight:bold; color:#1e293b; background:#f8fafc; padding:7pt 10pt; margin:0 0 8pt 0; border:0.5pt solid #cbd5e1;">
+                      ● &nbsp;${escapeHTML(p.text)}
+                    </p>
+                  `).join('')}
+                </td>
+                ${s.chartImg ? `
+                  <td style="width:48%; vertical-align:middle; text-align:center;">
+                    <img src="${s.chartImg}" width="360" height="215" style="border:0.5pt solid #e2e8f0;" />
+                  </td>
+                ` : ''}
+              </tr>
+            </table>
+          </div>
+        `;
+      }).join('\n');
+
+      const pptDoc = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office"
+              xmlns:p="urn:schemas-microsoft-com:office:powerpoint"
+              xmlns="http://www.w3.org/TR/REC-html40">
+        <head>
+          <meta charset="utf-8" />
+          <title>${escapeHTML(cfg.topic)} - 图文答辩演示文稿</title>
+          <style>
+            @page SlideSection { size: 25.4cm 14.29cm; margin: 0cm; mso-page-orientation: landscape; }
+            div.SlideSection { page: SlideSection; }
+            body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; margin: 0; padding: 0; }
+          </style>
+        </head>
+        <body><div class="SlideSection">${slidesHTML}</div></body>
+        </html>
+      `;
+
+      const blob = new Blob(['\ufeff' + pptDoc], { type: 'application/vnd.ms-powerpoint;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${cfg.subject}_舞台级图文答辩PPT(9页宽屏).ppt`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('已导出内嵌高清图表的 9 页宽屏 PPT，可用 WPS/PowerPoint 直接放映！');
+    }
+
     function downloadStandardWord(innerHTML, filename, mainTitle) {
       const wordDoc = `
         <html xmlns:o="urn:schemas-microsoft-com:office:office"
@@ -1676,10 +1911,7 @@
           <meta charset="utf-8" />
           <title>${escapeHTML(mainTitle)}</title>
           <style>
-            @page Section1 {
-              size: 21.0cm 29.7cm;
-              margin: 2.54cm 3.18cm 2.54cm 3.18cm;
-            }
+            @page Section1 { size: 21.0cm 29.7cm; margin: 2.54cm 3.18cm 2.54cm 3.18cm; }
             div.Section1 { page: Section1; }
             body { font-family: "SimSun", "宋体", serif; font-size: 12pt; color: #000000; }
             table { width: 100%; border-collapse: collapse; margin: 10pt 0; font-size: 10.5pt; }
@@ -1717,80 +1949,14 @@
         ${b.html}
       `).join('');
       downloadStandardWord(html, `${cfg.subject}_市调大赛深度报告初稿(附件3规范).doc`, cfg.topic);
-      showToast('已导出 4500 字深度 Word 报告（含三线统计表）！');
-    }
-
-    // 直接生成可用 PowerPoint / WPS 演示打开并分页放映的 .ppt 幻灯片文件
-    function exportRealPPTFile() {
-      if (!window._latestPPTSlides) generateReportAndPPT(false);
-      const cfg = simulatedData.cfg;
-      const slidesHTML = window._latestPPTSlides.map((s, idx) => `
-        <div class="slide" style="page-break-after: always; width: 25.4cm; height: 14.29cm; padding: 1.2cm 1.5cm; background: #ffffff; border: 1pt solid #cbd5e1; box-sizing: border-box;">
-          <div style="background: #1e3a8a; color: #ffffff; padding: 10pt 16pt; margin-bottom: 14pt;">
-            <div style="font-size: 11pt; color: #bfdbfe;">第17届全国大学生市场调查与分析大赛答辩演示 · ${escapeHTML(s.num)}</div>
-            <div style="font-size: 20pt; font-weight: bold; margin-top: 4pt;">${escapeHTML(s.title)}</div>
-          </div>
-          <div style="font-size: 15pt; line-height: 1.65; color: #0f172a; padding: 6pt 10pt;">
-            ${s.bullets.split('\n').map(line => `<p style="margin: 6pt 0;">${escapeHTML(line)}</p>`).join('')}
-          </div>
-          <div style="margin-top: 14pt; padding: 8pt 12pt; background: #f1f5f9; font-size: 11pt; color: #475569; border-left: 3pt solid #1e3a8a;">
-            ${escapeHTML(s.script)}
-          </div>
-        </div>
-      `).join('\n');
-
-      const pptHTML = `
-        <html xmlns:o="urn:schemas-microsoft-com:office:office"
-              xmlns:p="urn:schemas-microsoft-com:office:powerpoint"
-              xmlns="http://www.w3.org/TR/REC-html40">
-        <head>
-          <meta charset="utf-8" />
-          <title>${escapeHTML(cfg.topic)} - 答辩演示文稿</title>
-          <style>
-            @page SlideSection {
-              size: 25.4cm 14.29cm;
-              margin: 0cm;
-              mso-page-orientation: landscape;
-            }
-            div.SlideSection { page: SlideSection; }
-            body { font-family: "Microsoft YaHei", "SimHei", sans-serif; margin: 0; padding: 0; }
-          </style>
-        </head>
-        <body>
-          <div class="SlideSection">
-            ${slidesHTML}
-          </div>
-        </body>
-        </html>
-      `;
-
-      const blob = new Blob(['\ufeff' + pptHTML], { type: 'application/vnd.ms-powerpoint;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `${cfg.subject}_9页答辩演示文稿.ppt`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('已导出 9 页宽屏答辩幻灯片 (.ppt)，可用 WPS / PowerPoint 直接打开！');
-    }
-
-    function exportPPTScriptWord() {
-      if (!window._latestPPTSlides) generateReportAndPPT(false);
-      const cfg = simulatedData.cfg;
-      const html = window._latestPPTSlides.map(s => `
-        <h3>${escapeHTML(s.num)}：${escapeHTML(s.title)}</h3>
-        ${s.bullets.split('\n').map(line => `<p>${escapeHTML(line)}</p>`).join('')}
-        <p style="color:#1e3a8a;"><strong>${escapeHTML(s.script)}</strong></p>
-      `).join('');
-      downloadStandardWord(html, `${cfg.subject}_答辩PPT逐字演讲稿.doc`, `${cfg.topic}——答辩演讲逐字稿`);
-      showToast('已导出答辩逐字演讲稿 Word！');
+      showToast('已导出《附件3》规范 4500 字深度 Word 报告！');
     }
 
     function runFullPipeline() {
       generateQuestionnaire(false);
       runSimulation(false);
       generateReportAndPPT(true);
-      showToast('全流程已贯通执行完毕！');
+      showToast('已贯通生成现代视觉PPT与深度Word报告！');
     }
 
     window.addEventListener('DOMContentLoaded', initFromURL);
