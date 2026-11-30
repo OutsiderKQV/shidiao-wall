@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>正大杯市调大赛 · 现代视觉级智能备赛工作台</title>
+  <title>正大杯市调大赛 · 全链路可交互联动工作台 (v4)</title>
   <style>
     :root {
       --bg-page: #f4f7fb;
@@ -14,7 +14,9 @@
       --accent: #0d9488;
       --accent-light: #f0fdfa;
       --amber: #d97706;
+      --amber-light: #fffbeb;
       --rose: #e11d48;
+      --rose-light: #fff1f2;
       --text-main: #0f172a;
       --text-sub: #475569;
       --text-muted: #94a3b8;
@@ -22,7 +24,6 @@
       --radius-lg: 18px;
       --radius-md: 12px;
       --shadow-card: 0 12px 32px -8px rgba(15, 23, 42, 0.06);
-      --shadow-hover: 0 18px 36px -10px rgba(30, 58, 138, 0.14);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -35,514 +36,358 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* 极简现代顶栏 */
     .topbar {
-      background: rgba(255, 255, 255, 0.88);
+      background: rgba(255, 255, 255, 0.9);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
-      padding: 14px 28px;
+      padding: 13px 26px;
       position: sticky;
       top: 0;
       z-index: 50;
     }
 
     .topbar-inner {
-      max-width: 1180px;
+      max-width: 1220px;
       margin: 0 auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
+      flex-wrap: wrap;
     }
 
-    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
     .brand-logo {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
+      width: 34px; height: 34px; border-radius: 10px;
       background: linear-gradient(135deg, #1e3a8a, #2563eb);
-      color: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      font-size: 16px;
-      letter-spacing: -0.5px;
+      color: #fff; display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 16px;
     }
-    .brand-title { font-size: 16.5px; font-weight: 700; color: var(--text-main); }
-    .brand-tag {
-      font-size: 11.5px;
-      font-weight: 600;
-      color: var(--primary-mid);
-      background: var(--primary-light);
-      padding: 2px 9px;
-      border-radius: 999px;
+    .brand-title { font-size: 16px; font-weight: 700; color: var(--text-main); }
+    .sync-pill {
+      font-size: 12px; font-weight: 700; color: var(--accent);
+      background: var(--accent-light); border: 1px solid #99f6e4;
+      padding: 4px 11px; border-radius: 999px;
     }
 
-    .nav-pill {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text-sub);
-      background: #ffffff;
-      border: 1px solid var(--border);
-      padding: 6px 14px;
-      border-radius: 999px;
-      text-decoration: none;
-      transition: all 0.18s;
-    }
     .nav-pill:hover { border-color: var(--primary-mid); color: var(--primary-mid); }
 
-    .container { max-width: 1180px; margin: 0 auto; padding: 28px 20px 90px; }
+    .container { max-width: 1220px; margin: 0 auto; padding: 24px 20px 90px; }
 
-    /* 四步胶囊分段导航 */
+    /* 四步工作流切换栏 */
     .stepper {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 12px;
-      margin-bottom: 26px;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 24px;
     }
-
     .step-btn {
-      background: var(--surface);
-      border: 1.5px solid transparent;
-      border-radius: var(--radius-md);
-      padding: 14px 18px;
-      text-align: left;
-      cursor: pointer;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
-      transition: all 0.2s ease;
-      display: flex;
-      align-items: center;
-      gap: 12px;
+      background: var(--surface); border: 1.5px solid transparent;
+      border-radius: var(--radius-md); padding: 14px 16px; text-align: left;
+      cursor: pointer; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+      transition: all 0.2s ease; display: flex; align-items: center; gap: 11px;
     }
-    .step-btn:hover { transform: translateY(-2px); box-shadow: var(--shadow-card); }
+    .step-btn:hover { transform: translateY(-2px); }
     .step-btn.active {
       border-color: var(--primary-mid);
       background: linear-gradient(135deg, #ffffff, #eff6ff);
       box-shadow: 0 8px 20px -6px rgba(37, 99, 235, 0.2);
     }
-
     .step-badge {
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
-      background: #f1f5f9;
-      color: var(--text-sub);
-      font-weight: 800;
-      font-size: 13px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
+      width: 30px; height: 30px; border-radius: 8px;
+      background: #f1f5f9; color: var(--text-sub); font-weight: 800; font-size: 13px;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
-    .step-btn.active .step-badge {
-      background: var(--primary-mid);
-      color: #ffffff;
-    }
+    .step-btn.active .step-badge { background: var(--primary-mid); color: #ffffff; }
+    .step-title { font-size: 14px; font-weight: 700; color: var(--text-main); }
+    .step-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 1px; }
 
-    .step-title { font-size: 14.5px; font-weight: 700; color: var(--text-main); }
-    .step-sub { font-size: 12px; color: var(--text-muted); margin-top: 1px; }
-
-    /* 主内容面板 */
-    .panel { display: none; animation: fadeIn 0.22s ease; }
+    .panel { display: none; animation: fadeIn 0.2s ease; }
     .panel.active { display: block; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 
     .card {
-      background: var(--surface);
-      border-radius: var(--radius-lg);
-      padding: 28px 32px;
-      box-shadow: var(--shadow-card);
-      margin-bottom: 22px;
+      background: var(--surface); border-radius: var(--radius-lg);
+      padding: 26px 30px; box-shadow: var(--shadow-card); margin-bottom: 20px;
     }
 
     .section-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 22px;
-      flex-wrap: wrap;
-      gap: 12px;
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 18px; flex-wrap: wrap; gap: 12px;
     }
-    .section-title { font-size: 20px; font-weight: 800; color: var(--text-main); letter-spacing: -0.3px; }
-    .section-desc { font-size: 13.5px; color: var(--text-sub); margin-top: 3px; }
+    .section-title { font-size: 19px; font-weight: 800; color: var(--text-main); }
+    .section-desc { font-size: 13px; color: var(--text-sub); margin-top: 2px; }
 
-    /* 5大赛道视觉卡片 */
+    /* 每一步专属：用户留言修改与全链路联动窗口 */
+    .feedback-box {
+      background: linear-gradient(135deg, #fffbeb 0%, #fefce8 100%);
+      border: 1.5px solid #fcd34d;
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin-top: 20px;
+    }
+    .feedback-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 10px; flex-wrap: wrap; gap: 8px;
+    }
+    .feedback-title { font-size: 14px; font-weight: 800; color: #92400e; }
+    .feedback-tag {
+      font-size: 11px; font-weight: 700; color: #b45309;
+      background: #fef3c7; padding: 2px 9px; border-radius: 999px;
+    }
+    .quick-chips {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; align-items: center;
+    }
+    .quick-chip-btn {
+      font-size: 11.5px; font-weight: 600; color: #92400e;
+      background: rgba(255, 255, 255, 0.85); border: 1px solid #fcd34d;
+      padding: 3px 10px; border-radius: 999px; cursor: pointer;
+      transition: all 0.15s;
+    }
+    .quick-chip-btn:hover {
+      background: #fef3c7; border-color: #d97706; transform: translateY(-1px);
+    }
+    .feedback-row { display: flex; gap: 10px; align-items: stretch; }
+    .feedback-input {
+      flex: 1; font-family: inherit; font-size: 13.5px; color: var(--text-main);
+      background: #ffffff; border: 1.5px solid #fbbf24; border-radius: 10px;
+      padding: 10px 14px; outline: none;
+    }
+    .feedback-input:focus { border-color: #d97706; box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.15); }
+    .feedback-log {
+      margin-top: 10px; font-size: 12px; color: #78350f;
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    }
+    .log-chip {
+      background: rgba(255, 255, 255, 0.8); border: 1px solid #fde68a;
+      padding: 2px 9px; border-radius: 6px;
+    }
+
+    /* 5大赛道卡片 */
     .track-grid {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 12px;
-      margin-bottom: 24px;
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 11px; margin-bottom: 20px;
     }
     .track-item {
-      border: 1.5px solid var(--border);
-      background: #f8fafc;
-      border-radius: 14px;
-      padding: 14px;
-      cursor: pointer;
-      transition: all 0.18s;
-      position: relative;
-      overflow: hidden;
+      border: 1.5px solid var(--border); background: #f8fafc;
+      border-radius: 13px; padding: 13px; cursor: pointer; transition: all 0.16s;
+      position: relative; overflow: hidden;
     }
     .track-item:hover { background: #ffffff; border-color: #93c5fd; transform: translateY(-2px); }
     .track-item.selected {
-      background: #ffffff;
-      border-color: var(--primary-mid);
-      box-shadow: 0 10px 24px -8px rgba(37, 99, 235, 0.25);
+      background: #ffffff; border-color: var(--primary-mid);
+      box-shadow: 0 10px 22px -8px rgba(37, 99, 235, 0.25);
     }
     .track-item.selected::before {
-      content: "";
-      position: absolute;
-      top: 0; left: 0; right: 0;
-      height: 4px;
+      content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
       background: linear-gradient(90deg, #1e3a8a, #0d9488);
     }
     .track-chip {
-      display: inline-block;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--primary-mid);
-      background: var(--primary-light);
-      padding: 2px 8px;
-      border-radius: 6px;
-      margin-bottom: 8px;
+      display: inline-block; font-size: 11px; font-weight: 700;
+      color: var(--primary-mid); background: var(--primary-light);
+      padding: 2px 8px; border-radius: 6px; margin-bottom: 6px;
     }
-    .track-name { font-size: 14px; font-weight: 700; color: var(--text-main); margin-bottom: 4px; }
-    .track-meta { font-size: 11.5px; color: var(--text-sub); line-height: 1.4; }
+    .track-name { font-size: 13.5px; font-weight: 700; color: var(--text-main); margin-bottom: 3px; }
+    .track-meta { font-size: 11px; color: var(--text-sub); line-height: 1.35; }
 
-    /* 表单控件 */
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 16px; }
-    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 12px; }
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
     .field label { font-size: 13px; font-weight: 700; color: var(--text-sub); }
     .input, .select {
-      width: 100%;
-      font-family: inherit;
-      font-size: 14px;
-      color: var(--text-main);
-      background: #f8fafc;
-      border: 1.5px solid var(--border);
-      border-radius: 10px;
-      padding: 11px 14px;
-      outline: none;
-      transition: all 0.15s;
+      width: 100%; font-family: inherit; font-size: 14px; color: var(--text-main);
+      background: #f8fafc; border: 1.5px solid var(--border); border-radius: 10px;
+      padding: 10px 13px; outline: none; transition: all 0.15s;
     }
     .input:focus, .select:focus {
-      background: #ffffff;
-      border-color: var(--primary-mid);
+      background: #ffffff; border-color: var(--primary-mid);
       box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
     }
 
-    /* 现代按钮体系 */
     .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      font-size: 13.5px;
-      font-weight: 700;
-      padding: 10px 18px;
-      border-radius: 10px;
-      border: none;
-      cursor: pointer;
-      transition: all 0.16s;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      font-size: 13.5px; font-weight: 700; padding: 10px 17px; border-radius: 10px;
+      border: none; cursor: pointer; transition: all 0.16s;
     }
     .btn-primary {
-      background: linear-gradient(135deg, #1e3a8a, #2563eb);
-      color: #ffffff;
-      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+      background: linear-gradient(135deg, #1e3a8a, #2563eb); color: #ffffff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.22);
     }
-    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35); }
-    .btn-teal {
-      background: linear-gradient(135deg, #0f766e, #0d9488);
-      color: #ffffff;
-    }
-    .btn-teal:hover { transform: translateY(-1px); opacity: 0.95; }
-    .btn-amber {
-      background: linear-gradient(135deg, #b45309, #d97706);
-      color: #ffffff;
-    }
-    .btn-amber:hover { transform: translateY(-1px); opacity: 0.95; }
-    .btn-ghost {
-      background: #ffffff;
-      color: var(--text-sub);
-      border: 1.5px solid var(--border);
-    }
+    .btn-primary:hover { transform: translateY(-1px); }
+    .btn-teal { background: linear-gradient(135deg, #0f766e, #0d9488); color: #ffffff; }
+    .btn-amber { background: linear-gradient(135deg, #b45309, #d97706); color: #ffffff; }
+    .btn-ghost { background: #ffffff; color: var(--text-sub); border: 1.5px solid var(--border); }
     .btn-ghost:hover { border-color: var(--primary-mid); color: var(--primary-mid); background: var(--primary-light); }
     .btn-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 
-    /* 问卷卡片化排版 */
+    /* 问卷可交互卡片 */
     .q-group-title {
-      font-size: 14px;
-      font-weight: 800;
-      color: var(--primary);
-      background: var(--primary-light);
-      padding: 8px 14px;
-      border-radius: 8px;
-      margin: 18px 0 12px;
+      font-size: 13.5px; font-weight: 800; color: var(--primary);
+      background: var(--primary-light); padding: 8px 14px; border-radius: 8px;
+      margin: 16px 0 10px;
     }
     .q-card {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 16px;
-      margin-bottom: 10px;
-      background: #fcfdff;
+      border: 1px solid var(--border); border-radius: 10px; padding: 11px 15px;
+      margin-bottom: 9px; background: #fcfdff;
     }
-    .q-head { font-size: 14px; font-weight: 700; color: var(--text-main); margin-bottom: 6px; }
+    .q-head { font-size: 13.5px; font-weight: 700; color: var(--text-main); margin-bottom: 5px; }
     .q-badge {
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--accent);
-      background: var(--accent-light);
-      padding: 2px 7px;
-      border-radius: 5px;
-      margin-left: 6px;
+      font-size: 11px; font-weight: 600; color: var(--accent);
+      background: var(--accent-light); padding: 2px 7px; border-radius: 5px; margin-left: 6px;
     }
-    .q-options { display: flex; flex-wrap: wrap; gap: 10px 18px; font-size: 13px; color: var(--text-sub); }
+    .q-options { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 12.5px; color: var(--text-sub); }
 
-    /* 数据看板大字指标卡 */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 14px;
-      margin-bottom: 22px;
-    }
+    /* KPI 与图表 */
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
     .kpi-box {
-      background: #ffffff;
-      border-radius: 14px;
-      padding: 18px 20px;
-      box-shadow: var(--shadow-card);
-      border-top: 4px solid var(--primary-mid);
+      background: #ffffff; border-radius: 14px; padding: 16px 18px;
+      box-shadow: var(--shadow-card); border-top: 4px solid var(--primary-mid);
     }
     .kpi-box:nth-child(2) { border-top-color: var(--accent); }
     .kpi-box:nth-child(3) { border-top-color: var(--amber); }
     .kpi-box:nth-child(4) { border-top-color: var(--rose); }
-    .kpi-title { font-size: 12.5px; font-weight: 600; color: var(--text-sub); }
-    .kpi-num { font-size: 26px; font-weight: 800; color: var(--text-main); margin: 4px 0; letter-spacing: -0.5px; }
-    .kpi-sub { font-size: 12px; color: var(--accent); font-weight: 600; }
+    .kpi-title { font-size: 12px; font-weight: 600; color: var(--text-sub); }
+    .kpi-num { font-size: 24px; font-weight: 800; color: var(--text-main); margin: 3px 0; }
+    .kpi-sub { font-size: 11.5px; color: var(--accent); font-weight: 600; }
 
-    /* 图表网格 */
-    .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
     .chart-box {
-      background: #ffffff;
-      border-radius: 16px;
-      padding: 18px;
-      box-shadow: var(--shadow-card);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
+      background: #ffffff; border-radius: 16px; padding: 16px;
+      box-shadow: var(--shadow-card); display: flex; flex-direction: column; align-items: center;
     }
     .chart-box.full { grid-column: span 2; }
-    .chart-top {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 12px;
-    }
-    .chart-name { font-size: 14.5px; font-weight: 700; color: var(--text-main); }
+    .chart-top { width: 100%; display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .chart-name { font-size: 14px; font-weight: 700; color: var(--text-main); }
     .chart-save {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--primary-mid);
-      background: var(--primary-light);
-      border: none;
-      padding: 5px 10px;
-      border-radius: 6px;
-      cursor: pointer;
+      font-size: 11.5px; font-weight: 600; color: var(--primary-mid);
+      background: var(--primary-light); border: none; padding: 4px 10px; border-radius: 6px; cursor: pointer;
     }
     canvas { max-width: 100%; height: auto; border-radius: 8px; }
 
-    /* =========================================================================
-       核心升级：舞台级视觉化 16:9 答辩幻灯片预览卡片（图文并茂、大字留白、主次分明）
-       ========================================================================= */
-    .deck-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 22px;
-    }
-
+    /* 16:9 现代视觉 PPT 卡片与可交互 8 大报告结构 */
+    .deck-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
     .visual-slide {
-      aspect-ratio: 16 / 9;
-      background: #ffffff;
-      border-radius: 14px;
-      box-shadow: 0 14px 30px -10px rgba(15, 23, 42, 0.14);
-      border: 1px solid #e2e8f0;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      position: relative;
+      aspect-ratio: 16 / 9; background: #ffffff; border-radius: 14px;
+      box-shadow: 0 12px 28px -10px rgba(15, 23, 42, 0.14);
+      border: 1px solid #e2e8f0; overflow: hidden; display: flex; flex-direction: column;
     }
-
-    /* 封面幻灯片深蓝视觉渐变 */
     .visual-slide.cover {
       background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #0d9488 100%);
-      color: #ffffff;
-      justify-content: center;
-      padding: 28px 32px;
+      color: #ffffff; justify-content: center; padding: 24px 28px;
     }
-
     .vs-topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 12px 20px 8px;
-      border-bottom: 1px solid #f1f5f9;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 18px 6px; border-bottom: 1px solid #f1f5f9;
     }
     .vs-tag {
-      font-size: 11px;
-      font-weight: 800;
-      color: var(--primary-mid);
-      background: var(--primary-light);
-      padding: 2px 9px;
-      border-radius: 999px;
-      letter-spacing: 0.5px;
+      font-size: 10.5px; font-weight: 800; color: var(--primary-mid);
+      background: var(--primary-light); padding: 2px 8px; border-radius: 999px;
     }
     .vs-page { font-size: 11px; font-weight: 700; color: var(--text-muted); }
-
-    .vs-heading {
-      padding: 4px 20px 8px;
-      font-size: 16.5px;
-      font-weight: 800;
-      color: var(--text-main);
-      line-height: 1.3;
-    }
-
+    .vs-heading { padding: 4px 18px 6px; font-size: 15.5px; font-weight: 800; color: var(--text-main); line-height: 1.28; }
     .vs-body {
-      flex: 1;
-      padding: 4px 20px 14px;
-      display: grid;
-      grid-template-columns: 1.1fr 0.9fr;
-      gap: 14px;
-      align-items: center;
+      flex: 1; padding: 4px 18px 12px; display: grid;
+      grid-template-columns: 1.1fr 0.9fr; gap: 12px; align-items: center;
     }
     .vs-body.single { grid-template-columns: 1fr; }
-
-    /* 大字核心指标卡（PPT内视觉主焦点） */
     .vs-hero-stat {
       background: linear-gradient(135deg, #eff6ff, #f0fdfa);
-      border-radius: 12px;
-      padding: 14px 16px;
-      border-left: 4px solid var(--primary-mid);
+      border-radius: 10px; padding: 11px 14px; border-left: 4px solid var(--primary-mid);
     }
-    .vs-hero-num {
-      font-size: 28px;
-      font-weight: 900;
-      color: var(--primary);
-      line-height: 1.1;
-    }
-    .vs-hero-label {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text-sub);
-      margin-top: 4px;
-    }
-
-    /* 精炼短语胶囊列表（告别大段文字） */
-    .vs-pills { display: flex; flex-direction: column; gap: 7px; }
+    .vs-hero-num { font-size: 25px; font-weight: 900; color: var(--primary); line-height: 1.1; }
+    .vs-hero-label { font-size: 11.5px; font-weight: 700; color: var(--text-sub); margin-top: 3px; }
+    .vs-pills { display: flex; flex-direction: column; gap: 6px; }
     .vs-pill {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 8px;
-      padding: 7px 11px;
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--text-main);
-      display: flex;
-      align-items: center;
-      gap: 8px;
+      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;
+      padding: 6px 10px; font-size: 12px; font-weight: 600; color: var(--text-main);
+      display: flex; align-items: center; gap: 7px;
     }
-    .vs-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--primary-mid);
-      flex-shrink: 0;
-    }
+    .vs-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--primary-mid); flex-shrink: 0; }
     .vs-dot.teal { background: var(--accent); }
     .vs-dot.amber { background: var(--amber); }
     .vs-dot.rose { background: var(--rose); }
-
-    /* PPT内嵌实时图表缩略预览 */
     .vs-chart-wrap {
+      background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px;
+      padding: 5px; display: flex; align-items: center; justify-content: center; height: 100%;
+    }
+    .vs-chart-wrap img { max-width: 100%; max-height: 130px; object-fit: contain; border-radius: 6px; }
+
+    /* 可交互 8 大报告章节条 */
+    .chapter-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+    .chapter-item {
+      border: 1px solid var(--border); border-radius: 12px; background: #fcfdff; overflow: hidden;
+    }
+    .chapter-header {
+      padding: 12px 16px; background: #f8fafc; display: flex;
+      align-items: center; justify-content: space-between; cursor: pointer; font-weight: 700; font-size: 14px;
+    }
+    .chapter-header:hover { background: var(--primary-light); color: var(--primary); }
+    .chapter-body { padding: 14px 18px; font-size: 13.5px; color: var(--text-main); display: none; border-top: 1px solid var(--border); }
+    .chapter-item.open .chapter-body { display: block; }
+    .chapter-body p { text-indent: 2em; margin-bottom: 8px; }
+    .chapter-body table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 12.5px; }
+    .chapter-body th { border-top: 2px solid #000; border-bottom: 1px solid #000; padding: 6px; text-align: left; background: #f8fafc; }
+    .chapter-body td { padding: 5px 6px; border-bottom: 1px solid #e2e8f0; }
+
+
+    .source-panel {
       background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 10px;
-      padding: 6px;
+      border: 1.5px solid #dbeafe;
+      border-radius: 14px;
+      padding: 16px 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 6px 18px -6px rgba(15, 23, 42, 0.06);
+    }
+    .source-head {
       display: flex;
       align-items: center;
-      justify-content: center;
-      height: 100%;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
     }
-    .vs-chart-wrap img {
-      max-width: 100%;
-      max-height: 138px;
-      object-fit: contain;
-      border-radius: 6px;
+    .source-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--primary);
     }
-
-    /* 报告预览样式 */
-    .doc-preview {
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 36px 44px;
-      max-height: 600px;
-      overflow-y: auto;
-      font-family: "SimSun", "Songti SC", serif;
-      line-height: 1.65;
+    .source-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
     }
-    .doc-preview h2 {
-      font-family: "SimHei", "Microsoft YaHei", sans-serif;
-      font-size: 18px;
-      margin: 18px 0 8px;
-      color: #000000;
-      border-bottom: 1px solid #e2e8f0;
-      padding-bottom: 4px;
-    }
-    .doc-preview h3 {
-      font-family: "SimHei", "Microsoft YaHei", sans-serif;
-      font-size: 15.5px;
-      margin: 12px 0 6px;
-      color: #1e293b;
-    }
-    .doc-preview p {
-      font-size: 14.5px;
-      text-indent: 2em;
-      margin-bottom: 8px;
-      color: #0f172a;
-    }
-    .doc-preview table {
-      width: 100%;
-      border-collapse: collapse;
-      margin: 12px 0 16px;
-      font-size: 13px;
-      font-family: -apple-system, BlinkMacSystemFont, "Microsoft YaHei", sans-serif;
-    }
-    .doc-preview th {
-      border-top: 2px solid #000;
-      border-bottom: 1px solid #000;
-      padding: 7px 8px;
-      text-align: left;
+    .source-card {
+      border: 1px solid #e2e8f0;
       background: #f8fafc;
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
     }
-    .doc-preview td { padding: 6px 8px; border-bottom: 1px solid #e2e8f0; }
-    .doc-preview tr:last-child td { border-bottom: 2px solid #000; }
+    .source-platform {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .source-snippet {
+      font-size: 12px;
+      color: var(--text-sub);
+      line-height: 1.45;
+    }
+    .source-link {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary-mid);
+      text-decoration: none;
+    }
+    .source-link:hover { text-decoration: underline; }
+    @media (max-width: 900px) {
+      .source-cards { grid-template-columns: 1fr; }
+    }
 
     .toast {
-      position: fixed;
-      bottom: 26px;
-      left: 50%;
+      position: fixed; bottom: 24px; left: 50%;
       transform: translateX(-50%) translateY(16px);
-      background: #0f172a;
-      color: #ffffff;
-      padding: 10px 20px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 600;
-      opacity: 0;
-      pointer-events: none;
-      transition: all 0.2s;
-      z-index: 100;
+      background: #0f172a; color: #ffffff; padding: 10px 20px;
+      border-radius: 999px; font-size: 13px; font-weight: 600;
+      opacity: 0; pointer-events: none; transition: all 0.2s; z-index: 100;
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
@@ -550,6 +395,19 @@
       .stepper, .track-grid { grid-template-columns: 1fr 1fr; }
       .grid-2, .charts-grid, .kpi-grid, .deck-grid { grid-template-columns: 1fr; }
       .chart-box.full { grid-column: span 1; }
+      .quick-chips {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; align-items: center;
+    }
+    .quick-chip-btn {
+      font-size: 11.5px; font-weight: 600; color: #92400e;
+      background: rgba(255, 255, 255, 0.85); border: 1px solid #fcd34d;
+      padding: 3px 10px; border-radius: 999px; cursor: pointer;
+      transition: all 0.15s;
+    }
+    .quick-chip-btn:hover {
+      background: #fef3c7; border-color: #d97706; transform: translateY(-1px);
+    }
+    .feedback-row { flex-direction: column; }
     }
   </style>
 </head>
@@ -557,129 +415,179 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <div class="brand-logo">调</div>
-        <span class="brand-title">正大杯市调大赛 · 智能备赛工作台</span>
-        <span class="brand-tag">现代视觉版 · 图文PPT直出</span>
+        <div class="brand-logo">联</div>
+        <span class="brand-title">正大杯市调大赛 · 全链路可交互联动工作台</span>
+        <span class="sync-pill" id="syncStatusPill">● 输入框强联动重算引擎已就绪</span>
       </div>
-      <a href="./index.html" class="nav-pill">← 返回资料参考区</a>
-    </div>
+          </div>
   </header>
 
   <div class="container">
-    <!-- 四步工作流切换栏 -->
+    <!-- 四步可交互步骤条 -->
     <div class="stepper">
       <button class="step-btn active" id="nav-step1" onclick="switchStep(1)">
         <div class="step-badge">1</div>
         <div>
-          <div class="step-title">选定赛道与维度</div>
-          <div class="step-sub">5大官方命题 + 自定义</div>
+          <div class="step-title">选题与研究背景</div>
+          <div class="step-sub">赛道选定 · 留言改背景</div>
         </div>
       </button>
       <button class="step-btn" id="nav-step2" onclick="switchStep(2)">
         <div class="step-badge">2</div>
         <div>
-          <div class="step-title">生成标准问卷</div>
-          <div class="step-sub">22题SOR量表 + 质控</div>
+          <div class="step-title">动态问卷设计</div>
+          <div class="step-sub">22题量表 · 改题联动数据</div>
         </div>
       </button>
       <button class="step-btn" id="nav-step3" onclick="switchStep(3)">
         <div class="step-badge">3</div>
         <div>
           <div class="step-title">千份模拟与图表</div>
-          <div class="step-sub">5张高清数据可视化</div>
+          <div class="step-sub">5张图表 · 改参数联动报告</div>
         </div>
       </button>
       <button class="step-btn" id="nav-step4" onclick="switchStep(4)">
         <div class="step-badge">4</div>
         <div>
-          <div class="step-title">图文PPT与Word</div>
-          <div class="step-sub">内嵌高清图 · 强主次留白</div>
+          <div class="step-title">图文PPT与8章报告</div>
+          <div class="step-sub">可交互章节 · 导出PPT/Word</div>
         </div>
       </button>
     </div>
 
-    <!-- ==================== STEP 1 ==================== -->
+    <!-- ==================== STEP 1: 选题与研究背景 ==================== -->
     <section class="panel active" id="panel-step1">
       <div class="card">
         <div class="section-head">
           <div>
-            <h2 class="section-title">第一步：选择官方命题赛道或输入研究选题</h2>
-            <p class="section-desc">点击下方任意官方企业命题即可自动装配调研对象、核心维度与宏观数据源</p>
+            <h2 class="section-title">第一步：选定选题与研究背景（支持留言修改并级联更新）</h2>
+            <p class="section-desc">修改选题、维度或提交留言后，后续问卷、千份仿真样本、5张图表、报告与PPT将自动联动更新</p>
           </div>
-          <button class="btn btn-teal" onclick="runFullPipeline()">⚡ 一键直出全套图表、Word与图文PPT</button>
+          <button class="btn btn-teal" onclick="runFullPipeline()">⚡ 一键贯通生成全链路成果</button>
         </div>
 
-        <div class="track-grid" id="trackCards"></div>
+        
+        <div class="source-panel" id="publicSourcesPanel">
+          <div class="source-head">
+            <span class="source-title">🌐 公开权威资料与多渠道检索跳转中心（含统计公报、主流报刊与产业报告）</span>
+            <span style="font-size:11.5px;color:#64748b;">点击任意来源链接可直达对应公开页面查阅或作为报告背景引用</span>
+          </div>
+          <div class="source-cards" id="sourceCardsGrid"></div>
+        </div>
+<div class="track-grid" id="trackCards"></div>
 
         <div class="grid-2">
           <div class="field">
             <label>调研报告总题目</label>
-            <input id="topicInput" type="text" class="input" />
+            <input id="topicInput" type="text" class="input" oninput="cascadeFromStep1()" />
           </div>
           <div class="field">
-            <label>目标调研对象（受访群体）</label>
-            <input id="targetInput" type="text" class="input" />
+            <label>目标调研对象</label>
+            <input id="targetInput" type="text" class="input" oninput="cascadeFromStep1()" />
           </div>
         </div>
 
         <div class="grid-2">
           <div class="field">
-            <label>四大核心维度（3个驱动因子 + 1个行为意愿，逗号隔开）</label>
-            <input id="dimsInput" type="text" class="input" />
+            <label>四大核心测量维度（3个驱动因子 + 1个行为意愿，逗号隔开）</label>
+            <input id="dimsInput" type="text" class="input" oninput="cascadeFromStep1()" />
           </div>
           <div class="field">
             <label>调研产品 / 对象简称</label>
-            <input id="subjectInput" type="text" class="input" />
+            <input id="subjectInput" type="text" class="input" oninput="cascadeFromStep1()" />
           </div>
         </div>
 
         <div class="field">
-          <label>高频词云与背景关键词（自动生成词云图主视觉）</label>
-          <input id="bgKeywordsInput" type="text" class="input" />
+          <label>研究背景与词云关键词（逗号隔开）</label>
+          <input id="bgKeywordsInput" type="text" class="input" oninput="cascadeFromStep1()" />
+        </div>
+
+        <!-- 步骤一专属留言修改窗口 -->
+        <div class="feedback-box">
+          <div class="feedback-head">
+            <span class="feedback-title">💬 步骤一修改意见窗口（选题与研究背景联动）</span>
+            <span class="feedback-tag">提交后自动同步至 问卷 / 数据 / 报告 / PPT</span>
+          </div>
+          <div class="quick-chips" id="chips1Box"></div>
+          <div class="feedback-row">
+            <input id="note1Input" type="text" class="feedback-input" placeholder="例如：聚焦女大学生群体、补充政策与下沉市场背景、把维度改成画质体验与付费意愿..." />
+            <button class="btn btn-amber" onclick="applyStep1Note()">提交修改并联动更新</button>
+          </div>
+          <div class="feedback-log" id="log1Box"></div>
         </div>
 
         <div class="btn-row" style="margin-top:18px;">
-          <button class="btn btn-primary" onclick="generateQuestionnaire(true)">下一步：生成标准调查问卷 →</button>
+          <button class="btn btn-primary" onclick="generateQuestionnaire(true)">确认并进入第二步：动态问卷设计 →</button>
         </div>
       </div>
     </section>
 
-    <!-- ==================== STEP 2 ==================== -->
+    <!-- ==================== STEP 2: 动态问卷设计 ==================== -->
     <section class="panel" id="panel-step2">
       <div class="card">
         <div class="section-head">
           <div>
-            <h2 class="section-title">第二步：标准化统计调查问卷（22题）</h2>
-            <p class="section-desc">含甄别题、多选痛点、4组李克特5级量表及注意力检测题，支持一键复制导入问卷星</p>
+            <h2 class="section-title">第二步：标准化调查问卷（22题 · 问卷变动自动重算数据与报告）</h2>
+            <p class="section-desc">在此提交问卷修改意见后，问卷题干将实时变化，并自动触发下游千份样本重抽样与报告更新</p>
           </div>
           <div class="btn-row">
-            <button class="btn btn-ghost" onclick="copyQuestionnaireText()">📋 复制文本导入问卷星</button>
+            <button class="btn btn-ghost" onclick="copyQuestionnaireText()">📋 复制问卷导入问卷星</button>
             <button class="btn btn-ghost" onclick="exportQuestionnaireWord()">⬇ 下载问卷 Word</button>
-            <button class="btn btn-primary" onclick="runSimulation(true)">下一步：模拟大样本与绘图 →</button>
+            <button class="btn btn-primary" onclick="runSimulation(true)">确认并进入第三步：千份数据模拟 →</button>
           </div>
         </div>
+
+        <!-- 步骤二专属留言修改窗口 -->
+        <div class="feedback-box" style="margin-top:0;margin-bottom:16px;">
+          <div class="feedback-head">
+            <span class="feedback-title">💬 步骤二问卷修改意见窗口（问卷变动联动数据与报告）</span>
+            <span class="feedback-tag">修改问卷后自动重抽样并刷新图表与报告</span>
+          </div>
+          <div class="quick-chips" id="chips2Box"></div>
+          <div class="feedback-row">
+            <input id="note2Input" type="text" class="feedback-input" placeholder="例如：强化价格敏感度题项、增加体验满意度权重、调整问卷关注焦点为实用性与性价比..." />
+            <button class="btn btn-amber" onclick="applyStep2Note()">提交问卷修改并联动重算</button>
+          </div>
+          <div class="feedback-log" id="log2Box"></div>
+        </div>
+
         <div id="questionnairePreview"></div>
       </div>
     </section>
 
-    <!-- ==================== STEP 3 ==================== -->
+    <!-- ==================== STEP 3: 千份模拟与图表 ==================== -->
     <section class="panel" id="panel-step3">
       <div class="card" style="padding:20px 26px;">
-        <div class="section-head" style="margin-bottom:0;">
+        <div class="section-head" style="margin-bottom:12px;">
           <div>
             <h2 class="section-title">第三步：大样本人设仿真与 5 张高清可视化图表</h2>
-            <p class="section-desc">以下 5 张高清图表将自动嵌入第四步的答辩 PPT 幻灯片中，也可单独保存图片</p>
+            <p class="section-desc">数据与图表随前两步联动生成；你也可在此留言调整人群特征或样本量，实时重绘图表并更新报告</p>
           </div>
           <div class="btn-row">
-            <select id="sampleSizeSelect" class="select" style="width:auto;padding:9px 12px;">
+            <select id="sampleSizeSelect" class="select" style="width:auto;padding:9px 12px;" onchange="runSimulation(false)">
               <option value="600">样本量：600 份</option>
               <option value="1000" selected>样本量：1000 份（推荐）</option>
               <option value="1500">样本量：1500 份</option>
             </select>
             <button class="btn btn-ghost" onclick="runSimulation(false)">🔄 重新抽样</button>
             <button class="btn btn-teal" onclick="exportSimulatedCSV()">⬇ 导出数据 (.csv)</button>
-            <button class="btn btn-primary" onclick="generateReportAndPPT(true)">下一步：查看图文PPT与Word →</button>
+            <button class="btn btn-primary" onclick="generateReportAndPPT(true)">确认并进入第四步：图文PPT与8章报告 →</button>
           </div>
+        </div>
+
+        <!-- 步骤三专属留言修改窗口 -->
+        <div class="feedback-box" style="margin-top:8px;">
+          <div class="feedback-head">
+            <span class="feedback-title">💬 步骤三数据模拟与图表调整留言窗口</span>
+            <span class="feedback-tag">支持调整人设倾向/痛点权重并同步更新8章报告与PPT</span>
+          </div>
+          <div class="quick-chips" id="chips3Box"></div>
+          <div class="feedback-row">
+            <input id="note3Input" type="text" class="feedback-input" placeholder="例如：提高积极尝鲜派比例、提升整体满意度均分、突出价格与实用性痛点..." />
+            <button class="btn btn-amber" onclick="applyStep3Note()">提交调整并联动图表与报告</button>
+          </div>
+          <div class="feedback-log" id="log3Box"></div>
         </div>
       </div>
 
@@ -691,7 +599,7 @@
             <span class="chart-name">图1：研究背景与痛点高频词云图</span>
             <button class="chart-save" onclick="downloadCanvas('chartWordCloud', '图1_高频词云图.png')">保存 PNG</button>
           </div>
-          <canvas id="chartWordCloud" width="520" height="310"></canvas>
+          <canvas id="chartWordCloud" width="520" height="300"></canvas>
         </div>
 
         <div class="chart-box">
@@ -699,7 +607,7 @@
             <span class="chart-name">图2：核心测量维度均值与标准差对比图</span>
             <button class="chart-save" onclick="downloadCanvas('chartDimsBar', '图2_核心维度得分对比图.png')">保存 PNG</button>
           </div>
-          <canvas id="chartDimsBar" width="520" height="310"></canvas>
+          <canvas id="chartDimsBar" width="520" height="300"></canvas>
         </div>
 
         <div class="chart-box">
@@ -707,7 +615,7 @@
             <span class="chart-name">图3：受访者细分人设画像占比环形图</span>
             <button class="chart-save" onclick="downloadCanvas('chartPersonaDonut', '图3_受访者人设画像占比图.png')">保存 PNG</button>
           </div>
-          <canvas id="chartPersonaDonut" width="520" height="310"></canvas>
+          <canvas id="chartPersonaDonut" width="520" height="300"></canvas>
         </div>
 
         <div class="chart-box">
@@ -715,40 +623,58 @@
             <span class="chart-name">图4：核心痛点多重响应频率分析图</span>
             <button class="chart-save" onclick="downloadCanvas('chartPainPoints', '图4_核心痛点多重响应图.png')">保存 PNG</button>
           </div>
-          <canvas id="chartPainPoints" width="520" height="310"></canvas>
+          <canvas id="chartPainPoints" width="520" height="300"></canvas>
         </div>
 
         <div class="chart-box full">
           <div class="chart-top">
-            <span class="chart-name">图5：满意度—重要性四分图决策矩阵（核心策略定位）</span>
+            <span class="chart-name">图5：满意度—重要性四分图决策矩阵</span>
             <button class="chart-save" onclick="downloadCanvas('chartQuadrant', '图5_满意度重要性四分图矩阵.png')">保存 PNG</button>
           </div>
-          <canvas id="chartQuadrant" width="820" height="340"></canvas>
+          <canvas id="chartQuadrant" width="820" height="330"></canvas>
         </div>
       </div>
     </section>
 
-    <!-- ==================== STEP 4 ==================== -->
+    <!-- ==================== STEP 4: 图文 PPT 与可交互 8 大报告 ==================== -->
     <section class="panel" id="panel-step4">
       <div class="card">
         <div class="section-head">
           <div>
-            <h2 class="section-title">第四步：舞台级图文答辩 PPT 与深度学术 Word 交付</h2>
-            <p class="section-desc">PPT 采用 16:9 现代视觉排版，直接内嵌高清数据图表、大字核心指标与精炼短语（无堆砌文字，留白充足）</p>
+            <h2 class="section-title">第四步：16:9 图文答辩 PPT & 可交互 8 大报告结构</h2>
+            <p class="section-desc">8 大报告章节均可点击展开/折叠审阅，提交终稿修改意见后将同步刷新报告与 PPT 导出内容</p>
           </div>
           <div class="btn-row">
-            <button class="btn btn-amber" onclick="exportVisualPPTFile()">⬇ 导出图文答辩 PPT (.ppt · 内嵌高清图表)</button>
+            <button class="btn btn-amber" onclick="exportVisualPPTFile()">⬇ 导出图文答辩 PPT (.ppt)</button>
             <button class="btn btn-primary" onclick="exportFinalReportWord()">⬇ 导出《附件3》深度 Word 报告 (.doc)</button>
           </div>
         </div>
 
+        <!-- 步骤四专属留言修改窗口 -->
+        <div class="feedback-box" style="margin-top:0;margin-bottom:18px;">
+          <div class="feedback-head">
+            <span class="feedback-title">💬 步骤四终稿润色与答辩重点留言窗口</span>
+            <span class="feedback-tag">实时同步至 8 大报告章节与 9 页答辩 PPT</span>
+          </div>
+          <div class="quick-chips" id="chips4Box"></div>
+          <div class="feedback-row">
+            <input id="note4Input" type="text" class="feedback-input" placeholder="例如：加强对策建议可落地性、突出差异化定价与渠道触达、补充样本局限说明..." />
+            <button class="btn btn-amber" onclick="applyStep4Note()">提交终稿修改并刷新导出</button>
+          </div>
+          <div class="feedback-log" id="log4Box"></div>
+        </div>
+
         <div class="btn-row" style="margin-bottom:18px;">
-          <button class="btn btn-primary" id="tabPptBtn" onclick="switchDocTab('ppt')">📊 图文答辩幻灯片预览（9页16:9视觉版）</button>
-          <button class="btn btn-ghost" id="tabReportBtn" onclick="switchDocTab('report')">📄 4500字深度 Word 报告预览（含三线表）</button>
+          <button class="btn btn-primary" id="tabPptBtn" onclick="switchDocTab('ppt')">📊 9页图文答辩 PPT 预览</button>
+          <button class="btn btn-ghost" id="tabReportBtn" onclick="switchDocTab('report')">📑 可交互 8 大报告结构预览</button>
         </div>
 
         <div id="pptPreviewBox"></div>
-        <div id="reportPreviewBox" class="doc-preview" style="display:none;"></div>
+
+        <div id="reportPreviewBox" style="display:none;">
+          <div id="reportTitleBanner" style="text-align:center;font-size:20px;font-weight:800;margin-bottom:14px;"></div>
+          <div class="chapter-list" id="interactiveChaptersBox"></div>
+        </div>
       </div>
     </section>
   </div>
@@ -859,9 +785,228 @@
       }
     ];
 
+    const PUBLIC_SOURCE_LIBRARY = {
+      common: [
+        {
+          platform: '权威统计 · 国家统计局官网',
+          title: '中华人民共和国2025年国民经济和社会发展统计公报',
+          summary: '2025年全年人均GDP达99665元（增长5.1%），社会消费品零售总额501202亿元，全国居民人均可支配收入43377元。',
+          url: 'https://www.stats.gov.cn/sj/zxfb/202602/t20260228_1962662.html'
+        },
+        {
+          platform: '学术数据 · CNKI 经济社会大数据',
+          title: '中国知网 · 中国经济社会大数据研究平台',
+          summary: '汇总历年统计年鉴、普查公报与宏观/区域/行业统计数据，支持检索指标与跨库查数。',
+          url: 'https://data.cnki.net/'
+        },
+        {
+          platform: '权威新闻 · 人民网 / 新华网',
+          title: '国家统计局2025年居民收入与消费支出解读',
+          summary: '权威报刊公开报道居民收支与消费结构变化，适合作为调研背景与抽样框架补充论据。',
+          url: 'http://finance.people.com.cn/n1/2026/0119/c1004-40648162.html'
+        }
+      ],
+      ai_media: [
+        {
+          platform: '主流报刊 · 人民日报',
+          title: 'AI短剧上半年市场规模超220亿元，出海与产能双增长',
+          summary: '援引DataEye与抖音端原生AI短剧数据，披露用户规模突破6亿及海内外投放增长态势。',
+          url: 'http://paper.people.com.cn/zgcsb/pc/content/202608/10/content_30174071.html'
+        },
+        {
+          platform: '权威媒体 · 央广网',
+          title: '微短剧累计用户规模突破8.5亿，迈入千亿级赛道',
+          summary: '关注微短剧用户基线、上线规模与AI微短剧占比趋势，可支撑U&A与商业模式接受度分析。',
+          url: 'https://www.cnr.cn/bj/oiue/20261127/t20261127_527884501.shtml'
+        },
+        {
+          platform: '产业洞察 · 前瞻网',
+          title: '微短剧用户规模突破8.5亿与“微短剧+”融合趋势',
+          summary: '梳理微短剧用户增长与文旅等跨界场景融合，便于拓展消费行为与内容偏好维度。',
+          url: 'https://t.qianzhan.com/caijing/detail/261130-8a59d22d.html'
+        }
+      ],
+      hardware: [
+        {
+          platform: '专业研报 · 毕马威中国 (KPMG)',
+          title: '智穿未来交互新纪元：中国智能穿戴市场洞察报告',
+          summary: '聚焦智能穿戴设备交互升级与市场演进，适合支撑智能手表功能体验与定位分析。',
+          url: 'https://assets.kpmg.com/content/dam/kpmgsites/cn/pdf/zh/2026/09/insights-into-china-s-smart-wearable-market-report.pdf.coredownload.inline.pdf'
+        },
+        {
+          platform: '行业报告 · 东方财富研报中心',
+          title: '中国可穿戴健康监测设备行业概览与政策驱动',
+          summary: '分析健康监测功能升级、补贴政策刺激与传感器产业链趋势，贴合校园与年轻群体调研。',
+          url: 'https://pdf.dfcfw.com/pdf/H3_AP202506251697466412_1.pdf?1750880714000.pdf'
+        }
+      ],
+      health_silver: [
+        {
+          platform: '国际机构 · 联合国开发计划署 (UNDP)',
+          title: '中国银发经济系列研究报告（养老服务、金融赋能与多维脆弱性）',
+          summary: '从老龄化趋势、适老化产品与代际需求切入，为中老年健康食品与养老消费提供宏观视角。',
+          url: 'https://www.undp.org/zh/china/press-releases/lianheguokaifajihuashufabuyinfajingjixiliebaogaochangdaogoujianbaorongkechixudelaolinghuashehui'
+        },
+        {
+          platform: '产业研究 · 36氪研究院',
+          title: '2026年中国银发经济产业研究报告',
+          summary: '梳理银发经济规模演进与特医食品、健康管理等细分机会，适合支撑银发营养主食调研。',
+          url: 'https://m.36kr.com/p/3777435336807172'
+        }
+      ],
+      youth_social: [
+        {
+          platform: '权威媒体 · 新华网',
+          title: '我国全民数字素养与技能发展总体呈良好态势（含AI素养调查）',
+          summary: '披露成年公民数字素养与人工智能素养调查结果，青年及高学历群体表现突出，适合青年数字素养选题。',
+          url: 'http://www.xinhuanet.com/20261127/bcceb5611bff4c6eab7963a62ea42a89/c.html'
+        },
+        {
+          platform: '新闻资讯 · 腾讯新闻 / 行业报道',
+          title: '网信办发布《全民数字素养与技能调查报告（2026年）》要点',
+          summary: '呈现分年龄段、分学历与职业群体的数字素养及AI素养比例，便于对比分析青年群体特征。',
+          url: 'https://news.qq.com/rain/a/20261127A0EV4R00'
+        }
+      ],
+      b2b_saas: [
+        {
+          platform: '学术研究 · 斯坦福 HAI',
+          title: '2026年人工智能指数报告（AI Index Report 中文版）',
+          summary: '涵盖AI模型能力、生产力影响与企业应用落地趋势，适合作为AI工具与企业调研选题背景。',
+          url: 'https://hai.stanford.edu/assets/files/hai-ai-index-2026-chinese-version-082226.pdf'
+        },
+        {
+          platform: '数据平台 · 199IT',
+          title: '企业支出报告：AI与软件支出研究亮点（2026年春季）',
+          summary: '反映企业对AI与软件工具的付费与支出趋势，可参考中小微企业工具付费意愿分析。',
+          url: 'https://www.199it.com/archives/1833410.html'
+        }
+      ]
+    };
+
+    function renderPublicSources() {
+      const grid = document.getElementById('sourceCardsGrid');
+      if (!grid) return;
+      const trackSpecific = PUBLIC_SOURCE_LIBRARY[currentTrack.id] || [];
+      const items = [...trackSpecific, ...PUBLIC_SOURCE_LIBRARY.common].slice(0, 3);
+      grid.innerHTML = items.map(item => `
+        <div class="source-card">
+          <div>
+            <div class="source-platform">${escapeHTML(item.platform)}</div>
+            <div style="font-size:13px;font-weight:700;color:#0f172a;margin:3px 0;">${escapeHTML(item.title)}</div>
+            <div class="source-snippet">${escapeHTML(item.summary)}</div>
+          </div>
+          <a href="${escapeHTML(item.url)}" target="_blank" rel="noopener noreferrer" class="source-link">↗ 跳转查看公开资料来源</a>
+        </div>
+      `).join('');
+    }
+
+    function getSourceJumpMarkdown(trackId) {
+      const trackSpecific = PUBLIC_SOURCE_LIBRARY[trackId] || [];
+      const items = [...trackSpecific, ...PUBLIC_SOURCE_LIBRARY.common].slice(0, 3);
+      return items.map(it => `- [${it.title}（${it.platform}）](${it.url})`).join('\n');
+    }
+
+    const TRACK_FEEDBACK_SUGGESTIONS = {
+      hardware: {
+        note1: {
+          placeholder: '例如：聚焦大一大二学生群体、补充健康监测与续航痛点、增加校园渠道分析...',
+          chips: ['聚焦在校女大学生群体', '突出续航焦虑与性价比感知', '补充校园体验店与国潮定制背景']
+        },
+        note2: {
+          placeholder: '例如：增加运动打卡社交频率题项、强化电池续航满意度权重...',
+          chips: ['强化电池续航与监测准确度题项', '增加学生预算价格敏感度题项', '突出跨手机生态兼容性痛点']
+        },
+        note3: {
+          placeholder: '例如：提高积极尝鲜派比例、突出续航痛点占比、微调学生预算分布...',
+          chips: ['提高积极尝鲜派占比', '突出电池续航痛点为首要瓶颈', '提升健康监测维度均值']
+        },
+        note4: {
+          placeholder: '例如：强化学生分期与教育优惠策略、突出校园口碑裂变建议...',
+          chips: ['强化学生教育优惠与分期对策', '突出健康数据专业背书建议', '补充跨区域高校抽样局限说明']
+        }
+      },
+      ai_media: {
+        note1: {
+          placeholder: '例如：聚焦Z世代大学生追剧群体、补充AIGC版权与内容合规背景...',
+          chips: ['聚焦18-25岁Z世代短剧受众', '补充AIGC微短剧出海与内容合规背景', '增加防沉迷与观看时长分析']
+        },
+        note2: {
+          placeholder: '例如：强化AI画质自然度与口型同步题项、增加广告解锁容忍度测量...',
+          chips: ['强化AI面部表情与口型自然度题项', '增加免费看广告解锁容忍度题项', '突出剧情套路化痛点测量']
+        },
+        note3: {
+          placeholder: '例如：提高高频追剧尝鲜派比例、突出广告打断沉浸感痛点...',
+          chips: ['提高积极尝鲜派占比', '突出广告过长打断沉浸感痛点', '提升剧情创意维度均分']
+        },
+        note4: {
+          placeholder: '例如：强化品牌剧情植入变现建议、突出AI工业化精品短剧策略...',
+          chips: ['强化品牌剧情软植入商业模式建议', '突出AI人物一致性技术升级对策', '补充不同年龄层观看偏好局限']
+        }
+      },
+      health_silver: {
+        note1: {
+          placeholder: '例如：聚焦三高慢病中老年群体、补充子女代际孝心购买与社区适老背景...',
+          chips: ['聚焦三高慢病管理中老年群体', '补充子女代际孝心代购决策背景', '增加药食同源与适老化包装关键词']
+        },
+        note2: {
+          placeholder: '例如：增加配料表透明度与权威临床背书题项、强化粗粮口感适老化测量...',
+          chips: ['强化粗粮口感适老化与易咀嚼题项', '增加权威临床与低GI认证信任题项', '突出包装大字与烹饪便捷度题项']
+        },
+        note3: {
+          placeholder: '例如：提高理性务实派比例、突出口感粗糙与临床背书痛点占比...',
+          chips: ['提高理性务实派银发及子女占比', '突出粗粮口感粗糙痛点占比', '提升控糖降脂功效感知均分']
+        },
+        note4: {
+          placeholder: '例如：强化社区生鲜专柜与子女网购直寄策略、突出适老大字包装建议...',
+          chips: ['强化社区生鲜适老专柜与线上代购联动', '突出药食同源研发与低GI认证背书', '补充三四线城市老年线下拦访局限']
+        }
+      },
+      youth_social: {
+        note1: {
+          placeholder: '例如：聚焦理工科与人文社科生对比、补充“人工智能+”高校实操课程背景...',
+          chips: ['聚焦本硕博科研与求职场景', '补充高校AI实操课程与算力支持背景', '增加AI幻觉与学术规范边界关键词']
+        },
+        note2: {
+          placeholder: '例如：增加提示词工程与工作流整合题项、强化学术伦理与依赖顾虑测量...',
+          chips: ['强化工作流整合与提示词能力题项', '增加事实幻觉核查与学术伦理题项', '突出学生版订阅费用敏感度题项']
+        },
+        note3: {
+          placeholder: '例如：提高积极尝鲜派比例、突出缺乏系统实操课程痛点...',
+          chips: ['提高积极尝鲜派占比', '突出缺乏系统AI实操课程痛点', '提升学习科研赋能维度均分']
+        },
+        note4: {
+          placeholder: '例如：强化高校图书馆工作坊与竞赛实训对策、突出人机协同规范...',
+          chips: ['强化高校AI实训工作坊与算力补贴建议', '突出人机协同与学术规范引导对策', '补充跨院校层次抽样均衡性说明']
+        }
+      },
+      b2b_saas: {
+        note1: {
+          placeholder: '例如：聚焦餐饮零售小微商户、补充传统咨询费用高与本地商圈选址背景...',
+          chips: ['聚焦餐饮与社区零售个体商户', '补充传统市场咨询报价高昂背景', '增加按次付费与结论可落地关键词']
+        },
+        note2: {
+          placeholder: '例如：增加按次灵活付费接受度题项、强化本地商圈数据真实性信任测量...',
+          chips: ['强化按单次项目灵活付费题项', '增加本地商圈数据真实性信任题项', '突出直接输出选址定价建议诉求']
+        },
+        note3: {
+          placeholder: '例如：提高理性务实派商户比例、突出传统咨询报价高昂痛点...',
+          chips: ['提高理性务实派经营者占比', '突出传统咨询报价高昂痛点占比', '提升按次订阅定价接受度均分']
+        },
+        note4: {
+          placeholder: '例如：强化“轻量化按次付费+傻瓜式决策建议”产品策略、突出商会合作渠道...',
+          chips: ['强化按次付费阶梯定价与免费试用策略', '突出地方商会与创业园区渠道合作', '补充不同行业小微企业样本差异局限']
+        }
+      }
+    };
+
     let currentTrack = TRACK_PRESETS[1];
     let generatedQuestions = [];
     let simulatedData = null;
+
+    // 各步骤留言记录与联动偏置状态
+    const stepNotes = { 1: [], 2: [], 3: [], 4: [] };
+    const simBias = { eagerBoost: 0, scoreShift: 0, painPriorityIdx: -1 };
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -875,6 +1020,42 @@
       return String(str || '').replace(/[&<>'"]/g, tag => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
       }[tag]));
+    }
+
+    function fillQuickNote(stepNum, text) {
+      const inp = document.getElementById(`note${stepNum}Input`);
+      if (!inp) return;
+      inp.value = text;
+      inp.focus();
+    }
+
+    function renderDynamicFeedbackPrompts() {
+      const sug = TRACK_FEEDBACK_SUGGESTIONS[currentTrack.id] || TRACK_FEEDBACK_SUGGESTIONS.ai_media;
+      for (let s = 1; s <= 4; s++) {
+        const cfg = sug[`note${s}`];
+        const inp = document.getElementById(`note${s}Input`);
+        const box = document.getElementById(`chips${s}Box`);
+        if (inp && cfg) {
+          inp.placeholder = cfg.placeholder;
+        }
+        if (box && cfg) {
+          box.innerHTML = `<span style="font-size:11.5px;font-weight:700;color:#b45309;">💡 推荐灵感：</span>` +
+            cfg.chips.map(c => `<button type="button" class="quick-chip-btn" onclick="fillQuickNote(${s}, '${c.replace(/'/g, "\'")}')">+ ${escapeHTML(c)}</button>`).join('');
+        }
+      }
+    }
+
+    function renderNoteLogs() {
+      for (let s = 1; s <= 4; s++) {
+        const box = document.getElementById(`log${s}Box`);
+        if (!box) continue;
+        if (stepNotes[s].length === 0) {
+          box.innerHTML = `<span style="color:#92400e;">暂无修改留言（支持扣子 URL 参数自动带入留言）</span>`;
+        } else {
+          box.innerHTML = stepNotes[s].map(n => `<span class="log-chip">已应用：${escapeHTML(n)}</span>`).join('');
+        }
+      }
+      document.getElementById('syncStatusPill').textContent = '● 全链路已联动同步';
     }
 
     function switchStep(stepNum) {
@@ -905,9 +1086,275 @@
       document.getElementById('subjectInput').value = found.subject;
       document.getElementById('bgKeywordsInput').value = found.keywords;
       renderTrackCards();
-      showToast(`已加载【${found.title}】命题配置`);
+      renderPublicSources();
+      renderDynamicFeedbackPrompts();
+      cascadeFromStep1();
+      showToast(`已切换至【${found.title}】并联动更新全链路`);
     }
 
+    // 确定性哈希种子（保证同一组输入调试稳定可复现，输入改变则立即联动重算）
+    function hashString(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0) / 4294967295;
+    }
+
+    // 根据用户编辑的题目、维度、目标人群与关键词动态推导调研场景与痛点/渠道
+    function deriveDynamicContext(cfg) {
+      const combined = `${cfg.topic} ${cfg.target} ${cfg.dims.join(' ')} ${cfg.keywords.join(' ')}`;
+      const seed = hashString(combined);
+
+      let dynamicPains = [...currentTrack.painPoints];
+      let dynamicChannels = [...currentTrack.channels];
+
+      if (/时间|沉迷|时长|熬夜|刷屏|成瘾/.test(combined)) {
+        dynamicPains = [
+          `单次${cfg.subject}观看/使用时长易失控引发沉迷`,
+          `熬夜刷屏导致次日精力不足与作息紊乱`,
+          `碎片化内容缺乏深度收获感与时间回报`,
+          `算法推送过度迎合导致难以主动停下`,
+          `${cfg.dims[2] || '付费与广告体验'}与实际投入预期不匹配`
+        ];
+        dynamicChannels = [
+          '短视频平台算法推荐流',
+          '移动端应用内连续播放/追更',
+          '社交群聊与同龄人分享转发',
+          '图文种草与使用时长提醒工具'
+        ];
+      } else if (/价格|付费|订阅|定价|成本|预算/.test(combined)) {
+        dynamicPains = [
+          `${cfg.subject}定价偏高超出目标群体预算预期`,
+          `付费解锁或会员权益与实际体验落差明显`,
+          `促销规则复杂导致性价比感知难以判断`,
+          `缺乏试用保障使得首次付费决策谨慎`,
+          `${cfg.dims[0] || '核心功能'}与收费门槛存在错配`
+        ];
+      }
+
+      // 将用户输入的背景关键词融入词云主池
+      const wordPool = [];
+      cfg.keywords.forEach((kw, idx) => {
+        if (kw) wordPool.push({ text: kw, weight: Math.max(12, 20 - idx * 1.2) });
+      });
+      cfg.dims.forEach((dm, idx) => {
+        if (dm) wordPool.push({ text: dm, weight: idx === 3 ? 21 : 18 });
+      });
+      dynamicPains.forEach((pt, idx) => {
+        const cleanPt = pt.replace(/^(第.+位|核心痛点)[:：]?/, '').slice(0, 7);
+        if (cleanPt) wordPool.push({ text: cleanPt, weight: Math.max(12, 16 - idx * 1.1) });
+      });
+
+      return { dynamicPains, dynamicChannels, wordPool, seed };
+    }
+
+    let _cascadeTimer = null;
+    function cascadeFromStep1() {
+      clearTimeout(_cascadeTimer);
+      _cascadeTimer = setTimeout(() => {
+        executeCascadeNow();
+      }, 140);
+    }
+
+    // 步骤一变动 -> 级联更新问卷、模拟数据、图表与报告/PPT
+    function executeCascadeNow() {
+      const cfg = getFormConfig();
+      const ctx = deriveDynamicContext(cfg);
+      window._activeDynamicCtx = ctx;
+      generateQuestionnaire(false);
+      runSimulation(false);
+      generateReportAndPPT(false);
+      const pill = document.getElementById('syncStatusPill');
+      if (pill) {
+        pill.textContent = `● 已按「${cfg.subject} / ${cfg.dims[0]}」联动重算`;
+      }
+    }
+
+    // 将大白话/口语提问映射为规范的调研术语与短词（绝不原样保留“有多少人/白嫖/赚到钱/是不是都”等口语）
+    function distillColloquialIntent(raw, currentSubject) {
+      const text = String(raw || '');
+      const mappedKeywords = [];
+      const mappedDims = [];
+
+      // 1. 语义映射规则表：大白话 -> 规范调研概念
+      const semanticRules = [
+        { re: /(白嫖|免费看|不花钱|不想付费|零成本|看广告)/, kw: '免费观影偏好', dim: '免费与广告模式容忍', focus: '免费观影偏好' },
+        { re: /(赚钱|赚到钱|变现|盈利|创收|收益|分成|抽成|成本回收)/, kw: '创作者变现效能', dim: '创作者变现与付费意愿', focus: '创作者变现效能' },
+        { re: /(编辑|创作者|剪辑|编剧|制作方|团队|产能|效率)/, kw: 'AI创作者生态', dim: '创作者制作效率', focus: '创作者生态' },
+        { re: /(沉迷|熬夜|刷屏|停不下来|时间长|时长|上瘾)/, kw: '使用时长与防沉迷', dim: '使用时长与节奏控制', focus: '使用时长与沉迷' },
+        { re: /(贵|价格|定价|花钱|预算|消费|性价比|溢价)/, kw: '价格敏感度', dim: '价格与付费合理性', focus: '价格与付费合理性' },
+        { re: /(画质|穿帮|口型|表情|僵硬|自然度|清晰度|特效)/, kw: 'AI视听自然度', dim: 'AI画质与自然度评价', focus: 'AI视听自然度' },
+        { re: /(剧情|套路|无聊|好看|创意|反转|爽点|共鸣)/, kw: '剧情创意与共鸣', dim: '剧情创意与情感共鸣', focus: '剧情创意与共鸣' },
+        { re: /(营养|健康|控糖|降脂|低GI|三高|养生|适老|口感|咀嚼)/, kw: '适老营养与控糖', dim: '营养功效与适老口感', focus: '适老营养与控糖' },
+        { re: /(女生|女大|女性|男生|男大|男性|学生|青年|老年|银发|老人|子女|下沉)/, kw: '细分人群画像', dim: '细分人群偏好差异', focus: '细分人群画像' }
+      ];
+
+      for (const rule of semanticRules) {
+        if (rule.re.test(text)) {
+          if (!mappedKeywords.includes(rule.kw)) mappedKeywords.push(rule.kw);
+          if (!mappedDims.includes(rule.dim)) mappedDims.push(rule.dim);
+        }
+      }
+
+      // 2. 清洗口语问句结构，防止“有多少人/是不是都/怎么说/能不能”等口语直接拼进输入框
+      const colloquyStripRe = /(有多少人|有多少|是不是都|是不是|到底有没有|到底|怎么说|说白了|简单来说|我觉得|我感觉|其实吧|就是说|能不能|帮我|请帮我|希望|想要|我想|咱们|我们|看能不能|的话|一下|吧|呢|啊|呀|哦|嘛|哈|嘿|这个|那个|那种|这种|东西|玩意)/g;
+      let stripped = text
+        .replace(colloquyStripRe, ' ')
+        .replace(/[！!？?~～…，,。；;：:""'']/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      // 仅保留 2~5 字的干净名词短语作为补充词
+      const extraTokens = (stripped.match(/[一-龥]{2,5}/g) || [])
+        .filter(w => !/(能赚|赚钱|白嫖|想赚|多少|什么|怎么|为何|为什么|有没有)/.test(w));
+
+      const keywords = [...new Set([...mappedKeywords, ...extraTokens])].slice(0, 4);
+      const focusTag = mappedKeywords.slice(0, 2).join('·')
+        || extraTokens.slice(0, 2).join('·')
+        || `${currentSubject || '调研对象'}供需与变现`;
+
+      const isAudienceIntent = /(女生|男生|女大|男大|老年|银发|老人|子女|父母|青年|学生|研究生|本科|白领|宝妈|商户|老板|企业|下沉|三四线|一线|城市|地区)/.test(text);
+      const isDimIntent = mappedDims.length > 0 || /(维度|指标|权重|因素|影响|驱动|意愿|满意度|信任)/.test(text);
+      const isPriceIntent = /(贵|便宜|价格|定价|预算|付费|花钱|性价比|白嫖|免费|赚钱|变现)/.test(text);
+      const isTimeIntent = /(时间|时长|沉迷|熬夜|刷屏|频繁|多久|停不下来)/.test(text);
+
+      return {
+        distilledSummary: focusTag,
+        focusTag,
+        keywords: keywords.length ? keywords : [focusTag],
+        mappedDims,
+        isAudienceIntent,
+        isDimIntent,
+        isPriceIntent,
+        isTimeIntent
+      };
+    }
+
+    // 提交步骤一留言 -> 先提炼精炼表达（不直接原样堆砌大白话），再改写上方5个框并级联更新下游
+    function applyStep1Note() {
+      const rawVal = document.getElementById('note1Input').value.trim();
+      if (!rawVal) { showToast('请先输入步骤一的修改意见'); return; }
+
+      const topicEl = document.getElementById('topicInput');
+      const targetEl = document.getElementById('targetInput');
+      const dimsEl = document.getElementById('dimsInput');
+      const subjEl = document.getElementById('subjectInput');
+      const kwEl = document.getElementById('bgKeywordsInput');
+
+      const intent = distillColloquialIntent(rawVal, subjEl.value.trim());
+
+      // 记录已提炼的核心要点（而非原句大白话堆砌）
+      stepNotes[1].push(intent.focusTag);
+      document.getElementById('note1Input').value = '';
+
+      let dims = dimsEl.value.split(/[,，、;；]+/).map(s => s.trim()).filter(Boolean);
+      while (dims.length < 4) dims.push(currentTrack.dims[dims.length] || `核心维度${dims.length + 1}`);
+      dims = dims.slice(0, 4);
+
+      // 1. 维度联动：按提炼出的核心要点更新测量维度
+      const dimExplicit = rawVal.match(/(?:维度|测量维度|指标)[:：]\s*([^，。；\n]+(?:[,，、;；][^，。；\n]+){1,})/);
+      if (dimExplicit) {
+        const parsed = dimExplicit[1].split(/[,，、;；]+/).map(s => s.trim()).filter(Boolean);
+        parsed.forEach((pd, i) => { if (i < 4) dims[i] = pd; });
+      } else if (intent.mappedDims && intent.mappedDims.length > 0) {
+        intent.mappedDims.slice(0, 3).forEach((md, i) => {
+          dims[i] = md;
+        });
+      } else if (intent.isPriceIntent) {
+        dims[2] = '价格与付费合理性';
+      } else if (intent.isTimeIntent) {
+        dims[1] = '使用时长与节奏控制';
+      }
+      dimsEl.value = dims.join(',');
+
+      // 2. 总题目联动：融入提炼后的精炼焦点（不塞入整段口语）
+      const topicExplicit = rawVal.match(/(?:总题目|报告题目|题目)[:：]\s*([^\n，。；]+)/);
+      if (topicExplicit) {
+        topicEl.value = topicExplicit[1].trim();
+      } else {
+        const baseTopic = topicEl.value.replace(/（[^）]*）$/, '').trim();
+        topicEl.value = `${baseTopic}（${intent.focusTag}）`;
+      }
+
+      // 3. 目标调研对象联动：若涉及人群/群体/地域等提炼要点，更新调研对象
+      const targetExplicit = rawVal.match(/(?:对象|群体|人群|受众)[:：]\s*([^\n，。；]+)/);
+      if (targetExplicit) {
+        targetEl.value = targetExplicit[1].trim();
+      } else if (intent.isAudienceIntent) {
+        const baseTarget = targetEl.value.replace(/（[^）]*）$/, '').trim();
+        targetEl.value = `${baseTarget}（${intent.focusTag}）`;
+      }
+
+      // 4. 调研产品/对象简称联动（若显式指定）
+      const subjExplicit = rawVal.match(/(?:产品|对象简称|简称)[:：]\s*([^\n，。；]+)/);
+      if (subjExplicit) {
+        subjEl.value = subjExplicit[1].trim();
+      }
+
+      // 5. 研究背景与词云关键词联动：前置提炼后的实义关键词
+      const existingKws = kwEl.value.split(/[,，、;；]+/).map(s => s.trim()).filter(Boolean);
+      const mergedKws = [...new Set([...intent.keywords, ...existingKws])].slice(0, 10);
+      kwEl.value = mergedKws.join(',');
+
+      renderNoteLogs();
+      executeCascadeNow();
+      showToast(`已提炼核心要点「${intent.focusTag}」，同步更新上方输入框与后续步骤！`);
+    }
+
+    // 提交步骤二问卷修改意见 -> 真正重构量表题干与增设针对性新题目，并重抽样数据与报告
+    function applyStep2Note() {
+      const val = document.getElementById('note2Input').value.trim();
+      if (!val) { showToast('请先输入对问卷的修改意见'); return; }
+      const intent = distillColloquialIntent(val, document.getElementById('subjectInput').value.trim());
+      stepNotes[2].push(intent.focusTag);
+      if (!window._rawStep2Notes) window._rawStep2Notes = [];
+      window._rawStep2Notes.push(val);
+      document.getElementById('note2Input').value = '';
+
+      renderNoteLogs();
+      generateQuestionnaire(false);
+      runSimulation(false);
+      generateReportAndPPT(false);
+      showToast(`已根据「${intent.focusTag}」重构问卷题干与新增专项测量题，数据与报告已联动更新！`);
+    }
+
+    // 提交步骤三数据与图表修改意见 -> 调整人设/均分权重并重绘图表与报告
+    function applyStep3Note() {
+      const val = document.getElementById('note3Input').value.trim();
+      if (!val) { showToast('请先输入对模拟数据或图表的修改意见'); return; }
+      stepNotes[3].push(val);
+      document.getElementById('note3Input').value = '';
+
+      if (/尝鲜|积极|高|提升|增加/.test(val)) {
+        simBias.eagerBoost = Math.min(0.15, simBias.eagerBoost + 0.06);
+        simBias.scoreShift = Math.min(0.35, simBias.scoreShift + 0.12);
+      }
+      if (/低|差评|痛点|价格|贵/.test(val)) {
+        simBias.scoreShift = Math.max(-0.35, simBias.scoreShift - 0.12);
+        simBias.painPriorityIdx = 0;
+      }
+
+      renderNoteLogs();
+      runSimulation(false);
+      generateReportAndPPT(false);
+      showToast('模拟数据与 5 张图表已按意见重算，8章报告与PPT已同步！');
+    }
+
+    // 提交步骤四终稿润色意见 -> 更新8大报告章节与9页PPT
+    function applyStep4Note() {
+      const val = document.getElementById('note4Input').value.trim();
+      if (!val) { showToast('请先输入对报告或 PPT 的修改意见'); return; }
+      stepNotes[4].push(val);
+      document.getElementById('note4Input').value = '';
+
+      renderNoteLogs();
+      generateReportAndPPT(false);
+      showToast('终稿润色意见已同步至 8 大报告章节与 9 页答辩 PPT！');
+    }
+
+    // 支持扣子工作流 URL 传参（含 step 跳转与 note1~note4 留言同步）
     function initFromURL() {
       const params = new URLSearchParams(window.location.search);
       const trackParam = params.get('track');
@@ -924,12 +1371,24 @@
       if (params.get('subject')) document.getElementById('subjectInput').value = params.get('subject');
       if (params.get('keywords')) document.getElementById('bgKeywordsInput').value = params.get('keywords');
 
-      if (params.get('topic') || params.get('auto') === '1') {
-        runFullPipeline();
-      } else {
-        generateQuestionnaire(false);
-        runSimulation(false);
-        generateReportAndPPT(false);
+      // 接收扣子传来的各步骤留言意见并自动回填应用
+      for (let s = 1; s <= 4; s++) {
+        const n = params.get(`note${s}`);
+        if (n) {
+          stepNotes[s].push(n);
+          const inp = document.getElementById(`note${s}Input`);
+          if (inp) inp.value = n;
+        }
+      }
+
+      cascadeFromStep1();
+      renderNoteLogs();
+
+      const targetStep = parseInt(params.get('step') || '0', 10);
+      if (targetStep >= 1 && targetStep <= 4) {
+        switchStep(targetStep);
+      } else if (params.get('topic') || params.get('auto') === '1') {
+        switchStep(4);
       }
     }
 
@@ -946,43 +1405,235 @@
       return { topic, target, subject, dims, keywords };
     }
 
-    // =========================================================================
-    // 2. 生成 22 题标准问卷
-    // =========================================================================
+    // 深度研究设计引擎：根据主题、对象、维度、关键词与各步修改灵感，真正重写问卷题干、新增专项题目并重构抽样规则
+    function buildDeepSurveyBlueprint(cfg) {
+      const rawStep2 = (window._rawStep2Notes || []).join(' ');
+      const notesAll = [...(stepNotes[1] || []), ...(stepNotes[2] || []), ...(stepNotes[3] || []), ...(stepNotes[4] || []), rawStep2].join(' ');
+      const fullText = `${cfg.topic} ${cfg.target} ${cfg.subject} ${cfg.dims.join(' ')} ${cfg.keywords.join(' ')} ${notesAll}`;
+      const seed = hashString(fullText);
+
+      // 行为题（Q2、Q3）随研究主题与灵感动态重构
+      let q2Title = `2. 您平均每周接触或使用【${cfg.subject}】的频率大约是？`;
+      let q2Options = ['A. 1次及以下', 'B. 2-3次', 'C. 4-6次', 'D. 7次及以上'];
+      let q3Title = `3. 您单次在【${cfg.subject}】相关产品或服务上的可接受支出区间为？`;
+      let q3Options = ['A. 20元及以下', 'B. 21-50元', 'C. 51-150元', 'D. 151元及以上'];
+      let samplingPlan = `围绕【${cfg.target}】采用分层配额与滚雪球抽样结合的方式投放，重点覆盖核心活跃群体与潜在对比群体，确保样本结构贴合研究主题。`;
+      let personaWeights = { eager: 0.35, prac: 0.40, watch: 0.18, noise: 0.07 };
+      let dimMeanOffset = [0.08, -0.05, -0.14, 0.02];
+      let dimWeightCorr = [0.46, 0.30, 0.24];
+
+      if (/时间|沉迷|时长|熬夜|刷屏|成瘾/.test(fullText)) {
+        q2Title = `2. 您单日累计使用或观看【${cfg.subject}】的平均时长通常为？`;
+        q2Options = ['A. 30分钟以内', 'B. 30-60分钟', 'C. 1-2小时', 'D. 2小时以上'];
+        q3Title = `3. 您在连续使用【${cfg.subject}】时，出现“超时/难停下”的频率如何？`;
+        q3Options = ['A. 几乎不会', 'B. 偶尔一次', 'C. 经常如此', 'D. 几乎每次都会'];
+        samplingPlan = `针对【${cfg.target}】的时间投入与沉迷风险特征，按作息时段与使用强度分层抽样，对比高频重度使用群体与适度使用群体的行为差异。`;
+        personaWeights = { eager: 0.38, prac: 0.36, watch: 0.19, noise: 0.07 };
+        dimMeanOffset = [-0.04, -0.22, -0.10, 0.05];
+        dimWeightCorr = [0.34, 0.44, 0.22];
+      } else if (/变现|赚钱|付费|白嫖|免费|价格|定价|成本|预算|创作者|编辑|广告解锁/.test(fullText)) {
+        q2Title = `2. 您过去三个月为【${cfg.subject}】及相关服务付费或解锁内容的次数为？`;
+        q2Options = ['A. 0次（仅免费观看）', 'B. 1-2次', 'C. 3-5次', 'D. 6次及以上'];
+        q3Title = `3. 您认为【${cfg.subject}】单次付费或广告解锁的合理心理阈值是？`;
+        q3Options = ['A. 免费为主，单次广告不超过15秒', 'B. 单集1-3元或包月15元以内', 'C. 包月16-40元', 'D. 愿意为精品内容支付更高溢价'];
+        samplingPlan = `兼顾终端消费端（免费观看/广告容忍/付费意愿）与供给创作端（变现路径）的视角设计配额，刻画不同付费意愿群体的差异。`;
+        personaWeights = { eager: 0.28, prac: 0.45, watch: 0.20, noise: 0.07 };
+        dimMeanOffset = [0.06, -0.08, -0.26, -0.03];
+        dimWeightCorr = [0.32, 0.25, 0.43];
+      } else if (/营养|控糖|降脂|低GI|银发|适老|主食|膳食/.test(fullText)) {
+        q2Title = `2. 您或家人每周食用【${cfg.subject}】的餐次频率大约是？`;
+        q2Options = ['A. 每周不足2餐', 'B. 每周2-4餐', 'C. 每周5-7餐', 'D. 几乎每餐都吃'];
+        q3Title = `3. 您或家人购买【${cfg.subject}】时，单次/单件可接受的合理价格区间为？`;
+        q3Options = ['A. 15元及以下', 'B. 16-35元', 'C. 36-70元', 'D. 70元以上'];
+        samplingPlan = `围绕【${cfg.target}】的膳食健康与代际购买特征，联合中老年受访群体与家庭日常采购决策者开展配额抽样，重点对比控糖控脂诉求与适老口感体验。`;
+        personaWeights = { eager: 0.30, prac: 0.46, watch: 0.17, noise: 0.07 };
+        dimMeanOffset = [0.12, -0.24, 0.02, 0.04];
+        dimWeightCorr = [0.42, 0.36, 0.22];
+      } else if (/素养|数字|科研|学习|课程|伦理|幻觉|青年/.test(fullText)) {
+        q2Title = `2. 您每周在学习、科研或日常任务中借助【${cfg.subject}】的频次为？`;
+        q2Options = ['A. 几乎不用', 'B. 每周1-2次', 'C. 每周3-5次', 'D. 几乎每天使用'];
+        q3Title = `3. 您在借助【${cfg.subject}】完成任务时，对输出内容进行人工核查与修订的习惯是？`;
+        q3Options = ['A. 基本逐句核对与改写', 'B. 核对关键数据与结论', 'C. 简单浏览后直接使用', 'D. 几乎不核查'];
+        samplingPlan = `面向【${cfg.target}】的不同学习/科研阶段与学科背景进行分层抽样，考察工具赋能感知、人机协同方法与学术规范意识的关联。`;
+        personaWeights = { eager: 0.42, prac: 0.36, watch: 0.15, noise: 0.07 };
+        dimMeanOffset = [0.14, -0.18, -0.12, 0.06];
+        dimWeightCorr = [0.40, 0.35, 0.25];
+      }
+
+      // 根据用户选择的推荐灵感或修改意见，动态重写具体量表题干并生成专项新增题（绝不生硬加括号）
+      const extraQuestions = [];
+      let overrideDim1Items = null;
+      let overrideDim2Items = null;
+      let overrideDim3Items = null;
+
+      if (/表情|口型|画质自然度|视听自然度|穿帮/.test(notesAll)) {
+        overrideDim2Items = [
+          { type: '5级量表', title: `[${cfg.dims[1]}] 【${cfg.subject}】中角色的面部微表情与情绪传递自然流畅，不会让我出戏。`, options: ['1分', '2分', '3分', '4分', '5分'] },
+          { type: '5级量表', title: `[${cfg.dims[1]}] 【${cfg.subject}】的配音口型同步度与画面连贯性达到了商业级观看标准。`, options: ['1分', '2分', '3分', '4分', '5分'] },
+          { type: '5级量表', title: `[${cfg.dims[1]}] 减少AI画面闪烁与人物手指/五官变形会显著提升我的追剧沉浸感。`, options: ['1分', '2分', '3分', '4分', '5分'] }
+        ];
+        extraQuestions.push({
+          type: '单选·专项题',
+          title: `观看【${cfg.subject}】时，哪类技术瑕疵最容易让您直接划走？`,
+          options: ['A. 人物口型与台词对不上', 'B. 面部表情僵硬缺乏真实感', 'C. 前后镜头人物长相不一致', 'D. 动作物理规律违和/穿帮']
+        });
+      }
+
+      if (/广告解锁|看广告|广告容忍|免费看/.test(notesAll)) {
+        overrideDim3Items = [
+          { type: '5级量表', title: `[${cfg.dims[2]}] 为了免费观看【${cfg.subject}】后续剧集，我能够接受穿插适度的激励视频广告。`, options: ['1分', '2分', '3分', '4分', '5分'] },
+          { type: '5级量表', title: `[${cfg.dims[2]}] 当单次广告解锁时长超过30秒或频繁弹窗时，我会产生明显的反感与流失倾向。`, options: ['1分', '2分', '3分', '4分', '5分'] },
+          { type: '5级量表', title: `[${cfg.dims[2]}] 相比单集直接付费，我更倾向于“看短广告解锁+品牌剧情软植入”的免费模式。`, options: ['1分', '2分', '3分', '4分', '5分'] }
+        ];
+        extraQuestions.push({
+          type: '单选·专项题',
+          title: `在免费观看【${cfg.subject}】时，您单次可容忍的广告解锁时长上限是？`,
+          options: ['A. 仅接受15秒以内短广告', 'B. 15-30秒广告可接受', 'C. 30-60秒也能忍受', 'D. 完全不想看广告，宁愿直接付费或放弃']
+        });
+      }
+
+      if (/电池续航|续航|监测准确/.test(notesAll)) {
+        overrideDim1Items = [
+          { type: '5级量表', title: `[${cfg.dims[0]}] 【${cfg.subject}】单次充电后的连续续航天数能够满足我的日常校园/通勤节奏。`, options: ['1分', '2分', '3分', '4分', '5分'] },
+          { type: '5级量表', title: `[${cfg.dims[0]}] 【${cfg.subject}】在心率、睡眠与运动轨迹等核心健康指标上的监测结果准确可信。`, options: ['1分', '2分', '3分', '4分', '5分'] },
+          { type: '5级量表', title: `[${cfg.dims[0]}] 无需频繁摘下充电是我决定长期佩戴【${cfg.subject}】的关键前提。`, options: ['1分', '2分', '3分', '4分', '5分'] }
+        ];
+        extraQuestions.push({
+          type: '单选·专项题',
+          title: `您对【${cfg.subject}】单次满电续航时间的最低心理预期是？`,
+          options: ['A. 1-2天（每天一充可接受）', 'B. 3-5天（一周两充）', 'C. 7-10天（一周一充）', 'D. 14天及以上长续航']
+        });
+      }
+
+      if (/粗粮口感|适老化|易咀嚼|大字|低GI认证|临床/.test(notesAll)) {
+        overrideDim2Items = [
+          { type: '5级量表', title: `[${cfg.dims[1]}] 【${cfg.subject}】入口柔软细腻、易于咀嚼消化，克服了传统粗粮粗糙难咽的缺点。`, options: ['1分', '2分', '3分', '4分', '5分'] },
+          { type: '5级量表', title: `[${cfg.dims[1]}] 产品外包装的字体大小、冲泡/烹饪步骤说明对中老年群体非常友好。`, options: ['1分', '2分', '3分', '4分', '5分'] },
+          { type: '5级量表', title: `[${cfg.dims[1]}] 兼具适老口感与便捷烹饪方式会显著提高家人的日常食用频率。`, options: ['1分', '2分', '3分', '4分', '5分'] }
+        ];
+        extraQuestions.push({
+          type: '单选·专项题',
+          title: `为家中长辈选购【${cfg.subject}】时，您最看重哪项品质背书？`,
+          options: ['A. 权威机构低GI认证标识', 'B. 三甲医院或营养学会临床推荐', 'C. 配料表干净零添加蔗糖', 'D. 真实中老年用户的口感好评']
+        });
+      }
+
+      if (/工作流|提示词|幻觉|学术伦理|订阅费用/.test(notesAll)) {
+        overrideDim2Items = [
+          { type: '5级量表', title: `[${cfg.dims[1]}] 我能够熟练组合提示词与多步工作流，让【${cfg.subject}】高效辅助学习与科研。`, options: ['1分', '2分', '3分', '4分', '5分'] },
+          { type: '5级量表', title: `[${cfg.dims[1]}] 在使用【${cfg.subject}】时，我具备识别“AI事实幻觉”并交叉核验原始文献的能力。`, options: ['1分', '2分', '3分', '4分', '5分'] },
+          { type: '5级量表', title: `[${cfg.dims[1]}] 清晰的高校学术引用规范与人机协同边界指引能减少我的使用顾虑。`, options: ['1分', '2分', '3分', '4分', '5分'] }
+        ];
+        extraQuestions.push({
+          type: '单选·专项题',
+          title: `您在学习科研中使用【${cfg.subject}】时，目前处于哪个应用层级？`,
+          options: ['A. 仅用于基础概念问答与翻译', 'B. 用于文献摘要整理与润色', 'C. 搭建了提示词模板与数据分析工作流', 'D. 极少使用，担心学术不端风险']
+        });
+      }
+
+      if (/按单次|按次|本地商圈|选址定价/.test(notesAll)) {
+        overrideDim3Items = [
+          { type: '5级量表', title: `[${cfg.dims[2]}] 相比动辄数千元的包年套餐，我更愿意接受“按单次调研项目付费”的灵活模式。`, options: ['1分', '2分', '3分', '4分', '5分'] },
+          { type: '5级量表', title: `[${cfg.dims[2]}] 只要【${cfg.subject}】能结合本地商圈客流给出具体定价与选址建议，我愿意为其买单。`, options: ['1分', '2分', '3分', '4分', '5分'] },
+          { type: '5级量表', title: `[${cfg.dims[2]}] 提供免费试用报告预览与数据来源溯源会大幅提升我的采购信心。`, options: ['1分', '2分', '3分', '4分', '5分'] }
+        ];
+        extraQuestions.push({
+          type: '单选·专项题',
+          title: `作为经营者，您最希望【${cfg.subject}】直接输出哪类落地决策结果？`,
+          options: ['A. 门店选址与周边竞品客流评估', 'B. 新品定价区间与促销策略测算', 'C. 目标客群画像与痛点排行榜', 'D. 一步到位的营销话术与执行清单']
+        });
+      }
+
+      function makeDimItems(dimName, dimIdx, qStart) {
+        const s = cfg.subject;
+        if (dimIdx === 0 && overrideDim1Items) {
+          return overrideDim1Items.map((it, i) => ({ code: `Q${qStart + i}`, dim: dimName, ...it, title: `${qStart + i}. ${it.title}` }));
+        }
+        if (dimIdx === 1 && overrideDim2Items) {
+          return overrideDim2Items.map((it, i) => ({ code: `Q${qStart + i}`, dim: dimName, ...it, title: `${qStart + i}. ${it.title}` }));
+        }
+        if (dimIdx === 2 && overrideDim3Items) {
+          return overrideDim3Items.map((it, i) => ({ code: `Q${qStart + i}`, dim: dimName, ...it, title: `${qStart + i}. ${it.title}` }));
+        }
+
+        if (dimIdx === 0) {
+          return [
+            { code: `Q${qStart}`, dim: dimName, type: '5级量表', title: `${qStart}. [${dimName}] 总体来看，【${s}】在“${dimName}”上的表现能满足我的核心需求。`, options: ['1分', '2分', '3分', '4分', '5分'] },
+            { code: `Q${qStart + 1}`, dim: dimName, type: '5级量表', title: `${qStart + 1}. [${dimName}] 与其他同类方式相比，【${s}】在“${dimName}”方面具备更强的实际价值。`, options: ['1分', '2分', '3分', '4分', '5分'] },
+            { code: `Q${qStart + 2}`, dim: dimName, type: '5级量表', title: `${qStart + 2}. [${dimName}] “${dimName}”的高低会直接影响我对【${s}】的整体评价。`, options: ['1分', '2分', '3分', '4分', '5分'] }
+          ];
+        }
+        if (dimIdx === 1) {
+          return [
+            { code: `Q${qStart}`, dim: dimName, type: '5级量表', title: `${qStart}. [${dimName}] 我对【${s}】在“${dimName}”方面的实际体验感到顺畅自然。`, options: ['1分', '2分', '3分', '4分', '5分'] },
+            { code: `Q${qStart + 1}`, dim: dimName, type: '5级量表', title: `${qStart + 1}. [${dimName}] 【${s}】在“${dimName}”上的表现能够契合【${cfg.target}】的日常习惯。`, options: ['1分', '2分', '3分', '4分', '5分'] },
+            { code: `Q${qStart + 2}`, dim: dimName, type: '5级量表', title: `${qStart + 2}. [${dimName}] 改善“${dimName}”有助于减少使用过程中的摩擦与不适感。`, options: ['1分', '2分', '3分', '4分', '5分'] }
+          ];
+        }
+        if (dimIdx === 2) {
+          return [
+            { code: `Q${qStart}`, dim: dimName, type: '5级量表', title: `${qStart}. [${dimName}] 我认为当前【${s}】在“${dimName}”上的安排与规则是合理可接受的。`, options: ['1分', '2分', '3分', '4分', '5分'] },
+            { code: `Q${qStart + 1}`, dim: dimName, type: '5级量表', title: `${qStart + 1}. [${dimName}] 综合付出与收获来看，【${s}】在“${dimName}”方面具有较高的匹配度。`, options: ['1分', '2分', '3分', '4分', '5分'] },
+            { code: `Q${qStart + 2}`, dim: dimName, type: '5级量表', title: `${qStart + 2}. [${dimName}] 更加清晰、公平的“${dimName}”机制会提升我对【${s}】的认可度。`, options: ['1分', '2分', '3分', '4分', '5分'] }
+          ];
+        }
+        return [
+          { code: `Q${qStart}`, dim: dimName, type: '5级量表', title: `${qStart}. [${dimName}] 综合上述体验，未来我仍愿意持续关注或使用【${s}】。`, options: ['1分', '2分', '3分', '4分', '5分'] },
+          { code: `Q${qStart + 1}`, dim: dimName, type: '5级量表', title: `${qStart + 1}. [${dimName}] 当【${s}】优化现有痛点后，我愿意进一步提高参与或付费投入。`, options: ['1分', '2分', '3分', '4分', '5分'] },
+          { code: `Q${qStart + 2}`, dim: dimName, type: '5级量表', title: `${qStart + 2}. [${dimName}] 我乐意向身边符合条件的人分享或推荐【${s}】。`, options: ['1分', '2分', '3分', '4分', '5分'] }
+        ];
+      }
+
+      return {
+        seed, q2Title, q2Options, q3Title, q3Options,
+        samplingPlan, personaWeights, dimMeanOffset, dimWeightCorr, makeDimItems, extraQuestions
+      };
+    }
+
     function generateQuestionnaire(goNext = true) {
       const cfg = getFormConfig();
       const s = cfg.subject;
+      const bp = buildDeepSurveyBlueprint(cfg);
+      window._activeSurveyBlueprint = bp;
 
-      generatedQuestions = [
-        { section: '第一部分：甄别与基础行为特征', code: 'Q1', type: '单选·甄别题', title: `1. 您在过去半年内是否接触、了解或使用过【${s}】？`, options: ['A. 经常使用/购买', 'B. 偶尔接触/使用过', 'C. 听说过但暂未体验', 'D. 完全没听说过（跳转结束）'] },
-        { section: '第一部分：甄别与基础行为特征', code: 'Q2', type: '单选', title: `2. 您平均每周接触或使用【${s}】的频率大约是？`, options: ['A. 1次及以下', 'B. 2-3次', 'C. 4-6次', 'D. 7次及以上'] },
-        { section: '第一部分：甄别与基础行为特征', code: 'Q3', type: '单选', title: `3. 您单次在【${s}】相关产品或服务上的可接受支出区间为？`, options: ['A. 20元及以下', 'B. 21-50元', 'C. 51-150元', 'D. 151元及以上'] },
-        { section: '第一部分：甄别与基础行为特征', code: 'Q4', type: '多选', title: `4. 您主要通过哪些渠道了解或接触【${s}】？（多选）`, options: currentTrack.channels.map((c, idx) => `${String.fromCharCode(65 + idx)}. ${c}`) },
-        { section: '第一部分：甄别与基础行为特征', code: 'Q5', type: '多选', title: `5. 您认为当前【${s}】存在哪些亟待改进的痛点？（多选）`, options: currentTrack.painPoints.map((p, idx) => `${String.fromCharCode(65 + idx)}. ${p}`) },
+      const sec1 = '第一部分：甄别与核心行为特征';
+      const sec2 = '第二部分：核心潜变量态度量表（1=非常不同意 ~ 5=非常同意）';
+      const sec3 = '第三部分：受访者人口统计学特征';
 
-        { section: `第二部分：核心潜变量态度量表（1=非常不同意 ~ 5=非常同意）`, code: 'Q6', dim: cfg.dims[0], type: '5级量表', title: `6. [${cfg.dims[0]}] 总体而言，我认为【${s}】在“${cfg.dims[0]}”方面的表现超出了我的预期。`, options: ['1分', '2分', '3分', '4分', '5分'] },
-        { section: `第二部分：核心潜变量态度量表（1=非常不同意 ~ 5=非常同意）`, code: 'Q7', dim: cfg.dims[0], type: '5级量表', title: `7. [${cfg.dims[0]}] 相比传统替代方案，【${s}】在“${cfg.dims[0]}”上具有明显优势。`, options: ['1分', '2分', '3分', '4分', '5分'] },
-        { section: `第二部分：核心潜变量态度量表（1=非常不同意 ~ 5=非常同意）`, code: 'Q8', dim: cfg.dims[0], type: '5级量表', title: `8. [${cfg.dims[0]}] “${cfg.dims[0]}”是我决定是否选择【${s}】的首要考量因素。`, options: ['1分', '2分', '3分', '4分', '5分'] },
-
-        { section: `第二部分：核心潜变量态度量表（1=非常不同意 ~ 5=非常同意）`, code: 'Q9', dim: cfg.dims[1], type: '5级量表', title: `9. [${cfg.dims[1]}] 我对【${s}】在“${cfg.dims[1]}”方面的实际体验感到满意。`, options: ['1分', '2分', '3分', '4分', '5分'] },
-        { section: `第二部分：核心潜变量态度量表（1=非常不同意 ~ 5=非常同意）`, code: 'Q10', dim: cfg.dims[1], type: '5级量表', title: `10. [${cfg.dims[1]}] 【${s}】在“${cfg.dims[1]}”上的设计贴合我的日常使用场景。`, options: ['1分', '2分', '3分', '4分', '5分'] },
-        { section: `第二部分：核心潜变量态度量表（1=非常不同意 ~ 5=非常同意）`, code: 'Q11', dim: cfg.dims[1], type: '5级量表', title: `11. [${cfg.dims[1]}] 身边的朋友或同类群体对【${s}】的“${cfg.dims[1]}”普遍评价较好。`, options: ['1分', '2分', '3分', '4分', '5分'] },
-
-        { section: `第二部分：核心潜变量态度量表（1=非常不同意 ~ 5=非常同意）`, code: 'Q12', dim: cfg.dims[2], type: '5级量表', title: `12. [${cfg.dims[2]}] 我认可【${s}】在“${cfg.dims[2]}”方面的表现与投入价值。`, options: ['1分', '2分', '3分', '4分', '5分'] },
-        { section: `第二部分：核心潜变量态度量表（1=非常不同意 ~ 5=非常同意）`, code: 'Q13', dim: cfg.dims[2], type: '5级量表', title: `13. [${cfg.dims[2]}] 即使市场同类产品增多，我依然信任【${s}】的“${cfg.dims[2]}”。`, options: ['1分', '2分', '3分', '4分', '5分'] },
-        { section: `第二部分：核心潜变量态度量表（1=非常不同意 ~ 5=非常同意）`, code: 'Q14', dim: cfg.dims[2], type: '5级量表', title: `14. [${cfg.dims[2]}] 提升“${cfg.dims[2]}”的透明度和保障机制会显著增强我的信心。`, options: ['1分', '2分', '3分', '4分', '5分'] },
-
-        { section: `第二部分：核心潜变量态度量表（1=非常不同意 ~ 5=非常同意）`, code: 'Q15', type: '质控检测题', title: `15. [质量控制题] 为确保您认真作答，本题请直接选择“4（比较同意）”。`, options: ['1分', '2分', '3分', '4分', '5分'] },
-
-        { section: `第二部分：核心潜变量态度量表（1=非常不同意 ~ 5=非常同意）`, code: 'Q16', dim: cfg.dims[3], type: '5级量表', title: `16. [${cfg.dims[3]}] 未来半年内，我愿意继续使用或购买【${s}】。`, options: ['1分', '2分', '3分', '4分', '5分'] },
-        { section: `第二部分：核心潜变量态度量表（1=非常不同意 ~ 5=非常同意）`, code: 'Q17', dim: cfg.dims[3], type: '5级量表', title: `17. [${cfg.dims[3]}] 如果【${s}】推出针对痛点的升级版本，我愿意为此支付一定溢价。`, options: ['1分', '2分', '3分', '4分', '5分'] },
-        { section: `第二部分：核心潜变量态度量表（1=非常不同意 ~ 5=非常同意）`, code: 'Q18', dim: cfg.dims[3], type: '5级量表', title: `18. [${cfg.dims[3]}] 我愿意向身边的同学、朋友或同行推荐【${s}】。`, options: ['1分', '2分', '3分', '4分', '5分'] },
-
-        { section: '第三部分：受访者人口统计学特征', code: 'Q19', type: '单选', title: '19. 您的性别：', options: ['A. 男', 'B. 女'] },
-        { section: '第三部分：受访者人口统计学特征', code: 'Q20', type: '单选', title: '20. 您的年龄段：', options: ['A. 18-22岁', 'B. 23-30岁', 'C. 31-45岁', 'D. 46岁及以上'] },
-        { section: '第三部分：受访者人口统计学特征', code: 'Q21', type: '单选', title: '21. 您的最高学历：', options: ['A. 高中/中专及以下', 'B. 大专', 'C. 本科', 'D. 硕士及以上'] },
-        { section: '第三部分：受访者人口统计学特征', code: 'Q22', type: '单选', title: '22. 您的月均可支配收入 / 生活费区间：', options: ['A. 2000元及以下', 'B. 2001-4000元', 'C. 4001-8000元', 'D. 8000元以上'] }
+      const basePart1 = [
+        { section: sec1, code: 'Q1', type: '单选·甄别题', title: `1. 您在过去半年内是否接触、了解或使用过【${s}】？`, options: ['A. 经常使用/参与', 'B. 偶尔接触/体验过', 'C. 听说过但暂未体验', 'D. 完全没听说过（跳转结束）'] },
+        { section: sec1, code: 'Q2', type: '单选', title: bp.q2Title, options: bp.q2Options },
+        { section: sec1, code: 'Q3', type: '单选', title: bp.q3Title, options: bp.q3Options },
+        { section: sec1, code: 'Q4', type: '多选', title: `4. 您主要通过哪些渠道了解或接触【${s}】？（多选）`, options: (window._activeDynamicCtx ? window._activeDynamicCtx.dynamicChannels : currentTrack.channels).map((c, idx) => `${String.fromCharCode(65 + idx)}. ${c}`) },
+        { section: sec1, code: 'Q5', type: '多选', title: `5. 您认为当前【${s}】存在哪些亟待改进的痛点？（多选）`, options: (window._activeDynamicCtx ? window._activeDynamicCtx.dynamicPains : currentTrack.painPoints).map((p, idx) => `${String.fromCharCode(65 + idx)}. ${p}`) }
       ];
+
+      // 将根据灵感动态生成的专项新题目插入第一部分末尾，并自动顺延后续题号
+      const dynamicPart1 = bp.extraQuestions.map((eq, idx) => ({
+        section: sec1,
+        code: `Q${6 + idx}`,
+        type: eq.type,
+        title: `${6 + idx}. ${eq.title}`,
+        options: eq.options
+      }));
+
+      const offset = dynamicPart1.length;
+      const part2 = [
+        ...bp.makeDimItems(cfg.dims[0], 0, 6 + offset).map(item => ({ section: sec2, ...item })),
+        ...bp.makeDimItems(cfg.dims[1], 1, 9 + offset).map(item => ({ section: sec2, ...item })),
+        ...bp.makeDimItems(cfg.dims[2], 2, 12 + offset).map(item => ({ section: sec2, ...item })),
+        { section: sec2, code: `Q${15 + offset}`, type: '质控检测题', title: `${15 + offset}. [质量控制题] 为确保您认真作答，本题请直接选择“4（比较同意）”。`, options: ['1分', '2分', '3分', '4分', '5分'] },
+        ...bp.makeDimItems(cfg.dims[3], 3, 16 + offset).map(item => ({ section: sec2, ...item }))
+      ];
+
+      const part3 = [
+        { section: sec3, code: `Q${19 + offset}`, type: '单选', title: `${19 + offset}. 您的性别：`, options: ['A. 男', 'B. 女'] },
+        { section: sec3, code: `Q${20 + offset}`, type: '单选', title: `${20 + offset}. 您的年龄段：`, options: ['A. 18-22岁', 'B. 23-30岁', 'C. 31-45岁', 'D. 46岁及以上'] },
+        { section: sec3, code: `Q${21 + offset}`, type: '单选', title: `${21 + offset}. 您的最高学历：`, options: ['A. 高中/中专及以下', 'B. 大专', 'C. 本科', 'D. 硕士及以上'] },
+        { section: sec3, code: `Q${22 + offset}`, type: '单选', title: `${22 + offset}. 您的月均可支配收入 / 生活费区间：`, options: ['A. 2000元及以下', 'B. 2001-4000元', 'C. 4001-8000元', 'D. 8000元以上'] }
+      ];
+
+      generatedQuestions = [...basePart1, ...dynamicPart1, ...part2, ...part3];
 
       let lastSec = '';
       document.getElementById('questionnairePreview').innerHTML = generatedQuestions.map(q => {
@@ -999,7 +1650,7 @@
 
       if (goNext) {
         switchStep(2);
-        showToast('已生成 22 题标准化统计问卷！');
+        showToast('已生成 22 题标准化调查问卷！');
       }
     }
 
@@ -1023,9 +1674,6 @@
       downloadStandardWord(bodyHTML, `${cfg.subject}_标准调查问卷.doc`, `${cfg.topic}——调查问卷`);
     }
 
-    // =========================================================================
-    // 3. 大样本仿真与 5 张高清科研图表绘制
-    // =========================================================================
     function clampScore(val) { return Math.max(1, Math.min(5, Math.round(val))); }
     function gaussianNoise(std = 0.45) {
       const u = 1 - Math.random();
@@ -1041,11 +1689,16 @@
       const records = [];
       let invalidCount = 0;
 
+      const bpSim = window._activeSurveyBlueprint || buildDeepSurveyBlueprint(cfg);
+      const eagerCut = Math.max(0.20, Math.min(0.55, (bpSim.personaWeights ? bpSim.personaWeights.eager : 0.35) + simBias.eagerBoost));
+      const pracCut = Math.min(0.85, eagerCut + (bpSim.personaWeights ? bpSim.personaWeights.prac : 0.40));
+      const watchCut = Math.min(0.95, pracCut + (bpSim.personaWeights ? bpSim.personaWeights.watch : 0.18));
+
       const personas = [
-        { name: '积极尝鲜派', ratio: 0.35, base: 4.38, genderProb: 0.46, ageWeights: [0.46, 0.41, 0.10, 0.03], incWeights: [0.18, 0.38, 0.30, 0.14], freqWeights: [0.05, 0.35, 0.40, 0.20] },
-        { name: '理性务实派', ratio: 0.40, base: 3.74, genderProb: 0.52, ageWeights: [0.35, 0.40, 0.18, 0.07], incWeights: [0.25, 0.45, 0.22, 0.08], freqWeights: [0.18, 0.50, 0.24, 0.08] },
-        { name: '观望低频派', ratio: 0.18, base: 2.92, genderProb: 0.48, ageWeights: [0.25, 0.35, 0.25, 0.15], incWeights: [0.32, 0.40, 0.20, 0.08], freqWeights: [0.55, 0.35, 0.08, 0.02] },
-        { name: '吐槽与废卷噪声', ratio: 0.07, base: 2.12, genderProb: 0.55, ageWeights: [0.30, 0.35, 0.22, 0.13], incWeights: [0.30, 0.40, 0.20, 0.10], freqWeights: [0.60, 0.30, 0.08, 0.02] }
+        { name: '积极尝鲜派', base: 4.38 + simBias.scoreShift, genderProb: 0.46, ageWeights: [0.46, 0.41, 0.10, 0.03], incWeights: [0.18, 0.38, 0.30, 0.14], freqWeights: [0.05, 0.35, 0.40, 0.20] },
+        { name: '理性务实派', base: 3.74 + simBias.scoreShift, genderProb: 0.52, ageWeights: [0.35, 0.40, 0.18, 0.07], incWeights: [0.25, 0.45, 0.22, 0.08], freqWeights: [0.18, 0.50, 0.24, 0.08] },
+        { name: '观望低频派', base: 2.92 + simBias.scoreShift * 0.6, genderProb: 0.48, ageWeights: [0.25, 0.35, 0.25, 0.15], incWeights: [0.32, 0.40, 0.20, 0.08], freqWeights: [0.55, 0.35, 0.08, 0.02] },
+        { name: '吐槽与废卷噪声', base: 2.12, genderProb: 0.55, ageWeights: [0.30, 0.35, 0.22, 0.13], incWeights: [0.30, 0.40, 0.20, 0.10], freqWeights: [0.60, 0.30, 0.08, 0.02] }
       ];
 
       function pickWeighted(items, weights) {
@@ -1058,8 +1711,10 @@
         return items[items.length - 1];
       }
 
-      const painCounts = new Array(currentTrack.painPoints.length).fill(0);
-      const channelCounts = new Array(currentTrack.channels.length).fill(0);
+      const activePains = (window._activeDynamicCtx && window._activeDynamicCtx.dynamicPains) || currentTrack.painPoints;
+      const activeChannels = (window._activeDynamicCtx && window._activeDynamicCtx.dynamicChannels) || currentTrack.channels;
+      const painCounts = new Array(activePains.length).fill(0);
+      const channelCounts = new Array(activeChannels.length).fill(0);
       const personaCounts = { '积极尝鲜派': 0, '理性务实派': 0, '观望低频派': 0, '真实差评群体': 0 };
       const genderCounts = { '男': 0, '女': 0 };
       const ageCounts = { '18-22岁': 0, '23-30岁': 0, '31-45岁': 0, '46岁及以上': 0 };
@@ -1067,9 +1722,9 @@
       for (let i = 0; i < totalRaw; i++) {
         const r = Math.random();
         let p = personas[0];
-        if (r < 0.35) p = personas[0];
-        else if (r < 0.75) p = personas[1];
-        else if (r < 0.93) p = personas[2];
+        if (r < eagerCut) p = personas[0];
+        else if (r < pracCut) p = personas[1];
+        else if (r < watchCut) p = personas[2];
         else p = personas[3];
 
         const isInvalid = (p.name === '吐槽与废卷噪声' && Math.random() < 0.65);
@@ -1094,10 +1749,12 @@
         genderCounts[gender]++;
         ageCounts[age]++;
 
-        const latentX1 = p.base + gaussianNoise(0.34);
-        const latentX2 = p.base - 0.15 + gaussianNoise(0.36);
-        const latentX3 = p.base - 0.24 + gaussianNoise(0.38);
-        const latentY = 0.44 * latentX1 + 0.32 * latentX2 + 0.24 * latentX3 + gaussianNoise(0.26);
+        const off = bpSim.dimMeanOffset || [0.08, -0.05, -0.14, 0.02];
+        const wCorr = bpSim.dimWeightCorr || [0.44, 0.32, 0.24];
+        const latentX1 = p.base + off[0] + gaussianNoise(0.34);
+        const latentX2 = p.base + off[1] + gaussianNoise(0.36);
+        const latentX3 = p.base + off[2] + gaussianNoise(0.38);
+        const latentY = wCorr[0] * latentX1 + wCorr[1] * latentX2 + wCorr[2] * latentX3 + off[3] * 0.5 + gaussianNoise(0.26);
 
         const q6 = clampScore(latentX1 + gaussianNoise(0.24));
         const q7 = clampScore(latentX1 + gaussianNoise(0.24));
@@ -1116,22 +1773,23 @@
         const q18 = clampScore(latentY + 0.06 + gaussianNoise(0.23));
 
         const selectedPains = [];
-        currentTrack.painPoints.forEach((pt, idx) => {
-          if (Math.random() < Math.max(0.22, 0.69 - idx * 0.11)) {
+        activePains.forEach((pt, idx) => {
+          const boost = (simBias.painPriorityIdx === idx) ? 0.18 : 0;
+          if (Math.random() < Math.min(0.92, Math.max(0.22, 0.69 - idx * 0.11 + boost))) {
             selectedPains.push(pt);
             painCounts[idx]++;
           }
         });
-        if (selectedPains.length === 0) { selectedPains.push(currentTrack.painPoints[0]); painCounts[0]++; }
+        if (selectedPains.length === 0) { selectedPains.push(activePains[0]); painCounts[0]++; }
 
         const selectedChannels = [];
-        currentTrack.channels.forEach((ch, idx) => {
+        activeChannels.forEach((ch, idx) => {
           if (Math.random() < Math.max(0.25, 0.65 - idx * 0.12)) {
             selectedChannels.push(ch);
             channelCounts[idx]++;
           }
         });
-        if (selectedChannels.length === 0) { selectedChannels.push(currentTrack.channels[0]); channelCounts[0]++; }
+        if (selectedChannels.length === 0) { selectedChannels.push(activeChannels[0]); channelCounts[0]++; }
 
         records.push({
           id: `S${String(i + 1).padStart(4, '0')}`,
@@ -1166,8 +1824,8 @@
 
       function calcDimStats(keys, name) {
         const vals = validRecords.map(r => keys.reduce((acc, k) => acc + r[k], 0) / keys.length);
-        const mean = vals.reduce((a, b) => a + b, 0) / vals.length;
-        const variance = vals.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / (vals.length - 1);
+        const mean = vals.reduce((a, b) => a + b, 0) / validN;
+        const variance = vals.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / (validN - 1);
         return { name, mean: Number(mean.toFixed(2)), std: Number(Math.sqrt(variance).toFixed(2)), alpha: calcAlpha(keys), vals };
       }
 
@@ -1193,11 +1851,11 @@
       const r24 = calcCorr(d2.vals, d4.vals);
       const r34 = calcCorr(d3.vals, d4.vals);
 
-      const painStats = currentTrack.painPoints.map((label, idx) => ({
+      const painStats = activePains.map((label, idx) => ({
         label, count: painCounts[idx], pct: Number(((painCounts[idx] / validN) * 100).toFixed(1))
       })).sort((a, b) => b.pct - a.pct);
 
-      const channelStats = currentTrack.channels.map((label, idx) => ({
+      const channelStats = activeChannels.map((label, idx) => ({
         label, count: channelCounts[idx], pct: Number(((channelCounts[idx] / validN) * 100).toFixed(1))
       })).sort((a, b) => b.pct - a.pct);
 
@@ -1252,37 +1910,36 @@
       const canvas = document.getElementById('chartWordCloud');
       const ctx = canvas.getContext('2d');
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
 
       const cfg = simulatedData.cfg;
       const words = [
-        { text: cfg.subject, size: 34, color: '#1e3a8a', x: 260, y: 155 },
-        { text: cfg.dims[0], size: 21, color: '#0d9488', x: 145, y: 100 },
-        { text: cfg.dims[3], size: 21, color: '#d97706', x: 370, y: 205 },
-        { text: cfg.dims[1], size: 18, color: '#2563eb', x: 370, y: 100 },
-        { text: cfg.dims[2], size: 18, color: '#4f46e5', x: 150, y: 205 }
+        { text: cfg.subject, size: 34, color: '#1e3a8a', x: 260, y: 150 },
+        { text: cfg.dims[0], size: 20, color: '#0d9488', x: 145, y: 98 },
+        { text: cfg.dims[3], size: 20, color: '#d97706', x: 370, y: 200 },
+        { text: cfg.dims[1], size: 17.5, color: '#2563eb', x: 370, y: 98 },
+        { text: cfg.dims[2], size: 17.5, color: '#4f46e5', x: 150, y: 200 }
       ];
 
       const extraWords = [
         ...cfg.keywords,
+        ...cfg.dims,
         ...simulatedData.painStats.map(p => p.label.slice(0, 6)),
-        '供需适配', '性价比', '人群画像', '政策红利', '口碑转化', '场景体验'
-      ];
+        cfg.target.slice(0, 6)
+      ].filter(Boolean);
       const palette = ['#1d4ed8', '#0d9488', '#d97706', '#4f46e5', '#e11d48', '#334155', '#0284c7'];
       const positions = [
-        [260, 55], [260, 255], [85, 155], [435, 155],
-        [110, 58], [410, 58], [110, 250], [410, 250],
-        [195, 125], [325, 182], [185, 182], [325, 125],
-        [72, 110], [445, 110], [72, 195], [445, 195]
+        [260, 52], [260, 250], [85, 150], [435, 150],
+        [110, 56], [410, 56], [110, 245], [410, 245],
+        [195, 122], [325, 178], [185, 178], [325, 122],
+        [72, 108], [445, 108], [72, 190], [445, 190]
       ];
 
       extraWords.slice(0, positions.length).forEach((w, idx) => {
-        words.push({ text: w, size: idx < 6 ? 15.5 : 13.5, color: palette[idx % palette.length], x: positions[idx][0], y: positions[idx][1] });
+        words.push({ text: w, size: idx < 6 ? 15 : 13, color: palette[idx % palette.length], x: positions[idx][0], y: positions[idx][1] });
       });
 
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       words.forEach(w => {
         ctx.font = `bold ${w.size}px "Microsoft YaHei", "PingFang SC", sans-serif`;
         ctx.fillStyle = w.color;
@@ -1294,18 +1951,14 @@
       const canvas = document.getElementById('chartDimsBar');
       const ctx = canvas.getContext('2d');
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
 
       const stats = simulatedData.dimStats;
-      const padL = 52, padB = 55, padT = 32, padR = 24;
+      const padL = 52, padB = 52, padT = 30, padR = 24;
       const chartW = canvas.width - padL - padR;
       const chartH = canvas.height - padT - padB;
 
-      ctx.strokeStyle = '#e2e8f0';
-      ctx.fillStyle = '#64748b';
-      ctx.font = '11px sans-serif';
-      ctx.textAlign = 'right';
+      ctx.strokeStyle = '#e2e8f0'; ctx.fillStyle = '#64748b'; ctx.font = '11px sans-serif'; ctx.textAlign = 'right';
       for (let v = 0; v <= 5; v++) {
         const y = padT + chartH - (v / 5) * chartH;
         ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(canvas.width - padR, y); ctx.stroke();
@@ -1324,15 +1977,12 @@
         ctx.fillStyle = colors[idx % colors.length];
         ctx.fillRect(cx - barW / 2, y, barW, barH);
 
-        ctx.fillStyle = '#0f172a';
-        ctx.font = 'bold 12px sans-serif';
-        ctx.textAlign = 'center';
+        ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
         ctx.fillText(`${d.mean} (±${d.std})`, cx, y - 8);
 
-        ctx.fillStyle = '#334155';
-        ctx.font = '12px "Microsoft YaHei", sans-serif';
+        ctx.fillStyle = '#334155'; ctx.font = '11.5px "Microsoft YaHei", sans-serif';
         const shortName = d.name.length > 7 ? d.name.slice(0, 7) + '..' : d.name;
-        ctx.fillText(shortName, cx, padT + chartH + 22);
+        ctx.fillText(shortName, cx, padT + chartH + 20);
       });
     }
 
@@ -1340,45 +1990,34 @@
       const canvas = document.getElementById('chartPersonaDonut');
       const ctx = canvas.getContext('2d');
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
 
       const entries = Object.entries(simulatedData.personaCounts);
       const total = simulatedData.validN;
       const colors = ['#1e3a8a', '#0d9488', '#f59e0b', '#e11d48'];
-
-      const cx = 165, cy = 155, outerR = 98, innerR = 56;
+      const cx = 165, cy = 150, outerR = 96, innerR = 54;
       let startAngle = -Math.PI / 2;
 
       entries.forEach(([label, count], idx) => {
         const slice = (count / total) * Math.PI * 2;
-        ctx.beginPath();
-        ctx.arc(cx, cy, outerR, startAngle, startAngle + slice);
+        ctx.beginPath(); ctx.arc(cx, cy, outerR, startAngle, startAngle + slice);
         ctx.arc(cx, cy, innerR, startAngle + slice, startAngle, true);
-        ctx.closePath();
-        ctx.fillStyle = colors[idx % colors.length];
-        ctx.fill();
+        ctx.closePath(); ctx.fillStyle = colors[idx % colors.length]; ctx.fill();
         startAngle += slice;
       });
 
-      ctx.fillStyle = '#0f172a';
-      ctx.font = 'bold 17px sans-serif';
-      ctx.textAlign = 'center';
+      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 17px sans-serif'; ctx.textAlign = 'center';
       ctx.fillText(`N=${total}`, cx, cy - 4);
-      ctx.fillStyle = '#64748b';
-      ctx.font = '11.5px sans-serif';
-      ctx.fillText('有效样本', cx, cy + 15);
+      ctx.fillStyle = '#64748b'; ctx.font = '11px sans-serif';
+      ctx.fillText('有效样本', cx, cy + 14);
 
       ctx.textAlign = 'left';
       entries.forEach(([label, count], idx) => {
-        const ly = 78 + idx * 46;
-        ctx.fillStyle = colors[idx % colors.length];
-        ctx.fillRect(300, ly - 9, 13, 13);
-        ctx.fillStyle = '#0f172a';
-        ctx.font = 'bold 13px "Microsoft YaHei", sans-serif';
+        const ly = 75 + idx * 45;
+        ctx.fillStyle = colors[idx % colors.length]; ctx.fillRect(300, ly - 9, 13, 13);
+        ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12.5px "Microsoft YaHei", sans-serif';
         ctx.fillText(label, 322, ly);
-        ctx.fillStyle = '#64748b';
-        ctx.font = '12px sans-serif';
+        ctx.fillStyle = '#64748b'; ctx.font = '11.5px sans-serif';
         ctx.fillText(`${count}人 (${((count / total) * 100).toFixed(1)}%)`, 322, ly + 17);
       });
     }
@@ -1387,31 +2026,23 @@
       const canvas = document.getElementById('chartPainPoints');
       const ctx = canvas.getContext('2d');
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
 
       const pains = simulatedData.painStats;
-      const startY = 38, rowH = 50, barX = 175, maxBarW = 260;
+      const startY = 34, rowH = 48, barX = 175, maxBarW = 260;
 
       pains.forEach((p, idx) => {
         const y = startY + idx * rowH;
         const shortLabel = p.label.length > 11 ? p.label.slice(0, 11) + '...' : p.label;
 
-        ctx.fillStyle = '#334155';
-        ctx.font = '12.5px "Microsoft YaHei", sans-serif';
-        ctx.textAlign = 'right';
+        ctx.fillStyle = '#334155'; ctx.font = '12px "Microsoft YaHei", sans-serif'; ctx.textAlign = 'right';
         ctx.fillText(shortLabel, barX - 10, y + 14);
 
-        ctx.fillStyle = '#f1f5f9';
-        ctx.fillRect(barX, y, maxBarW, 20);
-
+        ctx.fillStyle = '#f1f5f9'; ctx.fillRect(barX, y, maxBarW, 20);
         const w = (p.pct / 100) * maxBarW;
-        ctx.fillStyle = idx === 0 ? '#e11d48' : '#2563eb';
-        ctx.fillRect(barX, y, w, 20);
+        ctx.fillStyle = idx === 0 ? '#e11d48' : '#2563eb'; ctx.fillRect(barX, y, w, 20);
 
-        ctx.fillStyle = '#0f172a';
-        ctx.font = 'bold 12.5px sans-serif';
-        ctx.textAlign = 'left';
+        ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'left';
         ctx.fillText(`${p.pct}%`, barX + w + 8, y + 14);
       });
     }
@@ -1419,58 +2050,90 @@
     function drawQuadrantChart() {
       const canvas = document.getElementById('chartQuadrant');
       const ctx = canvas.getContext('2d');
+      canvas.height = 380;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      const padL = 75, padR = 45, padT = 35, padB = 45;
+      const padL = 42, padR = 24, padT = 26, padB = 56;
       const w = canvas.width - padL - padR;
       const h = canvas.height - padT - padB;
-      const midX = padL + w / 2;
-      const midY = padT + h / 2;
+      const midX = padL + w / 2, midY = padT + h / 2;
 
-      ctx.fillStyle = '#fef2f2'; ctx.fillRect(padL, padT, w / 2, h / 2);
+      // 四象限底色
+      ctx.fillStyle = '#fff1f2'; ctx.fillRect(padL, padT, w / 2, h / 2);
       ctx.fillStyle = '#eff6ff'; ctx.fillRect(midX, padT, w / 2, h / 2);
       ctx.fillStyle = '#f8fafc'; ctx.fillRect(padL, midY, w / 2, h / 2);
       ctx.fillStyle = '#f0fdf4'; ctx.fillRect(midX, midY, w / 2, h / 2);
 
-      ctx.font = 'bold 12.5px "Microsoft YaHei", sans-serif';
+      // 四象限角落标签（留足边距，不压中心点）
+      ctx.font = 'bold 12px "Microsoft YaHei", sans-serif';
       ctx.textAlign = 'left';
-      ctx.fillStyle = '#be123c'; ctx.fillText('【重点修补区】高重要性 · 低满意度', padL + 16, padT + 24);
-      ctx.fillStyle = '#1e3a8a'; ctx.fillText('【优势保持区】高重要性 · 高满意度', midX + 16, padT + 24);
-      ctx.fillStyle = '#64748b'; ctx.fillText('【机会培育区】低重要性 · 低满意度', padL + 16, midY + 24);
-      ctx.fillStyle = '#047857'; ctx.fillText('【维持观察区】低重要性 · 高满意度', midX + 16, midY + 24);
+      ctx.fillStyle = '#be123c'; ctx.fillText('【重点修补区】高重要 · 低满意', padL + 12, padT + 18);
+      ctx.fillStyle = '#1e3a8a'; ctx.fillText('【优势保持区】高重要 · 高满意', midX + 12, padT + 18);
+      ctx.fillStyle = '#64748b'; ctx.fillText('【机会培育区】低重要 · 低满意', padL + 12, padT + h / 2 + 18);
+      ctx.fillStyle = '#047857'; ctx.fillText('【维持观察区】低重要 · 高满意', midX + 12, padT + h / 2 + 18);
 
-      ctx.strokeStyle = '#94a3b8';
-      ctx.setLineDash([5, 5]);
+      // 十字阈值线
+      ctx.strokeStyle = '#94a3b8'; ctx.setLineDash([5, 5]); ctx.lineWidth = 1.2;
       ctx.beginPath(); ctx.moveTo(midX, padT); ctx.lineTo(midX, padT + h); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(padL, midY); ctx.lineTo(padL + w, midY); ctx.stroke();
       ctx.setLineDash([]);
 
-      ctx.fillStyle = '#334155';
-      ctx.font = '12px "Microsoft YaHei", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('维度满意度均值 (X轴) →', padL + w / 2, canvas.height - 12);
+      // 底部X轴说明
+      ctx.fillStyle = '#334155'; ctx.font = '12px "Microsoft YaHei", sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('← 满意度较低    维度满意度均值 (X轴)    满意度较高 →', padL + w / 2, canvas.height - 32);
 
       const dims = simulatedData.dimStats;
       const meanAvg = dims.reduce((a, b) => a + b.mean, 0) / dims.length;
       const impAvg = dims.reduce((a, b) => a + b.importance, 0) / dims.length;
       const ptColors = ['#1e3a8a', '#e11d48', '#0d9488', '#d97706'];
+      const badges = ['①', '②', '③', '④'];
+
+      // 4个互不冲突的错位标注槽位，避免文字堆积
+      const labelSlots = [
+        { x: midX + 26, y: midY - 46, align: 'left' },
+        { x: midX - 26, y: midY - 46, align: 'right' },
+        { x: midX - 26, y: midY + 46, align: 'right' },
+        { x: midX + 26, y: midY + 46, align: 'left' }
+      ];
 
       dims.forEach((d, idx) => {
-        const dx = (d.mean - meanAvg) * 400;
-        const dy = (d.importance - impAvg) * 480;
-        const px = Math.max(padL + 40, Math.min(padL + w - 40, midX + dx));
-        const py = Math.max(padT + 38, Math.min(padT + h - 25, midY - dy));
+        const rawDx = (d.mean - meanAvg) * 520;
+        const rawDy = (d.importance - impAvg) * 650;
+        const px = Math.max(padL + 36, Math.min(padL + w - 36, midX + rawDx + (idx % 2 === 0 ? 18 : -18)));
+        const py = Math.max(padT + 38, Math.min(padT + h - 22, midY - rawDy + (idx < 2 ? -14 : 16)));
 
-        ctx.beginPath(); ctx.arc(px, py, 9, 0, Math.PI * 2);
+        ctx.beginPath(); ctx.arc(px, py, 10, 0, Math.PI * 2);
         ctx.fillStyle = ptColors[idx % ptColors.length]; ctx.fill();
-        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5; ctx.stroke();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke();
 
-        ctx.fillStyle = '#0f172a';
-        ctx.font = 'bold 12.5px "Microsoft YaHei", sans-serif';
-        ctx.fillText(`${d.name} (${d.mean}分, r=${d.importance})`, px, py - 15);
+        ctx.fillStyle = '#ffffff'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(String(idx + 1), px, py);
+        ctx.textBaseline = 'alphabetic';
+
+        const slot = labelSlots[idx % labelSlots.length];
+        const lx = Math.max(padL + 16, Math.min(padL + w - 16, slot.x));
+        const ly = Math.max(padT + 36, Math.min(padT + h - 16, slot.y));
+
+        ctx.strokeStyle = ptColors[idx % ptColors.length];
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(lx, ly - 4); ctx.stroke();
+
+        ctx.font = 'bold 11.5px "Microsoft YaHei", sans-serif';
+        ctx.textAlign = slot.align;
+        const shortName = d.name.length > 6 ? d.name.slice(0, 6) + '…' : d.name;
+        const tagText = `${badges[idx]} ${shortName} (${d.mean}, r=${d.importance})`;
+        ctx.fillStyle = ptColors[idx % ptColors.length];
+        ctx.fillText(tagText, lx + (slot.align === 'left' ? 4 : -4), ly);
       });
+
+      // 底部完整图例栏
+      ctx.textAlign = 'center';
+      ctx.font = '11.5px "Microsoft YaHei", sans-serif';
+      const legendStr = dims.map((d, i) => `${badges[i]} ${d.name}：均分${d.mean} / r=${d.importance}`).join('   |   ');
+      ctx.fillStyle = '#475569';
+      ctx.fillText(legendStr.length > 108 ? legendStr.slice(0, 108) + '…' : legendStr, padL + w / 2, canvas.height - 10);
     }
 
     function downloadCanvas(canvasId, filename) {
@@ -1503,9 +2166,6 @@
       showToast(`已导出 ${simulatedData.totalRaw} 份仿真样本 CSV！`);
     }
 
-    // =========================================================================
-    // 4. 生成现代视觉级图文答辩 PPT（内嵌高清图表、大字重点、强主次留白） + 深度Word
-    // =========================================================================
     function generateReportAndPPT(goNext = true) {
       if (!simulatedData) runSimulation(false);
       const d = simulatedData;
@@ -1522,42 +2182,34 @@
       const femalePct = ((d.genderCounts['女'] / d.validN) * 100).toFixed(1);
       const youngPct = (((d.ageCounts['18-22岁'] + d.ageCounts['23-30岁']) / d.validN) * 100).toFixed(1);
 
-      // 获取5张高清图表的 DataURL，直接嵌入 PPT
+      const note4Summary = stepNotes[4].length ? `（终稿修订要求：${stepNotes[4].join('；')}）` : '';
+      const note1Summary = stepNotes[1].length ? `（背景修订要求：${stepNotes[1].join('；')}）` : '';
+
       const imgWordCloud = document.getElementById('chartWordCloud').toDataURL('image/png');
       const imgDimsBar = document.getElementById('chartDimsBar').toDataURL('image/png');
       const imgPersonaDonut = document.getElementById('chartPersonaDonut').toDataURL('image/png');
       const imgPainPoints = document.getElementById('chartPainPoints').toDataURL('image/png');
       const imgQuadrant = document.getElementById('chartQuadrant').toDataURL('image/png');
 
-      // 舞台级视觉化 9 页 PPT 数据结构（主次分明、无大段文字、内嵌高清图表）
       const visualSlides = [
         {
-          isCover: true,
-          page: '01 / 09',
-          tag: '第17届全国大学生市场调查与分析大赛',
-          title: cfg.topic,
-          subtitle: `聚焦【${cfg.target}】的实证调查与供需适配策略`,
+          isCover: true, page: '01 / 09', tag: '第17届全国大学生市场调查与分析大赛',
+          title: cfg.topic, subtitle: `聚焦【${cfg.target}】的实证调查与供需适配策略`,
           pills: [currentTrack.tag, `有效样本 N = ${d.validN}`, 'SOR模型 × 四分图矩阵']
         },
         {
-          page: '02 / 09',
-          tag: '01 · 研究背景',
-          title: '政策红利加速释放，但供需结构性错配凸显',
-          heroNum: '1000+ 亿',
-          heroLabel: '赛道高景气扩容 · 国家统计局与知网数据支撑',
+          page: '02 / 09', tag: '01 · 研究背景', title: '政策红利加速释放，供需结构性错配凸显',
+          heroNum: '1000+ 亿', heroLabel: '赛道高景气扩容 · 国家统计局与知网支撑',
           pills: [
             { color: 'blue', text: `核心风口：${cfg.keywords.slice(0, 3).join(' · ')}` },
             { color: 'teal', text: '需求升级：从“有没有”转向“准不准、值不值”' },
-            { color: 'rose', text: '现实矛盾：供给端同质化 vs 细分体验痛点' }
+            { color: 'rose', text: '现实矛盾：供给同质化 vs 细分体验痛点' }
           ],
           chartImg: imgWordCloud
         },
         {
-          page: '03 / 09',
-          tag: '02 · 核心问题',
-          title: '三大递进式研究问题锁定破局方向',
-          heroNum: '3 大维度',
-          heroLabel: '现状分布 → 驱动路径 → 人群分化',
+          page: '03 / 09', tag: '02 · 核心问题', title: '三大递进式研究问题锁定破局方向',
+          heroNum: '3 大维度', heroLabel: '现状分布 → 驱动路径 → 人群分化',
           pills: [
             { color: 'blue', text: `Q1 现状画像：${cfg.target}使用频次与价格区间` },
             { color: 'teal', text: `Q2 驱动机制：${dim1.name}如何影响转化意愿` },
@@ -1566,24 +2218,18 @@
           chartImg: null
         },
         {
-          page: '04 / 09',
-          tag: '03 · 调研设计',
-          title: 'SOR理论量表与三级抽样严控数据质量',
-          heroNum: `${d.validRate}%`,
-          heroLabel: `有效回收率（${d.validN} / ${d.totalRaw} 份，剔除 ${d.invalidCount} 份废卷）`,
+          page: '04 / 09', tag: '03 · 调研设计', title: 'SOR理论量表与三级抽样严控数据质量',
+          heroNum: `${d.validRate}%`, heroLabel: `有效回收率（${d.validN} / ${d.totalRaw} 份，剔除 ${d.invalidCount} 份废卷）`,
           pills: [
             { color: 'blue', text: '量表架构：22题标准问卷（甄别+痛点+4组量表+质控）' },
-            { color: 'teal', text: `信度极佳：Cronbach's α = ${d.totalAlpha}（远超 0.70 基准）` },
-            { color: 'amber', text: `效度显著：KMO = ${d.kmoVal}（Bartlett p < 0.001）` }
+            { color: 'teal', text: `信度极佳：Cronbach's α = ${d.totalAlpha}（>0.70）` },
+            { color: 'amber', text: `效度显著：KMO = ${d.kmoVal}（p < 0.001）` }
           ],
           chartImg: null
         },
         {
-          page: '05 / 09',
-          tag: '04 · 样本画像',
-          title: '青年群体主导市场，聚类分化出四大客群',
-          heroNum: `${youngPct}%`,
-          heroLabel: `18-30岁青年主力占比（男 ${malePct}% / 女 ${femalePct}%）`,
+          page: '05 / 09', tag: '04 · 样本画像', title: '青年群体主导市场，聚类分化出四大客群',
+          heroNum: `${youngPct}%`, heroLabel: `18-30岁青年主力占比（男 ${malePct}% / 女 ${femalePct}%）`,
           pills: [
             { color: 'blue', text: `积极尝鲜派（${p1Pct}%）：高活跃 · 愿为体验付溢价` },
             { color: 'teal', text: `理性务实派（${p2Pct}%）：最大基本盘 · 看重性价比` },
@@ -1592,11 +2238,8 @@
           chartImg: imgPersonaDonut
         },
         {
-          page: '06 / 09',
-          tag: '05 · 关键发现一',
-          title: `${dim1.name}是驱动转化的第一核心引擎`,
-          heroNum: `r = ${d.r14}`,
-          heroLabel: `${dim1.name} 与 ${dim4.name} 呈极显著正相关 (p < 0.001)`,
+          page: '06 / 09', tag: '05 · 关键发现一', title: `${dim1.name}是驱动转化的第一核心引擎`,
+          heroNum: `r = ${d.r14}`, heroLabel: `${dim1.name} 与 ${dim4.name} 呈极显著正相关 (p < 0.001)`,
           pills: [
             { color: 'blue', text: `${dim1.name}：${dim1.mean} 分（核心优势项）` },
             { color: 'teal', text: `${dim2.name}：${dim2.mean} 分 ｜ ${dim3.name}：${dim3.mean} 分` },
@@ -1605,11 +2248,8 @@
           chartImg: imgDimsBar
         },
         {
-          page: '07 / 09',
-          tag: '06 · 关键发现二',
-          title: `超半数受访者聚焦“${topPain1.label.slice(0, 10)}”痛点`,
-          heroNum: `${topPain1.pct}%`,
-          heroLabel: `第一痛点个案占比 · 制约观望群体转化`,
+          page: '07 / 09', tag: '06 · 关键发现二', title: `超半数受访者聚焦“${topPain1.label.slice(0, 10)}”痛点`,
+          heroNum: `${topPain1.pct}%`, heroLabel: `第一痛点个案占比 · 制约观望群体转化`,
           pills: [
             { color: 'rose', text: `TOP 1 瓶颈：${topPain1.label}（${topPain1.pct}%）` },
             { color: 'amber', text: `TOP 2 短板：${topPain2.label}（${topPain2.pct}%）` },
@@ -1618,11 +2258,8 @@
           chartImg: imgPainPoints
         },
         {
-          page: '08 / 09',
-          tag: '07 · 策略矩阵',
-          title: '四分图定位靶点：修补短板与分层运营并举',
-          heroNum: '三维破局',
-          heroLabel: '产品修补 × 分层定价 × 高转化渠道闭环',
+          page: '08 / 09', tag: '07 · 策略矩阵', title: '四分图定位靶点：修补短板与分层运营并举',
+          heroNum: '三维破局', heroLabel: '产品修补 × 分层定价 × 高转化渠道闭环',
           pills: [
             { color: 'rose', text: `产品端：集中攻克“${topPain1.label.slice(0, 11)}”` },
             { color: 'teal', text: `运营端：务实派（${p2Pct}%）推高性价比套餐` },
@@ -1631,29 +2268,26 @@
           chartImg: imgQuadrant
         },
         {
-          isCover: true,
-          page: '09 / 09',
-          tag: '08 · 局限与致谢',
+          isCover: true, page: '09 / 09', tag: '08 · 局限与致谢',
           title: '感谢各位评委老师聆听！',
-          subtitle: '未来将进一步补充七大地理分区线下抽样与电商评论情感挖掘交叉验证',
+          subtitle: `未来将进一步补充跨区域线下抽样与真实评论交叉验证${note4Summary}`,
           pills: ['敬请各位评委批评指正', `有效样本 N = ${d.validN}`, '数据驱动 · 洞见未来']
         }
       ];
 
       window._visualSlides = visualSlides;
 
-      // 渲染网页端现代视觉化 16:9 幻灯片卡片
       document.getElementById('pptPreviewBox').innerHTML = `
         <div class="deck-grid">
           ${visualSlides.map(s => {
             if (s.isCover) {
               return `
                 <div class="visual-slide cover">
-                  <div style="font-size:11.5px;font-weight:700;color:#93c5fd;margin-bottom:8px;">${escapeHTML(s.tag)} · ${s.page}</div>
-                  <div style="font-size:19px;font-weight:800;line-height:1.35;margin-bottom:10px;">${escapeHTML(s.title)}</div>
-                  <div style="font-size:13px;color:#cbd5e1;margin-bottom:16px;">${escapeHTML(s.subtitle)}</div>
-                  <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                    ${s.pills.map(p => `<span style="background:rgba(255,255,255,0.15);padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:600;">${escapeHTML(p)}</span>`).join('')}
+                  <div style="font-size:11px;font-weight:700;color:#93c5fd;margin-bottom:6px;">${escapeHTML(s.tag)} · ${s.page}</div>
+                  <div style="font-size:18px;font-weight:800;line-height:1.32;margin-bottom:8px;">${escapeHTML(s.title)}</div>
+                  <div style="font-size:12.5px;color:#cbd5e1;margin-bottom:14px;">${escapeHTML(s.subtitle)}</div>
+                  <div style="display:flex;gap:7px;flex-wrap:wrap;">
+                    ${s.pills.map(p => `<span style="background:rgba(255,255,255,0.15);padding:3px 9px;border-radius:999px;font-size:11px;font-weight:600;">${escapeHTML(p)}</span>`).join('')}
                   </div>
                 </div>
               `;
@@ -1666,7 +2300,7 @@
                 </div>
                 <div class="vs-heading">${escapeHTML(s.title)}</div>
                 <div class="vs-body ${s.chartImg ? '' : 'single'}">
-                  <div style="display:flex;flex-direction:column;gap:10px;">
+                  <div style="display:flex;flex-direction:column;gap:8px;">
                     <div class="vs-hero-stat">
                       <div class="vs-hero-num">${escapeHTML(s.heroNum)}</div>
                       <div class="vs-hero-label">${escapeHTML(s.heroLabel)}</div>
@@ -1688,133 +2322,63 @@
         </div>
       `;
 
-      // 生成深度 8 章 Word 报告内容
+      // 可交互 8 大报告章节（对应截图中的 1~8 项）
       const reportBlocks = [
         {
-          h1: '一、研究题目与研究问题',
-          html: `
-            <h3>（一）研究题目与选题缘起</h3>
-            <p>本研究拟定正式报告题目为：《${escapeHTML(cfg.topic)}》。在数字经济深化与消费需求分层演进的双重驱动下，【${escapeHTML(cfg.subject)}】作为新兴细分赛道展现出显著的增长潜力，但同时面临供给端同质化与用户转化链路阻滞的现实挑战。</p>
-            <h3>（二）核心研究问题分解</h3>
-            <p>围绕行业供需适配性这一主线，本研究将其操作化为以下三个递进式核心研究问题：（1）现状画像问题：${escapeHTML(cfg.target)}对【${escapeHTML(cfg.subject)}】的认知渗透率、使用频率、触达渠道及价格敏感区间呈现何种统计分布特征？（2）驱动机制问题：基于 SOR（刺激—机体—反应）理论框架，“${escapeHTML(dim1.name)}”“${escapeHTML(dim2.name)}”与“${escapeHTML(dim3.name)}”三大核心因素如何影响用户的“${escapeHTML(dim4.name)}”？（3）群体分化与痛点问题：不同细分人群在核心痛点与改进诉求上存在哪些显著差异，企业应如何制定差异化破局策略？</p>
-          `
+          h1: '1. 研究题目与研究问题',
+          html: `<p>正式题目：《${escapeHTML(cfg.topic)}》。围绕【${escapeHTML(cfg.subject)}】，本研究重点回答：（1）${escapeHTML(cfg.target)}的使用频率与价格接受区间分布；（2）“${escapeHTML(dim1.name)}”“${escapeHTML(dim2.name)}”“${escapeHTML(dim3.name)}”如何影响“${escapeHTML(dim4.name)}”；（3）不同细分人群的核心痛点差异与运营策略。</p>`
         },
         {
-          h1: '二、研究背景及权威资料来源',
-          html: `
-            <h3>（一）宏观政策环境与行业发展现状</h3>
-            <p>${escapeHTML(currentTrack.macroBg)}</p>
-            <h3>（二）二手数据检索途径与文本词云洞察</h3>
-            <p>为确保研究背景的权威性与客观性，本团队在前期案头调研阶段系统查阅了多维度公开统计资料，具体数据来源包括：${escapeHTML(currentTrack.dataSourceNote)}。同时，结合高频词汇语义聚合（见图1高频词云图），市场与用户讨论焦点高度集中于“${escapeHTML(cfg.keywords.slice(0, 5).join('”“'))}”等核心议题，为后续问卷量表题项的精准设计提供了坚实的现实依据。</p>
-          `
+          h1: '2. 研究背景及资料来源',
+          html: `<p>${escapeHTML(currentTrack.macroBg)}${escapeHTML(note1Summary)}</p><p>权威资料来源：${escapeHTML(currentTrack.dataSourceNote)}。高频词云聚焦于“${escapeHTML(cfg.keywords.slice(0, 5).join('”“'))}”。</p>`
         },
         {
-          h1: '三、调查对象、问卷设计与抽样方案',
-          html: `
-            <h3>（一）调查对象与三阶段分层抽样设计</h3>
-            <p>本次调查以【${escapeHTML(cfg.target)}】为目标总体。参考正大杯全国一等奖获奖报告的标准抽样范式，采用“区域经济水平分层—典型单元配额—线上线下滚雪球抽样”相结合的三阶段抽样方案。在95%置信水平（Z = 1.96）、绝对允许误差 E = 3.5%、保守估计总体比率 P = 0.5 的条件下，根据样本容量计算公式 n₀ = Z²·P(1-P)/E² ≈ 784 份，考虑设计效应与约 85% 的有效回收率，最终确定正式问卷投放规模为 ${d.totalRaw} 份。</p>
-            <h3>（二）基于 SOR 理论的问卷结构设计</h3>
-            <p>本研究引入 Mehrabian 与 Russell 提出的 SOR（Stimulus-Organism-Response）行为模型，构建“外部产品与环境刺激 → 内部价值与信任感知 → 最终使用与推荐意愿”的测量体系。正式问卷共设置 22 道标准化题项，具体变量映射如表1所示。</p>
-            <table>
-              <thead><tr><th>问卷模块</th><th>题号范围</th><th>测量变量 / 维度</th><th>题项数量</th><th>量表形式与计分规则</th></tr></thead>
-              <tbody>
-                <tr><td>第一部分：甄别与行为</td><td>Q1-Q5</td><td>接触经历、使用频次、价格区间、触达渠道、痛点</td><td>5题</td><td>单选 / 多选（二分法编码）</td></tr>
-                <tr><td>第二部分：驱动维度1</td><td>Q6-Q8</td><td>${escapeHTML(dim1.name)}</td><td>3题</td><td>李克特5级量表（1-5分）</td></tr>
-                <tr><td>第二部分：驱动维度2</td><td>Q9-Q11</td><td>${escapeHTML(dim2.name)}</td><td>3题</td><td>李克特5级量表（1-5分）</td></tr>
-                <tr><td>第二部分：驱动维度3</td><td>Q12-Q14</td><td>${escapeHTML(dim3.name)}</td><td>3题</td><td>李克特5级量表（1-5分）</td></tr>
-                <tr><td>第二部分：质量控制</td><td>Q15</td><td>注意力检测题（指定选择“4”）</td><td>1题</td><td>筛选逻辑控制项</td></tr>
-                <tr><td>第二部分：结果变量</td><td>Q16-Q18</td><td>${escapeHTML(dim4.name)}</td><td>3题</td><td>李克特5级量表（1-5分）</td></tr>
-                <tr><td>第三部分：人口学特征</td><td>Q19-Q22</td><td>性别、年龄段、最高学历、月可支配收入</td><td>4题</td><td>分类人口统计学变量</td></tr>
-              </tbody>
-            </table>
-          `
+          h1: '3. 调查对象、问卷和数据来源',
+          html: `<p>${escapeHTML((window._activeSurveyBlueprint && window._activeSurveyBlueprint.samplingPlan) || '')}本次设计了 22 题标准化问卷（含甄别题、针对性行为题、多选痛点、4组12题李克特量表及质控题 Q15），按 95% 置信度计算并投放 ${d.totalRaw} 份问卷。</p>`
         },
         {
-          h1: '四、数据清洗预处理与信效度检验说明',
-          html: `
-            <h3>（一）数据清洗与质量控制流程</h3>
-            <p>本次调查共回收原始问卷 ${d.totalRaw} 份。在数据预处理阶段，团队执行了严格的三重质控剔除标准：（1）剔除甄别题（Q1）选择“完全没听说过”的非目标受访者；（2）剔除注意力检测题（Q15）未按指令选择“4（比较同意）”的随意作答样本；（3）剔除连续题项呈明显规律性作答的废卷。经清洗后共剔除无效问卷 ${d.invalidCount} 份，保留有效样本 ${d.validN} 份，有效回收率达 ${d.validRate}%，满足大规模统计建模要求。</p>
-            <h3>（二）量表信度与结构效度检验（表2）</h3>
-            <p>运用内部一致性系数（Cronbach's α）与 KMO 取样适切性量数对 12 道核心量表题进行检验。结果显示，量表总体 Cronbach's α 系数为 ${d.totalAlpha}（远高于 0.70 的学术合格线），各潜变量分量表 α 系数均在 0.80 以上；同时，KMO 检验值为 ${d.kmoVal}，Bartlett 球形度检验显著性 p < 0.001，表明量表信效度极佳，结构划分清晰可靠。</p>
-            <table>
-              <thead><tr><th>潜变量维度</th><th>对应题项</th><th>题项数</th><th>均值 (Mean)</th><th>标准差 (SD)</th><th>Cronbach's α</th><th>与意愿相关系数 r</th></tr></thead>
-              <tbody>
-                <tr><td>${escapeHTML(dim1.name)}</td><td>Q6-Q8</td><td>3</td><td>${dim1.mean}</td><td>${dim1.std}</td><td>${dim1.alpha}</td><td>${d.r14}***</td></tr>
-                <tr><td>${escapeHTML(dim2.name)}</td><td>Q9-Q11</td><td>3</td><td>${dim2.mean}</td><td>${dim2.std}</td><td>${dim2.alpha}</td><td>${d.r24}***</td></tr>
-                <tr><td>${escapeHTML(dim3.name)}</td><td>Q12-Q14</td><td>3</td><td>${dim3.mean}</td><td>${dim3.std}</td><td>${dim3.alpha}</td><td>${d.r34}***</td></tr>
-                <tr><td>${escapeHTML(dim4.name)}（因变量）</td><td>Q16-Q18</td><td>3</td><td>${dim4.mean}</td><td>${dim4.std}</td><td>${dim4.alpha}</td><td>1.000</td></tr>
-                <tr><td><strong>量表总体指标</strong></td><td><strong>12项量表</strong></td><td><strong>12</strong></td><td><strong>—</strong></td><td><strong>—</strong></td><td><strong>${d.totalAlpha}</strong></td><td><strong>KMO = ${d.kmoVal}</strong></td></tr>
-              </tbody>
-            </table>
-          `
+          h1: '4. 数据处理说明',
+          html: `<p>回收原始问卷 ${d.totalRaw} 份，剔除无效废卷 ${d.invalidCount} 份，保留有效样本 ${d.validN} 份，有效回收率 ${d.validRate}%。量表总体 Cronbach's α = ${d.totalAlpha}，KMO = ${d.kmoVal}（p < 0.001），信效度良好。</p><table><thead><tr><th>潜变量维度</th><th>均值</th><th>标准差</th><th>Cronbach's α</th><th>与意愿相关 r</th></tr></thead><tbody><tr><td>${escapeHTML(dim1.name)}</td><td>${dim1.mean}</td><td>${dim1.std}</td><td>${dim1.alpha}</td><td>${d.r14}***</td></tr><tr><td>${escapeHTML(dim2.name)}</td><td>${dim2.mean}</td><td>${dim2.std}</td><td>${dim2.alpha}</td><td>${d.r24}***</td></tr><tr><td>${escapeHTML(dim3.name)}</td><td>${dim3.mean}</td><td>${dim3.std}</td><td>${dim3.alpha}</td><td>${d.r34}***</td></tr><tr><td>${escapeHTML(dim4.name)}</td><td>${dim4.mean}</td><td>${dim4.std}</td><td>${dim4.alpha}</td><td>1.000</td></tr></tbody></table>`
         },
         {
-          h1: '五、基础统计特征与多维图表分析',
-          html: `
-            <h3>（一）受访者人口统计学结构特征</h3>
-            <p>对 ${d.validN} 份有效样本进行描述性统计分析：性别分布上，男性受访者占 ${malePct}%，女性受访者占 ${femalePct}%，性别结构均衡；年龄构成上，18-30岁青年主力群体合计占比高达 ${youngPct}%（其中18-22岁占 ${((d.ageCounts['18-22岁'] / d.validN) * 100).toFixed(1)}%，23-30岁占 ${((d.ageCounts['23-30岁'] / d.validN) * 100).toFixed(1)}%），高度契合目标客群特征。</p>
-            <h3>（二）触达渠道与核心痛点多重响应分析（表3）</h3>
-            <p>针对多选题采用多重响应频率分析，以个案百分比（Case%）衡量各选项在总受访者中的普及程度。渠道方面，“${escapeHTML(topCh1.label)}”（个案占比 ${topCh1.pct}%）与“${escapeHTML(topCh2.label)}”（个案占比 ${topCh2.pct}%）构成核心信息触达阵地。痛点方面，排序前五位的行业短板如表3及图4所示。</p>
-            <table>
-              <thead><tr><th>痛点排序</th><th>核心痛点描述（Q5多选）</th><th>选中频次（人）</th><th>个案百分比 (Case%)</th><th>痛点等级判定</th></tr></thead>
-              <tbody>
-                ${d.painStats.map((p, idx) => `
-                  <tr>
-                    <td>第 ${idx + 1} 位</td>
-                    <td>${escapeHTML(p.label)}</td>
-                    <td>${p.count}</td>
-                    <td>${p.pct}%</td>
-                    <td>${idx === 0 ? '首要核心瓶颈' : (idx === 1 ? '次要关键短板' : '常规优化项')}</td>
-                  </tr>
-                `).join('')}
-              </tbody>
-            </table>
-          `
+          h1: '5. 基础统计与图表',
+          html: `<p>有效样本中男性占 ${malePct}%，女性占 ${femalePct}%，18-30岁青年主力占 ${youngPct}%。核心渠道为“${escapeHTML(topCh1.label)}”（${topCh1.pct}%）与“${escapeHTML(topCh2.label)}”（${topCh2.pct}%）。</p><table><thead><tr><th>痛点排序</th><th>核心痛点</th><th>频次</th><th>个案占比</th></tr></thead><tbody>${d.painStats.map((p, idx) => `<tr><td>第${idx + 1}位</td><td>${escapeHTML(p.label)}</td><td>${p.count}</td><td>${p.pct}%</td></tr>`).join('')}</tbody></table>`
         },
         {
-          h1: '六、深度建模主要发现（聚类画像与四分图矩阵）',
-          html: `
-            <h3>（一）基于聚类分析的四类受访人群精准画像（见图3）</h3>
-            <p>综合使用频率、价格接受度及四大潜变量得分进行聚类细分，可将市场划分为四类特征鲜明的受访群体：（1）积极尝鲜派（占比 ${p1Pct}%，均分 > 4.3）：高频使用、对新功能接受度最高且具备较强的溢价支付意愿，是品牌口碑裂变的核心种子用户；（2）理性务实派（占比 ${p2Pct}%，均分约 3.74）：构成市场最大基本盘，注重实用性与性价比平衡，价格敏感度较高；（3）观望低频派（占比 ${p3Pct}%，均分约 2.92）：目前处于浅层接触阶段，对产品优势感知模糊，是未来扩圈转化的主要增量池；（4）真实差评群体（占比 ${p4Pct}%，均分 < 2.2）：因遭遇功能或价格痛点而产生负面评价。</p>
-            <h3>（二）驱动路径显著性与四分图决策矩阵洞察（见图2、图5）</h3>
-            <p>相关性与多元回归路径分析证实，“${escapeHTML(dim1.name)}”（r = ${d.r14}, p < 0.001）、“${escapeHTML(dim2.name)}”（r = ${d.r24}, p < 0.001）与“${escapeHTML(dim3.name)}”（r = ${d.r34}, p < 0.001）均对“${escapeHTML(dim4.name)}”产生显著正向驱动效应。进一步结合满意度—重要性四分图矩阵（图5）可以看出，企业必须在巩固“${escapeHTML(dim1.name)}”核心优势的同时，优先修补处于高重要性但满意度相对偏低象限的短板指标。</p>
-          `
+          h1: '6. 主要发现',
+          html: `<p>聚类划分为积极尝鲜派（${p1Pct}%）、理性务实派（${p2Pct}%）、观望低频派（${p3Pct}%）与真实差评群体（${p4Pct}%）。“${escapeHTML(dim1.name)}”对“${escapeHTML(dim4.name)}”驱动最显著（r = ${d.r14}, p < 0.001），“${escapeHTML(topPain1.label)}”（${topPain1.pct}%）为首要转化瓶颈。</p>`
         },
         {
-          h1: '七、可落地的差异化对策建议',
-          html: `
-            <h3>（一）产品研发端：靶向攻克第一痛点，强化核心卖点壁垒</h3>
-            <p>针对多重响应分析中排名首位的痛点“${escapeHTML(topPain1.label)}”（占比 ${topPain1.pct}%）及次要痛点“${escapeHTML(topPain2.label)}”（占比 ${topPain2.pct}%），建议研发团队将其列为下一代产品迭代的最高优先级；同时围绕第一驱动因子“${escapeHTML(dim1.name)}”打造可视化、可感知的差异化体验卖点，破除市场同质化困局。</p>
-            <h3>（二）定价与客群运营端：实施“基本盘引流 + 高端线溢价”双轨策略</h3>
-            <p>面向占比高达 ${p2Pct}% 的“理性务实派”，推出高性价比入门组合与学生/新客专享补贴，降低首次尝试门槛；面向占比 ${p1Pct}% 的“积极尝鲜派”，推出个性化定制版与会员增值权益，充分释放其溢价支付潜力；针对 ${p3Pct}% 的“观望低频派”，通过免费试用体验与场景化教程降低使用顾虑。</p>
-            <h3>（三）渠道传播端：深耕高转化内容阵地，构建口碑闭环</h3>
-            <p>将营销预算重点倾斜至个案触达率最高的“${escapeHTML(topCh1.label)}”（${topCh1.pct}%）与“${escapeHTML(topCh2.label)}”（${topCh2.pct}%），联合垂直领域真实测评达人与老用户开展口碑种草，缩短受众从“认知了解”到“下单推荐”的转化路径。</p>
-          `
+          h1: '7. 对策建议',
+          html: `<p>（1）产品端：优先解决“${escapeHTML(topPain1.label)}”（${topPain1.pct}%）与“${escapeHTML(topPain2.label)}”（${topPain2.pct}%），强化“${escapeHTML(dim1.name)}”核心卖点；（2）运营端：针对理性务实派（${p2Pct}%）推高性价比方案，针对积极尝鲜派推定制增值服务；（3）渠道端：深耕“${escapeHTML(topCh1.label)}”与“${escapeHTML(topCh2.label)}”。${escapeHTML(note4Summary)}</p>`
         },
         {
-          h1: '八、研究局限与未来展望',
-          html: `
-            <h3>（一）研究局限性说明</h3>
-            <p>第一，样本覆盖结构局限：受限于赛前预研时间窗口，本次调研以线上渠道投放为主，青年活跃网民占比较高，对非互联网活跃人群的覆盖仍有提升空间；第二，测量维度深度局限：当前主要基于横截面自陈式量表数据，尚未纳入长期追踪面板数据与企业后台真实交易日志。</p>
-            <h3>（二）后续深化研究方向</h3>
-            <p>在后续正式参赛冲刺阶段，团队计划采取两项深化举措：一是按全国七大地理分区补充线下街头拦截配额抽样，进一步降低样本选择偏差；二是引入 Python 网络爬虫抓取主流电商与社媒平台真实用户评论，结合 LDA 主题模型与结构方程模型（SEM）进行主客观数据交叉验证。</p>
-            <h2>参考文献</h2>
-            ${currentTrack.refs.map(ref => `<p style="padding-left:2em;text-indent:-2em;">${escapeHTML(ref)}</p>`).join('')}
-          `
+          h1: '8. 研究局限',
+          html: `<p>当前以线上活跃青年样本为主，跨区域线下拦访配额与长期追踪数据有待补充；后续将结合七大地理分区线下调研与真实评论情感分析进一步验证。</p><p>参考文献：${escapeHTML(currentTrack.refs.join(' '))}</p>`
         }
       ];
 
-      document.getElementById('reportPreviewBox').innerHTML = `
-        <div style="text-align:center;font-size:21px;font-weight:bold;margin-bottom:20px;">${escapeHTML(cfg.topic)}</div>
-        ${reportBlocks.map(b => `<h2>${escapeHTML(b.h1)}</h2>${b.html}`).join('')}
-      `;
+      document.getElementById('reportTitleBanner').textContent = `《${cfg.topic}》报告初稿（点击各章节可展开/收起）`;
+      document.getElementById('interactiveChaptersBox').innerHTML = reportBlocks.map((b, idx) => `
+        <div class="chapter-item ${idx < 2 ? 'open' : ''}" id="chap-${idx}">
+          <div class="chapter-header" onclick="toggleChapter(${idx})">
+            <span>${escapeHTML(b.h1)}</span>
+            <span style="font-size:12px;color:var(--primary-mid);">点击展开/收起 ▾</span>
+          </div>
+          <div class="chapter-body">${b.html}</div>
+        </div>
+      `).join('');
 
       window._latestReportBlocks = reportBlocks;
 
       if (goNext) {
         switchStep(4);
-        showToast('已生成现代图文版 9 页 PPT 与深度 Word 报告！');
+        showToast('已更新可交互 8 大报告与 9 页图文 PPT！');
       }
+    }
+
+    function toggleChapter(idx) {
+      document.getElementById(`chap-${idx}`).classList.toggle('open');
     }
 
     function switchDocTab(tab) {
@@ -1824,9 +2388,6 @@
       document.getElementById('reportPreviewBox').style.display = tab === 'report' ? 'block' : 'none';
     }
 
-    // =========================================================================
-    // 5. 导出内嵌高清图表、现代视觉排版的可播放 .ppt 文件
-    // =========================================================================
     function exportVisualPPTFile() {
       if (!window._visualSlides) generateReportAndPPT(false);
       const cfg = simulatedData.cfg;
@@ -1896,10 +2457,10 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `${cfg.subject}_舞台级图文答辩PPT(9页宽屏).ppt`;
+      a.download = `${cfg.subject}_图文答辩PPT(9页宽屏).ppt`;
       a.click();
       URL.revokeObjectURL(url);
-      showToast('已导出内嵌高清图表的 9 页宽屏 PPT，可用 WPS/PowerPoint 直接放映！');
+      showToast('已导出内嵌高清图表的 9 页宽屏 PPT！');
     }
 
     function downloadStandardWord(innerHTML, filename, mainTitle) {
@@ -1918,7 +2479,6 @@
             th { border-top: 1.5pt solid #000; border-bottom: 1pt solid #000; padding: 5pt; text-align: left; }
             td { padding: 4pt 5pt; border-bottom: 0.5pt solid #ccc; }
             tr:last-child td { border-bottom: 1.5pt solid #000; }
-            h3 { font-family: "SimHei", "黑体", sans-serif; font-size: 14pt; font-weight: bold; margin: 8pt 0 4pt; }
             p { font-family: "SimSun", "宋体", serif; font-size: 12pt; line-height: 1.25; margin-top: 6pt; margin-bottom: 0; text-indent: 24pt; }
           </style>
         </head>
@@ -1948,15 +2508,14 @@
         <p style="font-family:'SimHei','黑体',sans-serif; font-size:15pt; font-weight:bold; line-height:1.25; margin-top:12pt; margin-bottom:4pt; text-indent:0;">${escapeHTML(b.h1)}</p>
         ${b.html}
       `).join('');
-      downloadStandardWord(html, `${cfg.subject}_市调大赛深度报告初稿(附件3规范).doc`, cfg.topic);
-      showToast('已导出《附件3》规范 4500 字深度 Word 报告！');
+      downloadStandardWord(html, `${cfg.subject}_市调大赛报告初稿(附件3规范).doc`, cfg.topic);
+      showToast('已导出《附件3》规范 Word 报告初稿！');
     }
 
     function runFullPipeline() {
-      generateQuestionnaire(false);
-      runSimulation(false);
-      generateReportAndPPT(true);
-      showToast('已贯通生成现代视觉PPT与深度Word报告！');
+      executeCascadeNow();
+      switchStep(4);
+      showToast('全链路已贯通生成！');
     }
 
     window.addEventListener('DOMContentLoaded', initFromURL);
