@@ -2501,9 +2501,9 @@
       if (params.get('subject')) document.getElementById('subjectInput').value = params.get('subject');
       if (params.get('keywords')) document.getElementById('bgKeywordsInput').value = params.get('keywords');
 
-      // 接收扣子传来的各步骤留言意见：先回填输入框，随后真正执行（会改写内容并重算）
+      // 接收扣子传来的各步骤留言意见（? 和 # 都支持）：先回填输入框，随后真正执行
       for (let s = 1; s <= 4; s++) {
-        const n = params.get(`note${s}`);
+        const n = getUrlParam(`note${s}`);
         const inp = document.getElementById(`note${s}Input`);
         if (n && inp) inp.value = n;
       }
@@ -2511,10 +2511,10 @@
       cascadeFromStep1();
 
       // 关键：真正应用各步意见，让网页内容随之变动（不再只是记录）
-      if (params.get('note1')) { try { applyStep1Note(); } catch (e) { console.warn(e); } }
-      if (params.get('note2')) { try { applyStep2Note(); } catch (e) { console.warn(e); } }
-      if (params.get('note3')) { try { applyStep3Note(); } catch (e) { console.warn(e); } }
-      if (params.get('note4')) { try { applyStep4Note(); } catch (e) { console.warn(e); } }
+      if (getUrlParam('note1')) { try { applyStep1Note(); } catch (e) { console.warn(e); } }
+      if (getUrlParam('note2')) { try { applyStep2Note(); } catch (e) { console.warn(e); } }
+      if (getUrlParam('note3')) { try { applyStep3Note(); } catch (e) { console.warn(e); } }
+      if (getUrlParam('note4')) { try { applyStep4Note(); } catch (e) { console.warn(e); } }
 
       renderNoteLogs();
 
