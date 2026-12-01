@@ -1127,10 +1127,21 @@
       ];
     }
 
+    // 统一取参：优先 ? 查询串，其次 # 片段（hash 不会发给服务器，可传长内容）
+    function getUrlParam(name) {
+      try {
+        const q = new URLSearchParams(window.location.search).get(name);
+        if (q) return q;
+        const h = String(window.location.hash || "").replace(/^#/, "");
+        if (!h) return null;
+        return new URLSearchParams(h).get(name);
+      } catch (e) { return null; }
+    }
+
     // 扣子工作流可把插件“读过”的结果通过 ?facts= 传入（数值+说明+来源）
     function parseFactsParam() {
       try {
-        const raw = new URLSearchParams(window.location.search).get('facts');
+        const raw = getUrlParam('facts');
         if (!raw) return [];
         const arr = JSON.parse(raw);
         return Array.isArray(arr) ? arr.filter(x => {
@@ -1146,7 +1157,7 @@
     // 扣子可把“已读文献里的真实痛点”通过 ?pains= 传入
     function parsePainsParam() {
       try {
-        const raw = new URLSearchParams(window.location.search).get('pains');
+        const raw = getUrlParam('pains');
         if (!raw) return [];
         const arr = JSON.parse(raw);
         return Array.isArray(arr) ? arr.filter(x => typeof x === 'string' && x.length >= 2).slice(0, 8) : [];
@@ -1156,11 +1167,13 @@
     // 扣子工作流可把插件检索到的真实结果通过 ?refs= 传入
     function parseRefsParam() {
       try {
-        const raw = new URLSearchParams(window.location.search).get('refs');
+        const raw = getUrlParam('refs');
         if (!raw) return [];
         const arr = JSON.parse(raw);
         return Array.isArray(arr) ? arr.filter(x => x && x.url).map(x => ({
-          platform: x.site || '检索结果', title: x.title || x.url, summary: x.summary || '由扣子工作流插件检索返回，建议打开原文核验。', url: x.url
+          platform: x.site || '检索结果', title: x.title || x.url,
+          summary: String(x.summary || '由扣子工作流插件检索返回，建议打开原文核验。').slice(0, 120),
+          url: x.url
         })) : [];
       } catch (e) { return []; }
     }
@@ -4132,8 +4145,12 @@
       const d = simulatedData;
       const cfg = d.cfg;
       const dim1 = d.dimStats[0], dim2 = d.dimStats[1], dim3 = d.dimStats[2], dim4 = d.dimStats[3];
-      const topPain1 = d.painStats[0], topPain2 = d.painStats[1], topPain3 = d.painStats[2];
-      const topCh1 = d.channelStats[0], topCh2 = d.channelStats[1];
+      const EMPTY_PAIN = { label: '（数据不足）', pct: 0, count: 0 };
+      const topPain1 = d.painStats[0] || EMPTY_PAIN;
+      const topPain2 = d.painStats[1] || EMPTY_PAIN;
+      const topPain3 = d.painStats[2] || EMPTY_PAIN;
+      const topCh1 = d.channelStats[0] || { label: '（数据不足）', pct: 0 };
+      const topCh2 = d.channelStats[1] || { label: '（数据不足）', pct: 0 };
 
       const p1Pct = ((d.personaCounts['积极尝鲜派'] / d.validN) * 100).toFixed(1);
       const p2Pct = ((d.personaCounts['理性务实派'] / d.validN) * 100).toFixed(1);
