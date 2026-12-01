@@ -3640,6 +3640,7 @@
           if (typeof idx !== 'number') return;
           const label = String((majorQ.options || [])[idx] || '').replace(/^[A-F]\.\s*/, '').trim();
           if (!label) return;
+          if (/不便透露|其他|说不清|不清楚|都不太接受/.test(label)) return;
           if (!groups[label]) groups[label] = { label: label, n: 0, d1: 0, intent: 0 };
           groups[label].n += 1;
           groups[label].d1 += (rec.q6 || 3);
@@ -4316,7 +4317,7 @@
 
       document.getElementById('pptPreviewBox').innerHTML = `
         <div class="deck-grid">
-          ${visualSlides.map(s => {
+          ${_slides.map(s => {
             if (s.isCover) {
               return `
                 <div class="visual-slide cover">
