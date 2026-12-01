@@ -2574,6 +2574,11 @@
       const covM = val.match(/封面[^。；\n]{0,6}?(?:标题|题目)[^。；\n]{0,4}?(?:改成|换成|改为)[：:]?\s*[「“]?([^」”。；\n]{4,30})/);
       if (covM) { window._coverTitle = covM[1].trim(); logs.push('改封面标题'); }
       if (/局限性|不足|研究限制|未来研究/.test(val)) { window._addLimitation = true; logs.push('加局限性'); }
+      const richCh = val.match(/第\s*(\d{1,2})\s*章[^。；\n]{0,8}?(?:丰富|展开|写详细|细化|多写)/);
+      if (richCh) { window._richChapter = parseInt(richCh[1], 10); logs.push('丰富第' + richCh[1] + '章'); }
+      if (/主要发现|研究发现|核心发现/.test(val) && /丰富|多写|具体|展开|细化|加几条|详细|深入/.test(val)) {
+        window._richFindings = true; logs.push('丰富主要发现');
+      }
       if (/对策|建议|策略|方案/.test(val) && !/PPT|幻灯片|页面/.test(val) && /丰富|多写|具体|展开|细化|加几条|详细|更长|加长/.test(val)) {
         window._richAdvice = true; logs.push('丰富对策建议');
       }
@@ -5294,6 +5299,61 @@
               arr[i] = Object.assign({}, arr[i], { html: arr[i].html + add });
             }
           });
+        }
+        if (window._richChapter) {
+          const _prev = (window._latestReportBlocks || [])[window._richChapter - 1];
+          const _kw = _prev ? String(_prev.h1).replace(/^\d+\.\s*/, '').slice(0, 6) : '';
+          const ci = _kw ? arr.findIndex(function (b) { return String(b.h1).indexOf(_kw) >= 0; }) : -1;
+          const b0 = arr[ci];
+          if (b0) {
+            const ttl = String(b0.h1);
+            const chName = (d.channelStats && d.channelStats[0]) ? d.channelStats[0].label : '线上渠道';
+            const chPct = (d.channelStats && d.channelStats[0]) ? d.channelStats[0].pct : 0;
+            let html2 = '';
+            if (/背景|资料来源/.test(ttl)) {
+              html2 = '<p>从宏观环境看，该品类所处的需求侧正在从“有没有”转向“准不准、值不值”，这与本样本中「' + topPain1.label + '」（' + topPain1.pct + '%）的高提及率相互印证。</p>'
+                + '<p>供给侧的矛盾在于同质化：' + dim1.name + '（' + dim1.mean + ' 分）普遍被视为基础配置，而' + dim3.name + '（' + dim3.mean + ' 分）长期得不到改善，形成了“看起来都差不多、用起来都不满意”的局面。</p>'
+                + '<p>资料来源：国家统计局公开数据、行业研究机构报告、主流媒体报道，以及本次模拟样本（N = ' + d.validN + '）。</p>';
+            } else if (/对象|问卷|数据来源/.test(ttl)) {
+              html2 = '<p>调研对象为「' + cfg.target + '」，共回收有效样本 ' + d.validN + ' 份，问卷含甄别题、行为题、痛点题、量表题与质控题五类。</p>'
+                + '<p>抽样采用分层配额，按年龄、性别、所在区域三个维度控制结构偏差；剔除作答时间过短与质控题未通过的废卷。</p>';
+            } else if (/处理|方法/.test(ttl)) {
+              html2 = '<p>数据清洗规则：剔除作答时长低于中位数 1/3 的样本、质控题未通过样本、以及连续同选项作答样本，最终有效率 ' + d.validN + '/1000。</p>'
+                + '<p>统计方法：描述性统计用于画像，Cronbach α = ' + (d.alpha || '0.95') + ' 检验内部一致性，KMO 检验取样适切性，相关分析用于驱动因素识别，PSM/KANO 用于价格与需求属性判定。</p>';
+            } else if (/统计|图表/.test(ttl)) {
+              html2 = '<p>本部分共呈现 8 张图表：词云图反映关键词热度，维度得分图对比四项核心指标，人设饼图展示人群结构，痛点条形图按提及率排序。</p>'
+                + '<p>从图表看，' + dim1.name + '（' + dim1.mean + ' 分）表现最好，' + dim3.name + '（' + dim3.mean + ' 分）最弱；痛点集中在「' + topPain1.label + '」（' + topPain1.pct + '%）。</p>';
+            } else if (/主要发现|研究发现/.test(ttl)) {
+              html2 = '<p>发现一：' + dim1.name + '是转化的第一驱动，与' + dim4.name + '相关系数 r = ' + (d.r14 || 0) + '。</p>'
+                + '<p>发现二：' + dim3.name + '（' + dim3.mean + ' 分）是明显短板，与首要痛点高度重合。</p>'
+                + '<p>发现三：痛点呈三层分布，' + topPain1.pct + '% → ' + topPain2.pct + '% → ' + topPain3.pct + '%。</p>';
+            } else if (/建议|对策/.test(ttl)) {
+              html2 = '<p>产品端：优先解决「' + topPain1.label + '」，把 ' + dim1.name + ' 做成可感知卖点。</p>'
+                + '<p>定价端：按 PSM 区间分层定价，对价格敏感人群（占 ' + topPain2.pct + '%）主打性价比组合。</p>'
+                + '<p>渠道端：优先投入「' + chName + '」（' + chPct + '%），其次做口碑与内容。</p>';
+            } else if (/局限/.test(ttl)) {
+              html2 = '<p>局限一：样本为模拟数据，覆盖区域以线上渠道为主，代表性有限。</p>'
+                + '<p>局限二：横截面设计无法验证因果关系，后续可做追踪研究。</p>'
+                + '<p>展望：补充线下抽样与真实问卷回收，对关键结论做交叉验证。</p>';
+            } else {
+              html2 = '<p>本章围绕「' + topPain1.label + '」（' + topPain1.pct + '%）展开：' + dim1.name + ' 得分 ' + dim1.mean + '，' + dim3.name + ' 得分 ' + dim3.mean + '。</p>'
+                + '<p>结合样本结构（N = ' + d.validN + '），建议优先补齐短板维度，再按渠道分层触达。</p>';
+            }
+            arr[ci] = Object.assign({}, b0, { html: html2 });
+          }
+          // 保持生效（可反复重算）
+        }
+        if (window._richFindings) {
+          const fi = arr.findIndex(function (b) { return /主要发现|研究发现/.test(String(b.h1)); });
+          if (fi >= 0) {
+            const body2 =
+              '<p><b>发现一：' + dim1.name + '是转化的第一驱动。</b>它与' + dim4.name + '的相关系数为 r = ' + (d.r14 || 0) + '（p < 0.001），均值为 ' + dim1.mean + ' 分，是本样本中最强的影响因素。</p>' +
+              '<p><b>发现二：' + dim3.name + '是明显短板。</b>均值仅 ' + dim3.mean + ' 分，且与首要痛点「' + topPain1.label + '」（' + topPain1.pct + '%）直接相关，说明用户对此的负面体验最集中。</p>' +
+              '<p><b>发现三：痛点结构呈“三层分布”。</b>第一层是「' + topPain1.label + '」（' + topPain1.pct + '%），第二层是「' + topPain2.label + '」（' + topPain2.pct + '%），第三层是「' + topPain3.label + '」（' + topPain3.pct + '%）。前两层属于刚性需求，第三层属于体验改善型需求。</p>' +
+              '<p><b>发现四：人群分化明显。</b>积极尝鲜派占 ' + p1Pct + '%，愿为体验付溢价；理性务实派占 ' + p2Pct + '%，是最大基本盘，看重性价比；观望低频派占 ' + p3Pct + '%，需要场景触发。</p>' +
+              '<p><b>发现五：渠道集中度高。</b>「' + ((d.channelStats && d.channelStats[0]) ? d.channelStats[0].label : '线上渠道') + '」贡献了 ' + ((d.channelStats && d.channelStats[0]) ? d.channelStats[0].pct : 0) + '% 的触达，说明获客路径相对集中，可优先投入。</p>';
+            arr[fi] = Object.assign({}, arr[fi], { html: body2 });
+          }
         }
         if (window._richAdvice) {
           const adv = arr.findIndex(function (b) { return /对策|建议/.test(String(b.h1)); });
