@@ -1419,7 +1419,7 @@
       const dims = (cfg.dims || []).join(' ');
 
       const RULES = [
-        { id: 'hardware', re: /手表|手环|穿戴|硬件|设备|仪器|头盔|安全帽|枕|家电|电子产品|监测仪|追踪器/ },
+        { id: 'hardware', re: /手表|手环|穿戴|硬件|设备|仪器|头盔|安全帽|枕|家电|电子产品|监测仪|追踪器|耳机|耳塞|音箱|眼镜|相机|键盘|鼠标|投影|VR|AR/ },
         { id: 'ai_media', re: /短剧|剧集|视频|直播|影视|内容平台|AIGC|广告|短视频|综艺|电影/ },
         { id: 'health_silver', re: /食品|主食|营养|保健|药食同源|膳食|控糖|降糖|养生|慢病|保健品|辅食|饮品/ },
         { id: 'youth_social', re: /大学生|高校|学生|校园|就业|教育|素养|课程|科研|青年发展|培训/ },
@@ -1549,6 +1549,9 @@
       generateQuestionnaire(false);
       runSimulation(false);
       generateReportAndPPT(false);
+      // 参考资料与赛道卡也要跟着重算
+      try { if (typeof renderPublicSources === 'function') renderPublicSources(); } catch (e) {}
+      try { if (typeof renderTrackCards === 'function') renderTrackCards(); } catch (e) {}
       const pill = document.getElementById('syncStatusPill');
       if (pill) {
         pill.textContent = `● 已按「${cfg.subject} / ${cfg.dims[0]}」联动重算`;
@@ -1921,7 +1924,7 @@
       window._rawNotes[1] = rawVal;
 
       // 第 N 个维度替换
-      const dimOrd = rawVal.match(/第\s*([1-4])\s*个?维度[^。；\n]{0,6}?(?:改成|改为|换成)[：:]?\s*[「“]?([^」”。；\n]{2,16})/);
+      const dimOrd = rawVal.match(/第\s*([1-4])\s*个?维度[^。；\n]{0,6}?(?:改成|改为|换成)[：:]?\s*[「“]?([^」”。；，、\n]{2,16})/);
       if (dimOrd) {
         const arr = dimsEl.value.split(/[,，、]/).map(function (x) { return x.trim(); });
         arr[parseInt(dimOrd[1], 10) - 1] = dimOrd[2].trim();
@@ -2051,6 +2054,7 @@
       // 维度/关键词的增、删、定位替换、强调
       ops.forEach(o => {
         if (o.type === 'addKeywords') {
+          window._kwJustAdded = (o.value || []).slice();
           const base = _baseKw.split(/[,，、]/).map(x => x.trim()).filter(Boolean);
           o.value.forEach(v => { if (base.indexOf(v) < 0) base.push(v); });
           kwEl.value = base.slice(0, 10).join(',');
@@ -2140,6 +2144,64 @@
         }
       }
 
+      // 统一校正：去引号、去重、简称与赛道保持一致
+      (function () {
+        const stripQ = function (x) {
+          return String(x == null ? '' : x)
+            .replace(/[「」『』“”\"']/g, '')
+            .replace(/^[，,；;、\s]+|[，,；;、\s]+$/g, '')
+            .trim();
+        };
+        // 题目
+        topicEl.value = stripQ(topicEl.value).replace(/[，,；;]$/, '');
+        targetEl.value = stripQ(targetEl.value);
+
+        // 维度：清洗、去重、保持 4 个
+        let dArr = dimsEl.value.split(/[,，、]/).map(stripQ).filter(Boolean);
+        dArr = dArr.filter(function (x, i) { return dArr.indexOf(x) === i; });
+        dimsEl.value = dArr.slice(0, 4).join(',');
+
+        // 关键词：清洗、去重、最多 8 个
+        const justAdded = (window._kwJustAdded || []).map(stripQ);
+        const topicTxt = topicEl.value;
+        let kArr = kwEl.value.split(/[,，、]/).map(stripQ).filter(Boolean);
+        if (topicEl.value !== _topicAtStart) {
+          kArr = kArr.filter(function (k) {
+            return justAdded.indexOf(k) >= 0 || topicTxt.indexOf(k) >= 0;
+          });
+        }
+        kArr = kArr.filter(function (x, i) { return x.length >= 2 && x.length <= 14 && kArr.indexOf(x) === i; });
+        kwEl.value = kArr.slice(0, 8).join(',');
+
+        // 简称：题目变了但简称没变 → 按新题目重算
+        const topicChanged = topicEl.value !== _topicAtStart;
+        const subjUnchanged = subjEl.value === _subjAtStart;
+        if (topicChanged && (subjUnchanged || !topicEl.value.indexOf(subjEl.value) >= 0)) {
+          let cand = topicEl.value
+            .replace(/(大学生|中学生|在校生|研究生|青年|年轻人|老年人|中老年|独居老人|企业主|个体商户|商户|家庭主妇|白领|学生党)/g, '')
+            .replace(/(使用|消费|购买|认知|参与|接受|需求|偏好|意愿|行为|痛点|体验|态度|评价|调查|研究|分析|评估|洞察|现状|影响|因素)/g, '')
+            .replace(/[与和的及]/g, '')
+            .trim();
+          if (cand.length > 12) cand = cand.slice(0, 12);
+          if (cand.length >= 2) subjEl.value = cand;
+        }
+
+        // 赛道：按新的题目 + 简称重新判定
+        try { syncTrackToTopic(); } catch (e) {}
+
+        // 维度：换了产品且用户没给完整四个维度 → 按新赛道重建，再套用“第 N 个维度”
+        const subjChanged = subjEl.value !== _subjAtStart;
+        const hasFullDims = /维度[^。；\n]{0,10}?(?:改成|改为|换成)[^。；\n]{0,30}?(?:,|，|、)/.test(rawVal);
+        if (subjChanged && !hasFullDims) {
+          const preset = currentTrack && currentTrack.dims ? currentTrack.dims.slice() : null;
+          if (preset && preset.length >= 4) {
+            const ord = rawVal.match(/第\s*([1-4])\s*个?维度[^。；\n]{0,6}?(?:改成|改为|换成)[：:]?\s*[「“]?([^」”。；，、\n]{2,16})/);
+            if (ord) preset[parseInt(ord[1], 10) - 1] = String(ord[2]).replace(/[「」『』]/g, '').trim();
+            dimsEl.value = preset.slice(0, 4).join(',');
+          }
+        }
+      })();
+
       // 关键词清洗：去掉“关键词/去掉”这类误入项，并真的执行“去掉 X”
       (function () {
         let arr = kwEl.value.split(/[,，、]/).map(function (x) { return x.trim(); }).filter(Boolean);
@@ -2152,6 +2214,13 @@
           }
         }
         kwEl.value = arr.join(',');
+        // 产品变了：维度按新赛道重建，并套用用户指定的“第 N 个维度”
+        if (subjEl.value !== _subjAtStart && currentTrack && currentTrack.dims && currentTrack.dims.length >= 4) {
+          const pre = currentTrack.dims.slice(0, 4);
+          const om = rawVal.match(/第\s*([1-4])\s*个?维度[^。；\n]{0,8}?(?:改成|改为|换成)[：:]?\s*[「“]?([^」”。；，、\n]{2,16})/);
+          if (om) pre[parseInt(om[1], 10) - 1] = String(om[2]).replace(/[「」『』]/g, '').trim();
+          dimsEl.value = pre.join(',');
+        }
       })();
 
       renderNoteLogs();
@@ -3170,7 +3239,7 @@
       if (/出海|外贸|跨境|出口|境外/.test(t)) return 'b2b_export';
       if (/企业|商户|老板|个体户|中小微|门店|采购|B2B|降本/.test(t)) return 'b2b';
       if (/(适老|养老|老人|独居|跌倒|呼叫)/.test(t) && /(设备|穿戴|手表|手环|硬件|监测|报警)/.test(t)) return 'senior_tech';
-      if (/手表|手环|硬件|设备|枕|穿戴|家电|仪器|安全帽|头盔/.test(t)) return 'device';
+      if (/手表|手环|硬件|设备|枕|穿戴|家电|仪器|安全帽|头盔|耳机|耳塞|音箱|眼镜|相机|键盘|鼠标|投影|VR|AR/.test(t)) return 'device';
       if (/健康管理|医疗|养生|慢病|三高|控糖|降糖|调理|食疗|药食同源|保健|诊疗|疾病|康复/.test(t)) {
         return /主食|食品|膳食|餐饮|零食|餐/.test(t) ? 'food' : 'health';
       }
