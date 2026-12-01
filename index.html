@@ -684,7 +684,7 @@
         <div class="feedback-box" style="margin-top:0;margin-bottom:18px;">
           <div class="feedback-head">
             <span class="feedback-title">💬 步骤四终稿润色与答辩重点留言窗口</span>
-            <span class="feedback-tag">实时同步至 8 大报告章节与 9 页答辩 PPT</span>
+            <span class="feedback-tag">实时同步至 8 大报告章节与答辩 PPT</span>
           </div>
           <div class="quick-chips" id="chips4Box"></div>
           <div class="feedback-row">
@@ -695,7 +695,7 @@
         </div>
 
         <div class="btn-row" style="margin-bottom:18px;">
-          <button class="btn btn-primary" id="tabPptBtn" onclick="switchDocTab('ppt')">📊 9页图文答辩 PPT 预览</button>
+          <button class="btn btn-primary" id="tabPptBtn" onclick="switchDocTab('ppt')">📊 图文答辩 PPT 预览</button>
           <button class="btn btn-ghost" id="tabReportBtn" onclick="switchDocTab('report')">📑 可交互 8 大报告结构预览</button>
         </div>
 
@@ -1133,7 +1133,11 @@
         const raw = new URLSearchParams(window.location.search).get('facts');
         if (!raw) return [];
         const arr = JSON.parse(raw);
-        return Array.isArray(arr) ? arr.filter(x => x && x.num && x.label).map(x => ({
+        return Array.isArray(arr) ? arr.filter(x => {
+          if (!x || !x.num || !x.label) return false;
+          // 必须包含具体数字，过滤“万亿/大幅/显著”这类量级词
+          return /\d/.test(String(x.num));
+        }).map(x => ({
           num: String(x.num), label: String(x.label), src: String(x.src || '扣子插件检索')
         })) : [];
       } catch (e) { return []; }
@@ -2162,7 +2166,7 @@
       renderStepSummaries();
     }
 
-    // 提交步骤四终稿润色意见 -> 更新8大报告章节与9页PPT
+    // 提交步骤四终稿润色意见 -> 更新8大报告章节与PPT
     function applyStep4Note() {
       const val = document.getElementById('note4Input').value.trim();
       if (!val) { showToast('请先输入对报告或 PPT 的修改意见'); return; }
@@ -2177,7 +2181,7 @@
 
       renderNoteLogs();
       generateReportAndPPT(false);
-      showToast('终稿润色意见已同步至 8 大报告章节与 9 页答辩 PPT！');
+      showToast('终稿润色意见已同步至 8 大报告章节与答辩 PPT！');
       renderStepSummaries();
     }
 
@@ -4158,7 +4162,7 @@
           pills: [currentTrack.tag, `有效样本 N = ${d.validN}`, 'SOR模型 × 四分图矩阵']
         },
         {
-          page: '00', tag: '01 · 研究背景', title: (BG_TITLES[{ food: 'senior', health: 'senior', device: 'device', content: 'content', b2b: 'b2b', education: 'education' }[detectDomain(cfg)] || 'general']),
+          page: '00', tag: '01 · 研究背景', title: (BG_TITLES[{ food: 'senior', health: 'senior', senior_tech: 'senior_tech', device: 'device', content: 'content', b2b: 'b2b', b2b_export: 'b2b_export', education: 'student_ai' }[detectDomain(cfg)] || 'general']),
           heroNum: (function () {
             const fp = pickCurated(cfg);
             const dm = { food: 'senior', health: 'senior', senior_tech: 'senior_tech', device: 'device', content: 'content', b2b: 'b2b', b2b_export: 'b2b_export', education: 'student_ai' }[detectDomain(cfg)];
@@ -4482,7 +4486,7 @@
 
       if (goNext) {
         switchStep(4);
-        showToast('已更新可交互 8 大报告与 9 页图文 PPT！');
+        showToast('已更新可交互 8 大报告与图文 PPT！');
       }
     }
 
@@ -4566,10 +4570,10 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `${cfg.subject}_图文答辩PPT(9页宽屏).ppt`;
+      a.download = `${cfg.subject}_图文答辩PPT.ppt`;
       a.click();
       URL.revokeObjectURL(url);
-      showToast('已导出内嵌高清图表的 9 页宽屏 PPT！');
+      showToast('已导出内嵌高清图表的答辩 PPT！');
     }
 
     function downloadStandardWord(innerHTML, filename, mainTitle) {
