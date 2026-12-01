@@ -532,7 +532,7 @@
       <div class="card">
         <div class="section-head">
           <div>
-            <h2 class="section-title">第二步：标准化调查问卷（22题 · 问卷变动自动重算数据与报告）</h2>
+            <h2 class="section-title">第二步：标准化调查问卷（<span id="quesTitleCount">—</span> 题 · 问卷变动自动重算数据与报告）</h2>
             <p class="section-desc">在此提交问卷修改意见后，问卷题干将实时变化，并自动触发下游千份样本重抽样与报告更新</p>
           </div>
           <div class="btn-row">
@@ -3292,6 +3292,10 @@
         });
         _expandCount = 0;
       }
+
+      // 同步第二步标题里的题数
+      const _qcEl = document.getElementById('quesTitleCount');
+      if (_qcEl) _qcEl.textContent = String(generatedQuestions.length);
 
       // 统一重排序号，保证删改后题号连续
       generatedQuestions = generatedQuestions.map((q, i) => Object.assign({}, q, {
