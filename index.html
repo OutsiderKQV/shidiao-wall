@@ -412,6 +412,7 @@
   </style>
 </head>
 <body>
+  <div style="background:#fffbeb;border-bottom:1px solid #fcd34d;color:#92400e;font-size:12.5px;line-height:1.65;padding:9px 16px;text-align:center;">⚠️ <b>AI 辅助 · 仅用于课程演示与赛前练习</b>：本页生成的问卷、模拟数据、图表、报告与 PPT 均为方法演练与初稿参考；正式参赛的调查方案、真实数据、分析结论与核心正文须由团队独立完成，并在 AI 附录中如实标注。</div>
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
@@ -419,6 +420,7 @@
         <span class="brand-title">正大杯市调大赛 · 全链路可交互联动工作台</span>
         <span class="sync-pill" id="syncStatusPill">● 输入框强联动重算引擎已就绪</span>
       </div>
+      <button class="btn btn-ghost" onclick="copyStateLink()" title="把当前赛道/题目/维度/各步留言导出成带参链接，可直接粘回扣子继续下一步">🔗 复制当前状态链接（回填扣子）</button>
           </div>
   </header>
 
@@ -443,7 +445,7 @@
         <div class="step-badge">3</div>
         <div>
           <div class="step-title">千份模拟与图表</div>
-          <div class="step-sub">5张图表 · 改参数联动报告</div>
+          <div class="step-sub">7张图表 · 改参数联动报告</div>
         </div>
       </button>
       <button class="step-btn" id="nav-step4" onclick="switchStep(4)">
@@ -457,11 +459,12 @@
 
     <!-- ==================== STEP 1: 选题与研究背景 ==================== -->
     <section class="panel active" id="panel-step1">
+      <div id="summary-step1" style="margin:0 0 14px;padding:10px 14px;border-radius:10px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;font-size:12.5px;line-height:1.7;">⏳ 本步成果：待生成…</div>
       <div class="card">
         <div class="section-head">
           <div>
             <h2 class="section-title">第一步：选定选题与研究背景（支持留言修改并级联更新）</h2>
-            <p class="section-desc">修改选题、维度或提交留言后，后续问卷、千份仿真样本、5张图表、报告与PPT将自动联动更新</p>
+            <p class="section-desc">修改选题、维度或提交留言后，后续问卷、千份仿真样本、7张图表、报告与PPT将自动联动更新</p>
           </div>
           <button class="btn btn-teal" onclick="runFullPipeline()">⚡ 一键贯通生成全链路成果</button>
         </div>
@@ -469,7 +472,7 @@
         
         <div class="source-panel" id="publicSourcesPanel">
           <div class="source-head">
-            <span class="source-title">🌐 公开权威资料与多渠道检索跳转中心（含统计公报、主流报刊与产业报告）</span>
+            <span class="source-title">🌐 公开权威资料中心（有专属文献时给专属文献，没有时给通用宏观与行业资料，均可直接打开原文）</span>
             <span style="font-size:11.5px;color:#64748b;">点击任意来源链接可直达对应公开页面查阅或作为报告背景引用</span>
           </div>
           <div class="source-cards" id="sourceCardsGrid"></div>
@@ -525,6 +528,7 @@
 
     <!-- ==================== STEP 2: 动态问卷设计 ==================== -->
     <section class="panel" id="panel-step2">
+      <div id="summary-step2" style="margin:0 0 14px;padding:10px 14px;border-radius:10px;background:#f0f9ff;border:1px solid #bae6fd;color:#075985;font-size:12.5px;line-height:1.7;">⏳ 本步成果：待生成…</div>
       <div class="card">
         <div class="section-head">
           <div>
@@ -558,10 +562,11 @@
 
     <!-- ==================== STEP 3: 千份模拟与图表 ==================== -->
     <section class="panel" id="panel-step3">
+      <div id="summary-step3" style="margin:0 0 14px;padding:10px 14px;border-radius:10px;background:#f0fdf4;border:1px solid #bbf7d0;color:#166534;font-size:12.5px;line-height:1.7;">⏳ 本步成果：待生成…</div>
       <div class="card" style="padding:20px 26px;">
         <div class="section-head" style="margin-bottom:12px;">
           <div>
-            <h2 class="section-title">第三步：大样本人设仿真与 5 张高清可视化图表</h2>
+            <h2 class="section-title">第三步：大样本人设仿真与 7 张高清可视化图表</h2>
             <p class="section-desc">数据与图表随前两步联动生成；你也可在此留言调整人群特征或样本量，实时重绘图表并更新报告</p>
           </div>
           <div class="btn-row">
@@ -633,11 +638,36 @@
           </div>
           <canvas id="chartQuadrant" width="820" height="330"></canvas>
         </div>
+
+        <div class="chart-box full" id="chartPsmBox" style="display:none;">
+          <div class="chart-top">
+            <span class="chart-name">图6：PSM 价格敏感度曲线（可接受价格区间）</span>
+            <button class="chart-save" onclick="downloadCanvas('chartPSM', '图6_PSM价格敏感度曲线.png')">保存 PNG</button>
+          </div>
+          <canvas id="chartPSM" width="820" height="330"></canvas>
+        </div>
+
+        <div class="chart-box full" id="chartKanoBox" style="display:none;">
+          <div class="chart-top">
+            <span class="chart-name">图7：KANO 需求属性 Better-Worse 四象限</span>
+            <button class="chart-save" onclick="downloadCanvas('chartKano', '图7_KANO需求属性四象限.png')">保存 PNG</button>
+          </div>
+          <canvas id="chartKano" width="820" height="330"></canvas>
+        </div>
+
+        <div class="chart-box full" id="chartMajorBox" style="display:none;">
+          <div class="chart-top">
+            <span class="chart-name" id="chartMajorTitle">图8：各专业类别核心维度与行为意愿均值对比</span>
+            <button class="chart-save" onclick="downloadCanvas('chartMajor', '图8_各专业类别均值对比.png')">保存 PNG</button>
+          </div>
+          <canvas id="chartMajor" width="820" height="330"></canvas>
+        </div>
       </div>
     </section>
 
     <!-- ==================== STEP 4: 图文 PPT 与可交互 8 大报告 ==================== -->
     <section class="panel" id="panel-step4">
+      <div id="summary-step4" style="margin:0 0 14px;padding:10px 14px;border-radius:10px;background:#fefce8;border:1px solid #fde68a;color:#854d0e;font-size:12.5px;line-height:1.7;">⏳ 本步成果：待生成…</div>
       <div class="card">
         <div class="section-head">
           <div>
@@ -884,11 +914,261 @@
       ]
     };
 
+    // 各研究领域的背景主标题（PPT 研究背景页使用）
+    const BG_TITLES = {
+      senior: '老龄化加速，功能性食品与健康养生需求崛起',
+      food: '老龄化加速，功能性食品与健康养生需求崛起',
+      senior_tech: '老龄化加速，适老智能设备需求快速释放',
+      device: '可穿戴设备持续高增长，年轻群体成增量主力',
+      content: '内容供给爆发，付费与广告模式仍在验证',
+      b2b_export: '外贸出海提速，信息与获客能力成关键瓶颈',
+      b2b: '中小微企业信息弱势，轻量化调研工具迎机会',
+      education: 'AI 工具进校园，能力与规范待体系化',
+      general: '需求升级与供给错配并存，细分机会浮现'
+    };
+
+    // 已核实的公开数据点（来自上面文献库原文，仅收录确认过的数字）
+    const KEY_FACTS = {
+      senior: [
+        { num: '约 70%', label: '银发群体对功能性食品、健康养生的消费需求比例（属第一梯队）', src: '中国老龄协会《银发消费的现状与趋势》' },
+        { num: '6117 份', label: '银发消费专项调查的有效样本量（覆盖 10 省 31 市 56 个县区）', src: '中国老龄协会' },
+        { num: '58.3%', label: '认同“先保障自身健康养老开支”的消费理念者占比', src: '中国老龄协会' }
+      ],
+      senior_tech: [
+        { num: '1841 亿元', label: '2025 年中国智能养老设备市场规模（2024 年为 1560 亿元，同比 +20%）', src: '中商产业研究院' },
+        { num: '86.2%', label: '北京 803 位 60 岁以上受访者中愿意使用智能产品的比例', src: '北京市统计局调研（人民日报报道）' },
+        { num: '707 亿元', label: '2025 年中国智能可穿戴健康设备市场规模（2024 年 615 亿元，同比 +7.1%）', src: '中商产业研究院' }
+      ],
+      device: [
+        { num: '7390 万台（同比 +20.8%）', label: '2025 年中国腕戴设备市场出货量', src: 'IDC（IT之家报道）' },
+        { num: '5061 万台（同比 +17.2%）', label: '其中智能手表出货量', src: 'IDC（IT之家报道）' },
+        { num: '2329 万台（同比 +29.4%）', label: '其中手环出货量', src: 'IDC（IT之家报道）' }
+      ],
+      b2b_export: [
+        { num: '47.60%', label: '认为“行业数据分析”最能提升效率的外贸工作者占比（居各环节首位）', src: '艾媒咨询 2026 年外贸智能平台调研' },
+        { num: '47.46%', label: '选择“拓客（客户线索挖掘）”的占比（与首位仅差 0.14 个百分点）', src: '艾媒咨询 2026 年外贸智能平台调研' },
+        { num: '44.91%', label: '选择“邮件营销与客户沟通”的占比', src: '艾媒咨询 2026 年外贸智能平台调研' }
+      ],
+      content: [
+        { num: '677.9 亿元（同比 +34.40%）', label: '2025 年中国微短剧市场规模，预计 2030 年超 1500 亿元', src: '艾媒咨询《2025年中国微短剧市场消费调查数据》' },
+        { num: '39.06%', label: '消费者在抖音观看微短剧的比例（其次为番茄免费短剧 27.32%、快手 26.29%）', src: '艾媒咨询' },
+        { num: '46.38%', label: '因“消遣娱乐”观看微短剧的比例（其次为故事情节吸引 43.10%、观看方便 39.44%）', src: '艾媒咨询' }
+      ],
+      b2b: [
+        { num: '86.19%', label: '已在经营规划中考虑并实施数字化转型的企业占比', src: '艾媒咨询《2025年中国企业数字化使用行为调查数据》' },
+        { num: '47.44%', label: '企业数字化转型环节需求聚焦“市场营销”的比例', src: '艾媒咨询' },
+        { num: '53.85%', label: '倾向直接购买细分行业数字化软件或解决方案的企业占比', src: '艾媒咨询' }
+      ],
+      student_ai: [
+        { num: '超过 80%', label: '全国已开设 AI 相关课程的高校占比', src: '人民网转《光明日报》2026 年报道' },
+        { num: '459 门', label: '北京地区进入课表的 AI 通识课数量（广西近 10 万大一新生修读）', src: '人民网转《光明日报》' },
+        { num: '121 门', label: '复旦大学 AI-BEST 课程体系已开设课程数，累计 1.3 万余人次修读', src: '人民网转《光明日报》' }
+      ],
+      youth: []
+    };
+
+    // 通用背景资料：任何市场调研都可引用的宏观与行业资料（真实可打开）
+    const GENERIC_SOURCES = [
+      { platform: '麦肯锡中国', title: '年中盘点：中国消费市场的五大惊喜', summary: '中国消费市场的结构性变化与趋势判断，可作为宏观背景。', url: 'https://www.mckinsey.com.cn/%E5%B9%B4%E4%B8%AD%E7%9B%98%E7%82%B9%EF%BC%9A%E4%B8%AD%E5%9B%BD%E6%B6%88%E8%B4%B9%E5%B8%82%E5%9C%BA%E7%9A%84%E4%BA%94%E5%A4%A7%E6%83%8A%E5%96%9C/' },
+      { platform: '麦肯锡中国', title: '全球CEO关于中国市场的4个问题', summary: '从企业视角看中国市场的机会与挑战，适合作为研究背景参考。', url: 'https://www.mckinsey.com.cn/%e5%85%a8%e7%90%83ceo%e5%85%b3%e4%ba%8e%e4%b8%ad%e5%9b%bd%e5%b8%82%e5%9c%ba%e7%9a%844%e4%b8%aa%e9%97%ae%e9%a2%98/' },
+      { platform: 'CNNIC（转载）', title: '中国互联网络信息中心发布第56次《中国互联网络发展状况统计报告》', summary: '网民规模、结构与应用情况，任何线上消费研究的基础数据。', url: 'https://igz.gzwxb.gov.cn/context/contextId/214171' },
+      { platform: '新浪财经', title: '快消品市场平替趋势延续，品牌商持续探索增长策略', summary: '消费降级与平替趋势的报道，可用于解释价格敏感类发现。', url: 'https://finance.sina.cn/2026-06-20/detail-inieaqpm0366331.d.html' },
+      { platform: '中国经济信息网', title: '中国快消品市场企稳回升', summary: '快消品市场的规模与增速数据，可作为行业景气度背景。', url: 'https://www.cei.cn/defaultsite/s/article/2025/12/16/4b4ff607-99db89c9-019b-2674c3e7-11e1_2025.html' },
+      { platform: '四川省统计局', title: '从哪里可以获得统计数据尤其是结构性数据？', summary: '官方统计数据的获取渠道与方法说明，可用于确定数据来源口径。', url: 'http://tjj.sc.gov.cn/scstjj/c111976/2025/5/12/c95f2c0bb9c946818585b53a38510190.shtml' }
+    ];
+
+    // 真实文献库：按研究领域精选，均为可直接打开原文的具体文章/报告
+    const CURATED_SOURCES = {
+      senior: [
+        { platform: '中国老龄协会', title: '银发消费专项调查报告：我国银发群体消费潜力巨大', summary: '官方发布的银发消费专项调查，含消费结构与需求特征，可直接引用数据。', url: 'https://www.cncaprc.gov.cn/gjxzbalt/771105.jhtml' },
+        { platform: '广东省民政厅', title: '中国老龄协会解读银发消费现状与趋势', summary: '对银发消费趋势的官方解读，适合作为研究背景与政策依据。', url: 'https://smzt.gd.gov.cn/mzzx/llyj/content/post_4937295.html' },
+        { platform: '央广网', title: '当年轻人开始养生：低GI、药食同源赛道爆发', summary: '主流媒体报道，说明药食同源与低GI食品的消费趋势与人群变化。', url: 'https://food.cnr.cn/jdt/20260329/t20260329_527566512.shtml' },
+        { platform: '中国产业信息网', title: '代餐、养生与银发经济交汇：冲调谷物行业研究', summary: '行业研究报告，分析养生食品与银发经济的结合点与品类机会。', url: 'https://big5.chinairn.com/hyzx/20261012/175611594.shtml' },
+        { platform: '三个皮匠报告', title: '功能主食消费趋势专题', summary: '功能主食相关研究报告合集，可用于梳理品类与消费趋势。', url: 'https://www.sgpjbg.com/searchtag/27489331.html' },
+        { platform: 'CBNData', title: '第一财经商业数据中心：消费人群与品类洞察', summary: '商业数据机构的消费洞察，可用于人群画像与趋势佐证。', url: 'https://www.cbndata.com/information/295181' },
+        { platform: '三个皮匠报告', title: '功能主食消费趋势（专题合集）', summary: '功能主食品类与消费趋势的专题资料。', url: 'https://www.sgpjbg.com/searchtag/27489331.html' },
+        { platform: '中国产业信息网', title: '2026-2030 中国冲调谷物行业：代餐、养生与银发经济交汇', summary: '冲调谷物赛道的品类机会与银发消费结合点。', url: 'https://big5.chinairn.com/hyzx/20261012/175611594.shtml' }
+      ],
+      content: [
+        { platform: '网经社', title: '中国AI短剧行业深度研究报告（2026）', summary: '系统梳理 AI 短剧的产业链、用户规模与商业模式。', url: 'http://ec100.cn/detail--6666254.html' },
+        { platform: '新浪财经', title: '国金证券：AI短剧出海渗透率仍处低位，远期空间可期', summary: '券商研究观点，可用于判断行业增长阶段与市场空间。', url: 'https://finance.sina.com.cn/jjxw/2026-10-17/doc-inivqccx7028445.shtml' },
+        { platform: '艾媒咨询', title: '2025年中国微短剧市场消费调查数据', summary: '微短剧市场规模 677.9 亿元，含平台、付费、广告等完整数据。', url: 'https://report.iimedia.cn/repo160-0/67655.html' },
+        { platform: '中国青年报', title: '2025年大学生AI使用行为与心态洞察报告', summary: '青年群体的 AI 使用行为调查，可作为内容消费的对照。', url: 'http://news.cyol.com/gb/articles/2025-09/22/content_Bb2wXaflPN.html' },
+        { platform: '36氪', title: '2025，短剧的“成年礼”', summary: '短剧行业从野蛮生长到规范化的阶段判断。', url: 'https://36kr.com/p/3627510425404681' },
+        { platform: '新黄河/大鱼财经', title: '2025年微短剧市场规模超电影票房，带动203万就业岗位', summary: '微短剧市场规模 677.9 亿元、超过电影票房的报道。', url: 'https://www.jinantimes.com.cn/h5/xhh-app/content.html?catid=197&id=5198365' },
+        { platform: 'CBNData', title: '第一财经商业数据中心：内容消费洞察', summary: '内容消费与人群数据，可用于补充用户画像。', url: 'https://www.cbndata.com/information/295181' }
+      ],
+      senior_tech: [
+        { platform: '中商情报网', title: '2026年中国智能养老设备产业链图谱及投资布局分析', summary: '2024 年智能养老设备市场规模 1560 亿元（+20%），2025 年约 1841 亿元；智能可穿戴健康设备 2024 年 615 亿元。', url: 'https://m.askci.com/news/chanye/20260313/084351277336263081182044.shtml' },
+        { platform: '人民日报（新浪财经转载）', title: '智慧养老产品，如何叫好又叫座', summary: '北京 803 位老人调研中 86.2% 愿意使用智能产品；点出“买而不用”、标准缺失、服务网络不配套等真问题。', url: 'https://finance.sina.com.cn/jjxw/2026-10-17/doc-inivpsqk1389740.shtml' },
+        { platform: '北京日报', title: '“爸妈救命神器”“防摔黑科技”……适老应急设备关键时刻能“应急”吗？', summary: '对跌倒监测、一键呼救类适老设备的实地测评与质疑。', url: 'https://xinwen.bjd.com.cn/content/s69e6f2cde4b0cd719ea0df6d.html' },
+        { platform: '工人日报', title: '机器真比人“盯”得细？', summary: '对照护类智能设备实际效果的讨论，可用于审视监测准确性。', url: 'https://www.workercn.cn/c/2026-10-28/8927451.shtml' },
+        { platform: '中商情报网', title: '2025年中国智慧养老产业链图谱研究分析', summary: '智慧养老与适老化改造的产业链与竞争格局，可用于判断品类与大盘。', url: 'https://m.askci.com/news/chanye/20250113/134254273674697306410326.shtml' },
+        { platform: '华商报', title: '“护老神器”关键时刻都能应急吗？', summary: '适老应急设备的用户反馈与使用场景。', url: 'https://ehsb.hspress.net/shtml/hsb/20260426/734260.shtml' }
+      ],
+      device: [
+        { platform: 'IT之家', title: 'IDC：2025 中国腕戴设备出货量同比增长 20.8%', summary: '权威机构出货量数据，含华为、小米、Apple 等厂商增速。', url: 'https://m.ithome.com/html/927606.htm' },
+        { platform: '中国电子元件行业协会', title: '2025年中国腕戴设备市场同比增长20.8%', summary: '行业协会转载的市场数据，可作为市场规模与增速依据。', url: 'https://www.ic-ceca.org.cn/shichang/1773756.html' },
+        { platform: 'IT168', title: '大学生消费“五大件”：笔记本、手机、平板、电动车与智能手表', summary: '校园消费调研报道，直接支撑"大学生智能手表"选题。', url: 'https://m.it168.com/article_6899387.html' },
+        { platform: '艾瑞咨询', title: '艾瑞新闻：智能消费与年轻人群趋势', summary: '第三方研究机构新闻稿，可用于人群与品类趋势佐证。', url: 'https://news.iresearch.cn/yx/2025/09/534978.shtml' }
+      ],
+      b2b_export: [
+        { platform: '网易/中国民营经济', title: '《中国民营企业出海发展报告（2025）》发布', summary: '民企出海的整体规模、区域分布与主要障碍，可作研究背景。', url: 'https://www.163.com/dy/article/KAI1Q6DJ0514BQ68.html' },
+        { platform: '艾媒咨询', title: '2025年中国外贸AI智能应用市场洞察分析报告', summary: '外贸场景下 AI 工具的应用现状与需求，直接对应“AI调研工具”选题。', url: 'https://report.iimedia.cn/repo27-0/46673.html' },
+        { platform: '艾媒咨询', title: '2026年外贸智能平台消费行为洞察：47.6% 认为行业数据分析是关键', summary: '外贸从业者对数据分析工具的使用与付费意愿数据。', url: 'https://www.iimedia.cn/c1061/114204.html' },
+        { platform: '致趣百川', title: '2025 B2B出海营销白皮书：55% 企业出海为扩张，五大痛点制约增长', summary: 'B2B 出海企业的痛点清单与营销投入结构。', url: 'https://www.sgpjbg.com/labelsyh/b2bchuhaiyingxiaobaipishu/1/6967157.html' },
+        { platform: '网经社', title: '《2025全国外贸跨境出口电商数据分析报告》（节选）', summary: '跨境电商出口的规模、品类与平台结构数据。', url: 'https://www.100ec.cn/detail--6656579.html' },
+        { platform: 'Zoho', title: '2026外贸跨境电商增长白皮书：获客、转化与客户管理新趋势', summary: '外贸获客成本与客户管理趋势，可支撑“获客成本”维度。', url: 'https://zdblogs.zoho.com.cn/crm/articles/trade-crm-whitepaper.html' },
+        { platform: '艾媒咨询', title: '2025年中国外贸AI智能应用市场洞察分析报告', summary: '外贸场景下 AI 工具的应用现状与需求。', url: 'https://report.iimedia.cn/repo27-0/46673.html' },
+        { platform: 'Payoneer', title: '全球化布局：中小卖家为什么成了主力', summary: '中小外贸卖家参与全球化的动因与路径。', url: 'https://www.payoneer.cn/blogs/globalization-sme-main-force-vol-1/' }
+      ],
+      b2b: [
+        { platform: 'PayPal Newsroom', title: 'Small Businesses Look to AI for Competitive Edge（中小企业 AI 应用调查）', summary: '中小企业 AI 采用率与诉求的调查结果，可作为 B2B 选题的国际参照。', url: 'https://newsroom.paypal-corp.com/2025-06-10-Beyond-Efficiency-Small-Businesses-Look-to-AI-for-Competitive-Edge,-New-Survey-Shows' },
+        { platform: 'Demand Gen Report', title: 'AI Continued Adoption by Marketers: Survey Results', summary: '营销人员对 AI 工具的采用情况调查，可对照国内中小微企业。', url: 'https://www.demandgenreport.com/industry-news/feature/ai-continued-adoption-by-marketers-outcomes-rockets-saul-marquez-discuss-survey-results/50275/' },
+        { platform: '艾媒咨询', title: '2025年中国企业数字化使用行为调查数据', summary: '86.19% 企业已实施数字化转型，含驱动因素与环节需求数据。', url: 'https://www.sohu.com/a/993638269_121864792' },
+        { platform: '中国产业信息网', title: '中小微企业数字化转型相关行业研究', summary: '行业研究口径下的中小微企业经营与数字化现状。', url: 'https://big5.chinairn.com/hyzx/20261012/175611594.shtml' }
+      ],
+      student_ai: [
+        { platform: '人民网', title: '高校AI通识课怎样才能讲好', summary: '主流媒体对高校 AI 课程建设的讨论，涉及课程定位与实操落地。', url: 'http://edu-app.people.cn/n1/2026/0519/c1006-40722529.html' },
+        { platform: '新浪财经', title: '大学生AI教育应从“抽象要求”转向“具体指导”', summary: '针对大学生 AI 教育的评论，强调具体指导与实操训练的必要性。', url: 'https://finance.sina.com.cn/tech/roll/2026-03-31/doc-inhsvmyh9185545.shtml' },
+        { platform: '复旦大学新闻网', title: '复旦师生专属，每周一亿 Token 免费用', summary: '高校自建算力与模型资源支持的典型案例，可支撑“算力资源需求”维度。', url: 'https://news.fudan.edu.cn/2026/1127/c31a151298/page.htm' },
+        { platform: '学术期刊', title: '数智越界与伦理回归：AI 时代大学生学术失范及传统文化调适路径', summary: '学术论文，讨论 AI 使用中的学术规范与伦理问题。', url: 'https://zsyyb.cn/abs/202512.00868v1' },
+        { platform: '山东财经大学', title: '生成式AI对大学生批判性思维与学术诚信影响机制调研', summary: '高校调研团队的一手实践，可作为同类研究的对照。', url: 'https://gkgc.sdufe.edu.cn/info/1084/15570.htm' },
+        { platform: '维普期刊', title: '高校人工智能通识课程差异化教学：模式构建与实施效果', summary: '期刊论文，提供课程模式与实施效果的实证参考（被引 25 次）。', url: 'https://m.qikan.cqvip.com/Article/ArticleDetail?id=7201145892&from=Article_ArticleDetail' },
+        { platform: '山东交通学院', title: '分类规划、分级实践、协同育人：人工智能通识课程建设探索', summary: '高校 AI 通识课程建设的实践总结。', url: 'https://xdxy.sdjtu.edu.cn/__local/9/54/29/3EA28A5819E4AEA6E9D0F0D11CB_5AF7F23C_5156D0.pdf' }
+      ],
+      youth: [
+        { platform: '中国青年报', title: '2025年大学生AI使用行为与心态洞察报告', summary: '面向大学生的 AI 使用行为调查，含使用场景与顾虑。', url: 'http://news.cyol.com/gb/articles/2025-09/22/content_Bb2wXaflPN.html' },
+        { platform: 'Education 2030', title: 'World Youth Skills Day 2025: Youth Survey Report on AI and Digital Skills', summary: '面向青年的 AI 与数字技能国际调查，可作跨国对照。', url: 'https://www.fachportal-paedagogik.de/en/literatur/vollanzeige.html?BoolSelect_3=AND&BoolSelect_4=AND&FId=eric_ed676245&bool3=and&bool4=and' },
+        { platform: '艾瑞咨询', title: '艾瑞新闻：青年消费与数字生活趋势', summary: '青年群体数字生活相关研究，用于补充画像。', url: 'https://news.iresearch.cn/yx/2025/09/534978.shtml' }
+      ]
+    };
+
+    function scoreSources(cfg) {
+      const dmap = { food: 'senior', health: 'senior', senior_tech: 'senior_tech', device: 'device', content: 'content', b2b: 'b2b', b2b_export: 'b2b_export', education: 'student_ai' };
+      const key = dmap[detectDomain(cfg)] || (detectAudience(cfg) === 'student' ? 'youth' : '');
+
+      // 题目 + 简称 + 关键词 + 四个步骤的原始留言，全部参与匹配
+      const rawNotes = [1, 2, 3, 4].map(n => (window._rawNotes && window._rawNotes[n]) || '');
+      const noteText = [].concat(stepNotes[1] || [], stepNotes[2] || [], rawNotes).join(' ');
+      const tokens = (cfg.keywords || []).concat(String(noteText).split(/[,，、;；\s]+/))
+        .filter(x => x && x.length >= 2);
+      const topicText = [cfg.topic, cfg.subject, (cfg.keywords || []).join(' '), noteText].join(' ');
+
+      const POOL_HINTS = {
+        student_ai: /课程|实操|教学|通识|学术|科研|算力|诚信|伦理|培养/,
+        youth: /青年|大学生|素养|就业|发展/,
+        senior: /银发|中老年|老年|主食|养生|药食同源|三高|控糖|适老/,
+        senior_tech: /适老|养老|老人|独居|跌倒|呼叫|监护/,
+        device: /手表|手环|硬件|设备|穿戴|睡眠|枕/,
+        content: /短剧|视频|内容|剧集|广告|平台/,
+        b2b: /企业|公司|中小微|采购|经营|调研|供应商/,
+        b2b_export: /出海|外贸|跨境|海外|出口|境外/
+      };
+      const TOPIC_TERMS = ['课程','实操','科研','算力','学术','教学','通识','诚信','伦理','素养','就业',
+        '银发','主食','控糖','药食同源','适老','吞咽','防滑','代际','短剧','广告','画质','付费',
+        '手表','手环','穿戴','睡眠','跌倒','呼叫','监护','定位','续航','适老','养老','出海','外贸','跨境','海外','出口','企业','门店','采购','调研'];
+
+      const all = [];
+      Object.keys(CURATED_SOURCES).forEach(k => CURATED_SOURCES[k].forEach(it => all.push({ it: it, pool: k })));
+
+      const scored = all.map(x => {
+        const t = (x.it.title + ' ' + x.it.summary + ' ' + x.it.platform).toLowerCase();
+        let score = 0;
+        tokens.forEach(tk => { if (t.indexOf(String(tk).toLowerCase()) >= 0) score += 3; });
+        if (x.pool === key) score += 8;
+        const hint = POOL_HINTS[x.pool];
+        if (hint && hint.test(topicText)) score += 3;
+        TOPIC_TERMS.forEach(ch => {
+          if (topicText.indexOf(ch) >= 0 && t.indexOf(ch) >= 0) score += 6;
+        });
+        return { it: x.it, score: score };
+      }).sort((a, b) => b.score - a.score);
+
+      return { scored: scored, key: key };
+    }
+
+    function dedupe(list) {
+      const seen = {};
+      const out = [];
+      list.forEach(x => { if (x && x.url && !seen[x.url]) { seen[x.url] = 1; out.push(x); } });
+      return out;
+    }
+
+    // 页面展示：相关度最高的 6 条
+    function pickCurated(cfg) {
+      const r = scoreSources(cfg);
+      const strong = r.scored.filter(x => x.score >= 8).map(x => x.it);
+      if (strong.length >= 3) return dedupe(strong).slice(0, 6);
+      return GENERIC_SOURCES;
+    }
+
+    // 报告参考文献：该方向全部资料（含未在页面展示的）
+    function pickCuratedAll(cfg) {
+      const r = scoreSources(cfg);
+      // 只有强相关（命中主题词/关键词）才进参考文献，避免混入无关领域
+      const strong = dedupe(r.scored.filter(x => x.score >= 8).map(x => x.it));
+      if (strong.length >= 3) return strong.slice(0, 10);
+      // 强相关不足时，补上通用宏观资料，但绝不再混入其他领域的文献
+      return dedupe(strong.concat(GENERIC_SOURCES)).slice(0, 10);
+    }
+
+    // 兜底：按关键词生成检索链接（仅在文献库无匹配时使用）
+    function buildTopicSources(cfg) {
+      const kw = (cfg.keywords && cfg.keywords.length) ? cfg.keywords[0] : String(cfg.topic || '').slice(0, 8);
+      const q = encodeURIComponent(kw);
+      const t = encodeURIComponent(String(cfg.topic || kw).slice(0, 30));
+      return [
+        { platform: '中国知网 CNKI', title: '知网检索：' + kw, summary: '按当前关键词检索期刊与学位论文，用于文献综述与假设来源。', url: 'https://kns.cnki.net/kns8s/defaultresult/index?kw=' + q },
+        { platform: '百度学术', title: '学术检索：' + String(cfg.topic || kw).slice(0, 20), summary: '跨库检索中英文文献与引用关系，核对研究是否已被做过。', url: 'https://xueshu.baidu.com/s?wd=' + t },
+        { platform: '人民网', title: '权威媒体报道检索：' + kw, summary: '查主流媒体关于该主题的报道口径与典型案例。', url: 'http://search.people.cn/s?keyword=' + q },
+        { platform: '中国政府网', title: '政策文件检索：' + kw, summary: '查与主题相关的国家政策、规划与白皮书原文。', url: 'https://sousuo.www.gov.cn/sousuo/search.shtml?searchWord=' + q },
+        { platform: '微信搜一搜', title: '公众号与行业解读：' + kw, summary: '查行业自媒体与机构公众号的解读，作为交叉参考。', url: 'https://weixin.sogou.com/weixin?type=2&query=' + q }
+      ];
+    }
+
+    // 扣子工作流可把插件“读过”的结果通过 ?facts= 传入（数值+说明+来源）
+    function parseFactsParam() {
+      try {
+        const raw = new URLSearchParams(window.location.search).get('facts');
+        if (!raw) return [];
+        const arr = JSON.parse(raw);
+        return Array.isArray(arr) ? arr.filter(x => x && x.num && x.label).map(x => ({
+          num: String(x.num), label: String(x.label), src: String(x.src || '扣子插件检索')
+        })) : [];
+      } catch (e) { return []; }
+    }
+
+    // 扣子可把“已读文献里的真实痛点”通过 ?pains= 传入
+    function parsePainsParam() {
+      try {
+        const raw = new URLSearchParams(window.location.search).get('pains');
+        if (!raw) return [];
+        const arr = JSON.parse(raw);
+        return Array.isArray(arr) ? arr.filter(x => typeof x === 'string' && x.length >= 2).slice(0, 8) : [];
+      } catch (e) { return []; }
+    }
+
+    // 扣子工作流可把插件检索到的真实结果通过 ?refs= 传入
+    function parseRefsParam() {
+      try {
+        const raw = new URLSearchParams(window.location.search).get('refs');
+        if (!raw) return [];
+        const arr = JSON.parse(raw);
+        return Array.isArray(arr) ? arr.filter(x => x && x.url).map(x => ({
+          platform: x.site || '检索结果', title: x.title || x.url, summary: x.summary || '由扣子工作流插件检索返回，建议打开原文核验。', url: x.url
+        })) : [];
+      } catch (e) { return []; }
+    }
+
     function renderPublicSources() {
       const grid = document.getElementById('sourceCardsGrid');
       if (!grid) return;
       const trackSpecific = PUBLIC_SOURCE_LIBRARY[currentTrack.id] || [];
-      const items = [...trackSpecific, ...PUBLIC_SOURCE_LIBRARY.common].slice(0, 3);
+      const refsFromCoze = parseRefsParam();
+      const trackItems = [...trackSpecific, ...PUBLIC_SOURCE_LIBRARY.common].slice(0, 3);
+      const topicItems = pickCurated(getFormConfig()).slice(0, 3);
+      const items = [...refsFromCoze.slice(0, 3), ...topicItems, ...trackItems].slice(0, 6);
       grid.innerHTML = items.map(item => `
         <div class="source-card">
           <div>
@@ -903,7 +1183,7 @@
 
     function getSourceJumpMarkdown(trackId) {
       const trackSpecific = PUBLIC_SOURCE_LIBRARY[trackId] || [];
-      const items = [...trackSpecific, ...PUBLIC_SOURCE_LIBRARY.common].slice(0, 3);
+      const items = [...pickCurated(getFormConfig()), ...trackSpecific, ...PUBLIC_SOURCE_LIBRARY.common].slice(0, 6);
       return items.map(it => `- [${it.title}（${it.platform}）](${it.url})`).join('\n');
     }
 
@@ -1055,7 +1335,53 @@
           box.innerHTML = stepNotes[s].map(n => `<span class="log-chip">已应用：${escapeHTML(n)}</span>`).join('');
         }
       }
+      for (let s2 = 1; s2 <= 4; s2++) {
+        const box2 = document.getElementById('log' + s2 + 'Box');
+        if (box2 && _parseLogs[s2]) {
+          box2.innerHTML = '<div style="margin-bottom:6px;padding:6px 10px;border-radius:8px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:12px;">🔍 识别到：' + escapeHTML(_parseLogs[s2]) + '</div>' + box2.innerHTML;
+        }
+      }
       document.getElementById('syncStatusPill').textContent = '● 全链路已联动同步';
+    }
+
+    // 四步实时成果摘要：让每一步都有明确的“展示 + 反馈”
+    function renderStepSummaries() {
+      const set = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
+
+      try {
+        const cfg = getFormConfig();
+        const lib = PUBLIC_SOURCE_LIBRARY || {};
+        const srcCount = 3 + Math.min(3, (buildTopicSources(getFormConfig()) || []).length) + Math.min(3, (parseRefsParam() || []).length);
+        set('summary-step1',
+          '📌 第一步成果：赛道「' + escapeHTML(currentTrack.tag) + '」｜题目：'
+          + escapeHTML(cfg.topic.slice(0, 22)) + (cfg.topic.length > 22 ? '…' : '')
+          + '｜对象：' + escapeHTML(cfg.target.slice(0, 16)) + '｜维度 4 个｜公开资料 ' + srcCount
+          + ' 条｜已应用意见 ' + stepNotes[1].length + ' 条');
+      } catch (e) { /* ignore */ }
+
+      if (generatedQuestions && generatedQuestions.length) {
+        const scale = generatedQuestions.filter(q => /量表/.test(q.type)).length;
+        const extra = generatedQuestions.filter(q => /专项/.test(q.type)).length;
+        set('summary-step2',
+          '📌 第二步成果：共 ' + generatedQuestions.length + ' 题（量表 ' + scale + ' 题 · 专项 ' + extra
+          + ' 题 · 甄别/行为/人口学 ' + (generatedQuestions.length - scale - extra) + ' 题）｜已应用意见 '
+          + stepNotes[2].length + ' 条');
+      }
+
+      if (simulatedData) {
+        set('summary-step3',
+          '📌 第三步成果：投放 ' + simulatedData.totalRaw + ' 份 · 有效 ' + simulatedData.validN
+          + ' 份（有效率 ' + simulatedData.validRate + '%，剔除 ' + simulatedData.invalidCount + ' 份废卷）'
+          + '｜Cronbach α = ' + simulatedData.totalAlpha + '｜图表 ' + (7 + ((simulatedData.majorStats && simulatedData.majorStats.length) ? 1 : 0)) + ' 张｜已应用意见 ' + stepNotes[3].length + ' 条');
+      }
+
+      const chCount = (window._latestReportBlocks || []).length;
+      const slideCount = (window._visualSlides || []).length;
+      if (chCount || slideCount) {
+        set('summary-step4',
+          '📌 第四步成果：报告 ' + chCount + ' 章｜答辩 PPT ' + slideCount + ' 页｜可导出 Word / PPT｜已应用意见 '
+          + stepNotes[4].length + ' 条');
+      }
     }
 
     function switchStep(stepNum) {
@@ -1064,6 +1390,8 @@
         document.getElementById(`panel-step${i}`).classList.toggle('active', i === stepNum);
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
+      renderStepSummaries();
+      renderPublicSources();
     }
 
     function renderTrackCards() {
@@ -1170,6 +1498,7 @@
       if (pill) {
         pill.textContent = `● 已按「${cfg.subject} / ${cfg.dims[0]}」联动重算`;
       }
+      renderStepSummaries();
     }
 
     // 将大白话/口语提问映射为规范的调研术语与短词（绝不原样保留“有多少人/白嫖/赚到钱/是不是都”等口语）
@@ -1233,7 +1562,267 @@
     }
 
     // 提交步骤一留言 -> 先提炼精炼表达（不直接原样堆砌大白话），再改写上方5个框并级联更新下游
+    // ===== 意见解析引擎：把用户原话转成结构化操作 =====
+    let _removedQKeys = [];
+    let _qEdits = [];
+    let _chDel = [];
+    let _chAdd = [];
+    let _trimCount = 0;
+    let _expandCount = 0;
+    let _extraQFoci = [];
+    let _parseLogs = { 1: '', 2: '', 3: '', 4: '' };
+    window._rawNotes = { 1: '', 2: '', 3: '', 4: '' };
+
+    function classifyText(text) {
+      const t = String(text || '');
+      if (/高校|大学|学生|校园|课程|教学|科研|本科|研究生|素养|学业|论文/.test(t)) return 'student';
+      if (/银发|中老年|老年|养生|主食|慢病|三高|药食同源|适老/.test(t)) return 'senior';
+      if (/企业|公司|商户|中小微|采购|B端|老板|经营|供应商|工厂/.test(t)) return 'b2b';
+      if (/短剧|剧集|视频|内容|直播|影视|追剧|画质/.test(t)) return 'content';
+      if (/手表|手环|硬件|设备|枕|穿戴|仪器|家电/.test(t)) return 'device';
+      if (/健康|医疗|疾病|康复|治疗|诊疗/.test(t)) return 'health';
+      return '';
+    }
+
+    function inferProfile(topic, subject) {
+      const key = classifyText(topic + ' ' + (subject || ''));
+      const P = {
+        student: {
+          track: 'youth_social',
+          target: '全国高校在读本科生与研究生（18-35 岁）',
+          dims: ['课程参与与使用深度', '学习科研赋能感知', '学术规范与伦理边界', '持续使用与推荐意愿'],
+          keywords: ['人工智能+', '高校实操', '科研赋能', '数字素养', '学术规范'],
+          subject: '高校AI实操平台'
+        },
+        senior: {
+          track: 'health_silver',
+          target: '50 岁以上中老年群体及负责采购的子女',
+          dims: ['功效针对性感知', '成分与安全信任', '食用与使用便利性', '持续复购与推荐意愿'],
+          keywords: ['银发经济', '药食同源', '健康养生', '适老化', '消费升级'],
+          subject: '适老健康产品'
+        },
+        b2b: {
+          track: 'b2b_saas',
+          target: '中小微企业主与个体经营者',
+          dims: ['信息获取痛点强度', '结论可信度', '定价接受度', '试用转化与采购意愿'],
+          keywords: ['降本增效', '信息困境', '轻量化工具', '付费意愿', '数字化转型'],
+          subject: '企业调研工具'
+        },
+        content: {
+          track: 'ai_media',
+          target: '18-45 岁短视频与剧集活跃用户',
+          dims: ['内容吸引力', '制作质量评价', '广告与付费模式容忍', '持续观看与推荐意愿'],
+          keywords: ['内容消费', '短视频', '付费意愿', '平台生态', '创作效率'],
+          subject: '内容产品'
+        },
+        device: {
+          track: 'hardware',
+          target: '有相关需求的 18-35 岁消费者',
+          dims: ['核心功能实用性', '数据准确性', '佩戴与使用舒适度', '持续使用与推荐意愿'],
+          keywords: ['智能硬件', '使用体验', '功能实用', '价格敏感', '口碑推荐'],
+          subject: '智能硬件产品'
+        },
+        health: {
+          track: 'health_silver',
+          target: '有健康管理需求的中老年群体',
+          dims: ['功效感知', '安全与信任', '专业背书认可', '持续使用与推荐意愿'],
+          keywords: ['健康管理', '医疗可及', '疗效信任', '专业背书', '慢病管理'],
+          subject: '健康服务'
+        }
+      };
+      return P[key] ? Object.assign({ key: key }, P[key]) : null;
+    }
+
+    function parseNoteIntent(raw) {
+      const text = String(raw || '');
+      const clauses = text.split(/[。！？!?\n；;]+/).map(x => x.trim()).filter(Boolean);
+      const ops = [];
+      const QUOTE = /["'“”‘’「」『』《》]([^"'“”‘’「」『』《》]{2,60})["'“”‘’「」『』《》]/;
+      const VERB = /(?:改为|更换为|替换为|换成|改成|设为|变为|调整为|转向|聚焦在|落地到)\s*[：:]?\s*/;
+
+      const pickValue = (clause) => {
+        const m = clause.match(VERB);
+        if (m) {
+          const rest = clause.slice(clause.indexOf(m[0]) + m[0].length);
+          const q2 = rest.match(QUOTE);
+          if (q2) return q2[1].trim();
+          return rest.replace(/^[：:，,\s]+/, '').replace(/[。；;]$/, '').trim();
+        }
+        const q = clause.match(QUOTE);
+        if (q) return q[1].trim();
+        const m2 = clause.match(/(?:是|为)\s*[：:]?\s*([^，,]+)/);
+        if (m2) return m2[1].trim();
+        return '';
+      };
+
+      clauses.forEach((cl) => {
+        const wantsChange = /(改为|更换|替换|换成|改成|设为|变为|调整|转向|换成|聚焦|落地)/.test(cl);
+        const isAbandon = /(放弃|不要|去掉|别再)/.test(cl) && !wantsChange;
+        if (isAbandon) return;
+
+        const aboutTarget = /对象|人群|受众|目标群体/.test(cl) && !/样本量|份数|投放/.test(cl);
+        const aboutDims = /维度|指标|测量项/.test(cl);
+        const aboutKw = /关键词|词云|背景词/.test(cl);
+        const aboutSubject = /简称|产品名|项目名/.test(cl) || (/产品/.test(cl) && /(更换|替换|换成|改为|改成|变为)/.test(cl));
+        const aboutTopic = /主题|题目|方向|选题/.test(cl) && !aboutTarget && !aboutDims && !aboutKw && !aboutSubject;
+
+        if (aboutTopic) {
+          const v = pickValue(cl);
+          if (v) ops.push({ type: 'topic', value: v });
+        }
+        if (aboutTarget) {
+          const v = pickValue(cl);
+          if (v) ops.push({ type: 'target', value: v });
+        }
+        if (aboutDims) {
+          const v = pickValue(cl);
+          if (v) {
+            const arr = v.split(/[,，、;；]+/).map(x => x.trim()).filter(x => x && x.length >= 2);
+            if (arr.length >= 2) ops.push({ type: 'dims', value: arr.slice(0, 4) });
+          }
+        }
+        if (aboutKw) {
+          const v = pickValue(cl);
+          if (v) {
+            const arr = v.split(/[,，、;；]+/).map(x => x.trim()).filter(x => x && x.length >= 1);
+            if (arr.length >= 2) ops.push({ type: 'keywords', value: arr.slice(0, 10) });
+          }
+        }
+        if (aboutSubject) {
+          const pm = cl.match(/(?:简称|产品(?:名称)?|项目名)[^，。]{0,10}?(?:改为|更换为|替换为|换成|改成|设为|为)/);
+          if (pm) {
+            let rest = cl.slice(cl.indexOf(pm[0]) + pm[0].length);
+            rest = rest.replace(/^[：:\s「『"'\u201c]+/, '');
+            let v = rest.split(/[，。；」』"'\u201d]/)[0].trim();
+            v = v.replace(/^具有[^，。]{0,20}?功能的/, '').replace(/^一款/, '').trim();
+            if (v.length > 14) v = v.slice(0, 14);
+            if (v) ops.push({ type: 'subject', value: v });
+          }
+        }
+      });
+
+      // 否定：某些字段保持不变
+      const frozen = {};
+      if (/(维度|指标)[^。；]{0,6}(不用|不需要|不必|保持|别动)/.test(text)) frozen.dims = 1;
+      if (/(对象|人群)[^。；]{0,6}(不用|不需要|不必|保持|别动)/.test(text)) frozen.target = 1;
+      if (/(题目|主题)[^。；]{0,6}(不用|不需要|不必|保持|别动)/.test(text)) frozen.topic = 1;
+      if (/(关键词|词云)[^。；]{0,6}(不用|不需要|不必|保持|别动)/.test(text)) frozen.keywords = 1;
+      if (Object.keys(frozen).length) ops.push({ type: 'freeze', value: frozen });
+
+      // 追加维度：“再加一个维度：售后体验”
+      const addDimsM = text.match(/(?:再加|增加|补充|添加|加)(?:上)?(?:一个|一项|几个)?(?:测量)?维度[：:]?\s*([^。；\n]+)/);
+      if (addDimsM) {
+        const arr = addDimsM[1].split(/[,，、;；]+/).map(x => x.trim()).filter(x => x.length >= 2);
+        if (arr.length) ops.push({ type: 'addDims2', value: arr });
+      }
+
+      // 指定位置替换：“把第二个维度换成价格敏感”
+      const atM = text.match(/第\s*([一二三四1-4])\s*个?维度\s*(?:改成|改为|换成|替换为)[：:]?\s*([^，。；\n]+)/);
+      if (atM) {
+        const idxMap = { '一': 0, '二': 1, '三': 2, '四': 3, '1': 0, '2': 1, '3': 2, '4': 3 };
+        ops.push({ type: 'setDimAt', idx: idxMap[atM[1]] !== undefined ? idxMap[atM[1]] : 0, value: atM[2].trim() });
+      }
+
+      // 删除维度 / 关键词
+      const delDimM = text.match(/(?:去掉|删除|不要|移除)\s*[「'"“]?([^，。；、」'"”]{2,14})[」'"”]?(?:这一?项|这个)?\s*维度/);
+      if (delDimM) ops.push({ type: 'delDim', value: delDimM[1].trim() });
+      const delKwM = text.match(/(?:去掉|删除|不要|移除)\s*[「'"“]?([^，。；、」'"”]{2,14})[」'"”]?(?:这个|这一项)?\s*关键词/);
+      if (delKwM) ops.push({ type: 'delKeyword', value: delKwM[1].trim() });
+
+      // 强调：“更侧重适老化设计”
+      const emphM = text.match(/(?:更侧重|更看重|重点(?:放在|突出|关注)|多关注|突出)\s*[：:]?\s*([^。；\n]+)/);
+      if (emphM) ops.push({ type: 'emphasize', value: emphM[1].split(/[,，、]/).map(x => x.trim()).filter(Boolean) });
+
+      // 改某一题的题干 / 增删章节
+      const editM = text.match(/(?:第)?\s*(\d{1,2})\s*题\s*(?:改成|改为|换成|修改为)[:：]?\s*([^。；\n]+)/);
+      if (editM) ops.push({ type: 'editQ', idx: parseInt(editM[1], 10), text: editM[2].trim() });
+      const chDel = text.match(/(?:删掉|删除|去掉)\s*第?\s*(\d{1,2})\s*章/);
+      if (chDel) ops.push({ type: 'chapterDel', idx: parseInt(chDel[1], 10) });
+      const chAdd = text.match(/第?\s*(\d{1,2})\s*章\s*(?:补充|加上|增加|强化|突出)[:：]?\s*([^。；\n]+)/);
+      if (chAdd) ops.push({ type: 'chapterAdd', idx: parseInt(chAdd[1], 10), text: chAdd[2].trim() });
+
+      const dimClause = clauses.find(cl => /(维度|考量|指标|因素)/.test(cl) && /(增加|补充|加入|纳入|加上)/.test(cl));
+      if (dimClause) {
+        const quotes = [];
+        const re = /[「『"'\u201c]([^」』"'\u201d]{2,16})[」』"'\u201d]/g;
+        let mm;
+        const dimClauseClean = dimClause.split(/，\s*(?:产品)?简称/)[0];
+        while ((mm = re.exec(dimClauseClean)) !== null) { quotes.push(mm[1].trim()); }
+        if (quotes.length === 0) {
+          const tail = dimClause.replace(/^[\s\S]*?(?:增加|补充|加入|纳入|加上)/, '')
+            .replace(/[对对的的考量]/g, ' ')
+            .split(/[，,、和与及]/).map(x => x.trim()).filter(x => x.length >= 2 && x.length <= 14);
+          quotes.push.apply(quotes, tail.slice(0, 3));
+        }
+        if (quotes.length) ops.push({ type: 'addDims', value: quotes.slice(0, 3) });
+      }
+
+      // 模糊意图兜底：精简 / 加深
+      const hasExplicitQ = ops.some(o => o.type === 'addQ' || o.type === 'delQKey' || o.type === 'delQIdx' || o.type === 'editQ');
+      if (!hasExplicitQ && /(太长|精简|删减|太多|缩短|减少题|题量)/.test(text)) ops.push({ type: 'trim', value: 3 });
+      if (/(太浅|不够深|深入|细化|展开|加深|增加深度)/.test(text)) ops.push({ type: 'expand', value: 1 });
+
+      // 赛道切换
+      if (/命题一|智能硬件|硬件赛道/.test(text)) ops.push({ type: 'track', value: 'hardware' });
+      else if (/命题二|AI与媒介|媒介赛道/.test(text)) ops.push({ type: 'track', value: 'ai_media' });
+      else if (/命题三|银发|中老年赛道|主食赛道/.test(text)) ops.push({ type: 'track', value: 'health_silver' });
+      else if (/命题四|青年与民生|青年赛道|民生赛道/.test(text)) ops.push({ type: 'track', value: 'youth_social' });
+      else if (/命题五|企业数字化|中小微|B2B|b2b/i.test(text)) ops.push({ type: 'track', value: 'b2b_saas' });
+
+      // 全文中扫描：样本量 / 加题 / 删题 / 倾向
+      const n = text.match(/(\d{2,5})\s*(?:份|个样本|人)/);
+      if (n) ops.push({ type: 'sample', value: Math.max(300, Math.min(2000, parseInt(n[1], 10))) });
+      const addM = text.match(/(?:新增|增加|补充|加上)\s*([^\s，。；、]{2,18}?)(?:的)?(?:题项|题目|问题|单选题)/);
+      if (addM) ops.push({ type: 'addQ', value: addM[1] });
+      const delM = text.match(/(?:删掉|删除|去掉|移除)\s*(?:第)?\s*(\d{1,2})\s*题/);
+      if (delM) ops.push({ type: 'delQIdx', value: parseInt(delM[1], 10) });
+      const delK = text.match(/(?:删掉|删除|去掉|移除)\s*(?:含|带有|关于)?\s*[\u201c\u201d"']?([^\u201c\u201d"'\s，。；、\d]{2,12})[\u201c\u201d"']?(?:的)?(?:题|题项)/);
+      if (delK) ops.push({ type: 'delQKey', value: delK[1] });
+      if (/(贵|价格|性价比|预算|付费)/.test(text)) ops.push({ type: 'bias', value: 'price' });
+      if (/(沉迷|时长|熬夜|使用时间|每天看)/.test(text)) ops.push({ type: 'bias', value: 'time' });
+      if (/(信任|可信|安全|风险|副作用)/.test(text)) ops.push({ type: 'bias', value: 'trust' });
+      return ops;
+    }
+
+    function describeOps(ops) {
+      if (!ops.length) return '已记录原话，作为本步修改要求参与联动';
+      return ops.map(o => {
+        if (o.type === 'dims') return '测量维度→' + o.value.join('、');
+        if (o.type === 'target') return '调研对象→' + o.value;
+        if (o.type === 'topic') return '题目→' + o.value;
+        if (o.type === 'subject') return '简称→' + o.value;
+        if (o.type === 'keywords') return '关键词→' + o.value.join('、');
+        if (o.type === 'freeze') return '保持不变→' + Object.keys(o.value).map(k => ({ dims: '维度', target: '对象', topic: '题目', keywords: '关键词' }[k] || k)).join('、');
+        if (o.type === 'addDims2') return '追加维度→' + o.value.join('、');
+        if (o.type === 'setDimAt') return '替换第 ' + (o.idx + 1) + ' 个维度→' + o.value;
+        if (o.type === 'delDim') return '删除维度→' + o.value;
+        if (o.type === 'delKeyword') return '删除关键词→' + o.value;
+        if (o.type === 'emphasize') return '侧重→' + o.value.join('、');
+        if (o.type === 'addDims') return '补充维度→' + o.value.join('、');
+        if (o.type === 'trim') return '精简题量→删减 ' + o.value + ' 题';
+        if (o.type === 'expand') return '加深内容→每个维度各加 1 题';
+        if (o.type === 'editQ') return '第 ' + o.idx + ' 题→' + o.text;
+        if (o.type === 'chapterDel') return '删除第 ' + o.idx + ' 章';
+        if (o.type === 'chapterAdd') return '第 ' + o.idx + ' 章补充→' + o.text;
+        if (o.type === 'track') {
+          const t = TRACK_PRESETS.find(x => x.id === o.value);
+          return '赛道→' + (t ? t.tag : o.value);
+        }
+        if (o.type === 'sample') return '样本量→' + o.value + ' 份';
+        if (o.type === 'addQ') return '新增题项→' + o.value;
+        if (o.type === 'delQIdx') return '删除第 ' + o.value + ' 题';
+        if (o.type === 'delQKey') return '删除含“' + o.value + '”的题';
+        if (o.type === 'bias') return '调整倾向→' + ({ price: '价格敏感', time: '使用时长', trust: '信任顾虑' }[o.value] || o.value);
+        return o.type;
+      }).join('；');
+    }
+
     function applyStep1Note() {
+      const _dimsAtStart = document.getElementById('dimsInput').value;
+      const _kwAtStart = document.getElementById('bgKeywordsInput').value;
+      const _targetAtStart = document.getElementById('targetInput').value;
+      const _topicAtStart = document.getElementById('topicInput').value;
+      const _subjAtStart = document.getElementById('subjectInput').value;
       const rawVal = document.getElementById('note1Input').value.trim();
       if (!rawVal) { showToast('请先输入步骤一的修改意见'); return; }
 
@@ -1244,6 +1833,11 @@
       const kwEl = document.getElementById('bgKeywordsInput');
 
       const intent = distillColloquialIntent(rawVal, subjEl.value.trim());
+      window._rawNotes[1] = rawVal;
+      const ops = parseNoteIntent(rawVal);
+      const _hasTopic = ops.some(o => o.type === 'topic');
+      const _hasSubj = ops.some(o => o.type === 'subject');
+      _parseLogs[1] = describeOps(ops) + ((_hasTopic && !_hasSubj) ? '（提示：产品简称未改，如需同步请补充「简称：…」）' : '');
 
       // 记录已提炼的核心要点（而非原句大白话堆砌）
       stepNotes[1].push(intent.focusTag);
@@ -1269,22 +1863,16 @@
       }
       dimsEl.value = dims.join(',');
 
-      // 2. 总题目联动：融入提炼后的精炼焦点（不塞入整段口语）
+      // 2. 总题目联动：仅在用户显式给出「题目：xxx」时替换；否则保持原题，不再拼“（关注点）”括号后缀
       const topicExplicit = rawVal.match(/(?:总题目|报告题目|题目)[:：]\s*([^\n，。；]+)/);
       if (topicExplicit) {
         topicEl.value = topicExplicit[1].trim();
-      } else {
-        const baseTopic = topicEl.value.replace(/（[^）]*）$/, '').trim();
-        topicEl.value = `${baseTopic}（${intent.focusTag}）`;
       }
 
-      // 3. 目标调研对象联动：若涉及人群/群体/地域等提炼要点，更新调研对象
+      // 3. 目标调研对象联动：仅在用户显式给出「对象：xxx」时替换；否则保持原对象，不拼括号后缀
       const targetExplicit = rawVal.match(/(?:对象|群体|人群|受众)[:：]\s*([^\n，。；]+)/);
       if (targetExplicit) {
         targetEl.value = targetExplicit[1].trim();
-      } else if (intent.isAudienceIntent) {
-        const baseTarget = targetEl.value.replace(/（[^）]*）$/, '').trim();
-        targetEl.value = `${baseTarget}（${intent.focusTag}）`;
       }
 
       // 4. 调研产品/对象简称联动（若显式指定）
@@ -1298,9 +1886,147 @@
       const mergedKws = [...new Set([...intent.keywords, ...existingKws])].slice(0, 10);
       kwEl.value = mergedKws.join(',');
 
+      // 主题变更时推断所属领域，必要时先切赛道（切赛道会重置输入，随后由下面覆盖）
+      const newTopicVal = (ops.find(o => o.type === 'topic') || {}).value || topicEl.value;
+      const newSubjVal = (ops.find(o => o.type === 'subject') || {}).value || subjEl.value;
+      const prof = inferProfile(newTopicVal, newSubjVal);
+      const topicChanged = ops.some(o => o.type === 'topic');
+
+      const explicitTrack = ops.find(o => o.type === 'track');
+      if (explicitTrack) {
+        const t = TRACK_PRESETS.find(x => x.id === explicitTrack.value);
+        if (t && currentTrack.id !== t.id) selectTrack(t.id);
+      } else if (topicChanged && prof && currentTrack.id !== prof.track) {
+        selectTrack(prof.track);
+      }
+
+      // 补充维度：优先并入，超出 4 个则替换中间两项
+      ops.filter(o => o.type === 'addDims').forEach(o => {
+        if (prof) {
+          // 用领域画像打底：首个驱动维度 + 用户指定 + 行为意愿收尾
+          const head = prof.dims[0];
+          const tailDim = prof.dims[prof.dims.length - 1];
+          const merged = [head].concat(o.value.slice(0, 2)).concat([tailDim])
+            .filter((v, i, a) => a.indexOf(v) === i);
+          dimsEl.value = merged.slice(0, 4).join(',');
+        } else {
+          let arr = dimsEl.value.split(/[,，、]/).map(x => x.trim()).filter(Boolean);
+          o.value.forEach(d => { if (arr.indexOf(d) < 0) arr.push(d); });
+          dimsEl.value = arr.slice(0, 4).join(',');
+        }
+      });
+
+      // 记录改动前的题目与简称，用于同步改写题目
+      const _prevTopic = _topicAtStart;
+      const _prevSubject = _subjAtStart;
+      const _baseDims = _dimsAtStart;
+      const _baseKw = _kwAtStart;
+
+      // 以解析结果为准，覆盖旧逻辑可能写回的值
+      ops.forEach(o => {
+        if (o.type === 'trim') _trimCount = o.value;
+        if (o.type === 'expand') _expandCount = o.value;
+        if (o.type === 'topic') topicEl.value = o.value;
+        if (o.type === 'target') targetEl.value = o.value;
+        if (o.type === 'subject') subjEl.value = o.value;
+        if (o.type === 'dims') dimsEl.value = o.value.join(',');
+        if (o.type === 'keywords') kwEl.value = o.value.join(',');
+        if (o.type === 'addQ') _extraQFoci.push(o.value);
+        if (o.type === 'delQKey') _removedQKeys.push(o.value);
+        if (o.type === 'delQIdx') _removedQKeys.push('#' + o.value);
+      });
+
+      // 维度/关键词的增、删、定位替换、强调
+      ops.forEach(o => {
+        const baseDims = _baseDims.split(/[,，、]/).map(x => x.trim()).filter(Boolean);
+        const baseKw = _baseKw.split(/[,，、]/).map(x => x.trim()).filter(Boolean);
+        let dArr = baseDims.slice();
+        let kArr = baseKw.slice();
+        if (o.type === 'addDims2') {
+          const head = baseDims.slice(0, 2);
+          const tail = baseDims.length ? [baseDims[baseDims.length - 1]] : [];
+          const merged = head.concat(o.value.filter(v => baseDims.indexOf(v) < 0)).concat(tail);
+          const uniq = merged.filter((v, i, a) => a.indexOf(v) === i);
+          dimsEl.value = uniq.slice(0, 4).join(',');
+        }
+        if (o.type === 'setDimAt') {
+          if (dArr[o.idx] !== undefined) { dArr[o.idx] = o.value; dimsEl.value = dArr.join(','); }
+        }
+        if (o.type === 'delDim') {
+          dArr = dArr.filter(v => v.indexOf(o.value) < 0);
+          if (dArr.length >= 3) dimsEl.value = dArr.join(',');
+        }
+        if (o.type === 'delKeyword') {
+          kArr = kArr.filter(v => v.indexOf(o.value) < 0);
+          kwEl.value = kArr.join(',');
+        }
+        if (o.type === 'emphasize') {
+          // 命中的维度/关键词提到最前，未命中则追加为关键词
+          o.value.forEach(v => {
+            const di = dArr.findIndex(x => x.indexOf(v) >= 0 || v.indexOf(x) >= 0);
+            if (di > 0) { const t = dArr.splice(di, 1)[0]; dArr.unshift(t); }
+            const ki = kArr.findIndex(x => x.indexOf(v) >= 0 || v.indexOf(x) >= 0);
+            if (ki > 0) { const t = kArr.splice(ki, 1)[0]; kArr.unshift(t); }
+            if (di < 0 && ki < 0) kArr.unshift(v);
+          });
+          dimsEl.value = dArr.slice(0, 4).join(',');
+          kwEl.value = kArr.slice(0, 10).join(',');
+        }
+      });
+
+      // 若本步有结构化指令，未被指令涉及的维度/关键词回到原值（清掉旧逻辑追加的碎片）
+      (function () {
+        const t2 = {};
+        ops.forEach(o => { t2[o.type] = 1; });
+        const dimsTouched = t2.dims || t2.addDims || t2.addDims2 || t2.setDimAt || t2.delDim;
+        const kwTouched = t2.keywords || t2.delKeyword || t2.emphasize;
+        if (ops.length && !dimsTouched) dimsEl.value = _baseDims;
+        if (ops.length && !kwTouched) kwEl.value = _baseKw;
+        if (kwTouched) {
+          // 去重并保持顺序
+          const arr = kwEl.value.split(/[,，、]/).map(x => x.trim()).filter((x, i, a) => x && a.indexOf(x) === i);
+          kwEl.value = arr.join(',');
+        }
+      })();
+
+      // 题目同步：产品名或人群变了，题目里的旧说法一起换掉
+      (function () {
+        const touched2 = {};
+        ops.forEach(o => { touched2[o.type] = 1; });
+        let tp = topicEl.value;
+        if ((touched2.subject || touched2.target) && tp === _prevTopic) {
+          if (touched2.subject && _prevSubject && subjEl.value !== _prevSubject) {
+            tp = tp.split(_prevSubject).join(subjEl.value);
+          }
+          if (touched2.target) {
+            const audNew = String(targetEl.value).match(/(独居老人|中老年|老年人|银发族|大学生|在校学生|青年|企业主|家长|宝妈|下沉市场)/);
+            if (audNew) {
+              tp = tp.replace(/(大学生|高校学生|在校学生|青年|中老年|独居老人|银发族|老年人|企业主|家长|宝妈|下沉市场用户)/g, audNew[1]);
+            }
+          }
+          topicEl.value = tp;
+        }
+      })();
+
+      // 一致性推理：主题变了，用户没提但明显不匹配的字段，按新主题补齐
+      const _frozen = (ops.find(o => o.type === 'freeze') || { value: {} }).value;
+      if (topicChanged && prof) {
+        const touched = {};
+        ops.forEach(o => { touched[o.type] = 1; });
+        const filled = [];
+        if (!touched.target && !_frozen.target && targetEl.value !== prof.target) { targetEl.value = prof.target; filled.push('调研对象'); }
+        if (!touched.dims && !touched.addDims && !touched.addDims2 && !touched.setDimAt && !_frozen.dims && classifyText(dimsEl.value) !== prof.key) { dimsEl.value = prof.dims.join(','); filled.push('测量维度'); }
+        if (!touched.keywords && !touched.emphasize && !touched.delKeyword && !_frozen.keywords && classifyText(kwEl.value) !== prof.key) { kwEl.value = prof.keywords.join(','); filled.push('关键词'); }
+        if (!touched.subject && prof.subject) { subjEl.value = prof.subject; filled.push('简称'); }
+        if (filled.length) {
+          _parseLogs[1] = (_parseLogs[1] || '') + '；【自动补全】' + filled.join('、') + '（按新主题推断）';
+        }
+      }
+
       renderNoteLogs();
       executeCascadeNow();
       showToast(`已提炼核心要点「${intent.focusTag}」，同步更新上方输入框与后续步骤！`);
+      renderStepSummaries();
     }
 
     // 提交步骤二问卷修改意见 -> 真正重构量表题干与增设针对性新题目，并重抽样数据与报告
@@ -1308,6 +2034,19 @@
       const val = document.getElementById('note2Input').value.trim();
       if (!val) { showToast('请先输入对问卷的修改意见'); return; }
       const intent = distillColloquialIntent(val, document.getElementById('subjectInput').value.trim());
+      window._rawNotes[2] = val;
+      const ops2 = parseNoteIntent(val);
+      _parseLogs[2] = describeOps(ops2);
+      ops2.forEach(o => {
+        if (o.type === 'trim') _trimCount = o.value;
+        if (o.type === 'expand') _expandCount = o.value;
+        if (o.type === 'editQ') _qEdits.push({ idx: o.idx, text: o.text });
+        if (o.type === 'addQ') _extraQFoci.push(o.value);
+        if (o.type === 'delQKey') _removedQKeys.push(o.value);
+        if (o.type === 'delQIdx') _removedQKeys.push('#' + o.value);
+        if (o.type === 'dims') document.getElementById('dimsInput').value = o.value.join(',');
+        if (o.type === 'target') document.getElementById('targetInput').value = o.value;
+      });
       stepNotes[2].push(intent.focusTag);
       if (!window._rawStep2Notes) window._rawStep2Notes = [];
       window._rawStep2Notes.push(val);
@@ -1318,6 +2057,7 @@
       runSimulation(false);
       generateReportAndPPT(false);
       showToast(`已根据「${intent.focusTag}」重构问卷题干与新增专项测量题，数据与报告已联动更新！`);
+      renderStepSummaries();
     }
 
     // 提交步骤三数据与图表修改意见 -> 调整人设/均分权重并重绘图表与报告
@@ -1327,31 +2067,58 @@
       stepNotes[3].push(val);
       document.getElementById('note3Input').value = '';
 
-      if (/尝鲜|积极|高|提升|增加/.test(val)) {
-        simBias.eagerBoost = Math.min(0.15, simBias.eagerBoost + 0.06);
+      window._rawNotes[3] = val;
+      const ops3 = parseNoteIntent(val);
+      _parseLogs[3] = describeOps(ops3);
+      ops3.forEach(o => {
+        if (o.type === 'sample') {
+          const sel = document.getElementById('sampleSizeSelect');
+          if (sel) { sel.value = String(o.value); }
+        }
+        if (o.type === 'bias' && o.value === 'trust') simBias.scoreShift = Math.max(-0.35, simBias.scoreShift - 0.10);
+        if (o.type === 'bias' && o.value === 'time') simBias.painPriorityIdx = 1;
+      });
+
+      // 支持"提高到 50%"这类量化指令：直接设定尝鲜派占比
+      const pctMatch = val.match(/(\d{1,3})\s*%/);
+      const pctVal = pctMatch ? Math.min(90, Math.max(5, parseInt(pctMatch[1], 10))) / 100 : null;
+      if (/尝鲜|积极|年轻|新潮|尝新/.test(val)) {
+        if (pctVal != null) simBias.eagerOverride = pctVal;
+        else simBias.eagerBoost = Math.min(0.15, simBias.eagerBoost + 0.06);
         simBias.scoreShift = Math.min(0.35, simBias.scoreShift + 0.12);
       }
-      if (/低|差评|痛点|价格|贵/.test(val)) {
+      if (/低|差评|痛点|价格|贵|不满/.test(val)) {
         simBias.scoreShift = Math.max(-0.35, simBias.scoreShift - 0.12);
         simBias.painPriorityIdx = 0;
+      }
+      if (/满意.*(提高|提升)|均分.*(提高|提升)|乐观/.test(val)) {
+        simBias.scoreShift = Math.min(0.35, simBias.scoreShift + 0.12);
       }
 
       renderNoteLogs();
       runSimulation(false);
       generateReportAndPPT(false);
-      showToast('模拟数据与 5 张图表已按意见重算，8章报告与PPT已同步！');
+      showToast('模拟数据与 7 张图表已按意见重算，8章报告与PPT已同步！');
+      renderStepSummaries();
     }
 
     // 提交步骤四终稿润色意见 -> 更新8大报告章节与9页PPT
     function applyStep4Note() {
       const val = document.getElementById('note4Input').value.trim();
       if (!val) { showToast('请先输入对报告或 PPT 的修改意见'); return; }
+      const ops4 = parseNoteIntent(val);
+      _parseLogs[4] = describeOps(ops4);
+      ops4.forEach(o => {
+        if (o.type === 'chapterDel') _chDel.push(o.idx);
+        if (o.type === 'chapterAdd') _chAdd.push({ idx: o.idx, text: o.text });
+      });
       stepNotes[4].push(val);
       document.getElementById('note4Input').value = '';
 
       renderNoteLogs();
       generateReportAndPPT(false);
       showToast('终稿润色意见已同步至 8 大报告章节与 9 页答辩 PPT！');
+      renderStepSummaries();
     }
 
     // 支持扣子工作流 URL 传参（含 step 跳转与 note1~note4 留言同步）
@@ -1371,17 +2138,21 @@
       if (params.get('subject')) document.getElementById('subjectInput').value = params.get('subject');
       if (params.get('keywords')) document.getElementById('bgKeywordsInput').value = params.get('keywords');
 
-      // 接收扣子传来的各步骤留言意见并自动回填应用
+      // 接收扣子传来的各步骤留言意见：先回填输入框，随后真正执行（会改写内容并重算）
       for (let s = 1; s <= 4; s++) {
         const n = params.get(`note${s}`);
-        if (n) {
-          stepNotes[s].push(n);
-          const inp = document.getElementById(`note${s}Input`);
-          if (inp) inp.value = n;
-        }
+        const inp = document.getElementById(`note${s}Input`);
+        if (n && inp) inp.value = n;
       }
 
       cascadeFromStep1();
+
+      // 关键：真正应用各步意见，让网页内容随之变动（不再只是记录）
+      if (params.get('note1')) { try { applyStep1Note(); } catch (e) { console.warn(e); } }
+      if (params.get('note2')) { try { applyStep2Note(); } catch (e) { console.warn(e); } }
+      if (params.get('note3')) { try { applyStep3Note(); } catch (e) { console.warn(e); } }
+      if (params.get('note4')) { try { applyStep4Note(); } catch (e) { console.warn(e); } }
+
       renderNoteLogs();
 
       const targetStep = parseInt(params.get('step') || '0', 10);
@@ -1389,6 +2160,35 @@
         switchStep(targetStep);
       } else if (params.get('topic') || params.get('auto') === '1') {
         switchStep(4);
+      }
+    }
+
+    // 把网页当前状态导出成带参链接，便于把结果回填给扣子，形成“扣子→网页→扣子”闭环
+    function buildStateURL() {
+      const cfg = getFormConfig();
+      const params = new URLSearchParams();
+      params.set('track', currentTrack.id);
+      params.set('topic', cfg.topic);
+      params.set('target', cfg.target);
+      params.set('subject', cfg.subject);
+      params.set('dims', cfg.dims.join(','));
+      params.set('keywords', cfg.keywords.join(','));
+      for (let s = 1; s <= 4; s++) {
+        const arr = stepNotes[s] || [];
+        if (arr.length) params.set('note' + s, arr[arr.length - 1]);
+      }
+      params.set('step', '1');
+      const base = location.href.split('?')[0].split('#')[0];
+      return base + '?' + params.toString();
+    }
+
+    function copyStateLink() {
+      const url = buildStateURL();
+      const ok = function () { showToast('已复制当前状态链接，可粘贴回扣子继续下一步'); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(ok, function () { showToast(url); });
+      } else {
+        showToast(url);
       }
     }
 
@@ -1403,6 +2203,406 @@
       const keywords = (document.getElementById('bgKeywordsInput').value.trim() || currentTrack.keywords)
         .split(/[,，、;；]+/).map(s => s.trim()).filter(Boolean);
       return { topic, target, subject, dims, keywords };
+    }
+
+    // —— 维度语义识别器：把任意自定义维度归入自然问法类别，避免“在XX上的表现能满足需求”式的生硬套模板 ——
+    function dimCoreName(dimName) {
+      let n = String(dimName || '');
+      n = n.replace(/^[\[【（(]+/, '').replace(/[\]】）)]+$/, '');
+      n = n.replace(/[（(][^）)]*[)）]/g, '');
+      n = n.replace(/(偏好|意愿|接受度|容忍度|敏感度|程度|水平|评价|感知|认同|满意度|重要性|倾向|态度|能力|素养|合理性|体验|感受)$/, '');
+      n = n.trim();
+      return n || String(dimName || '核心维度').trim();
+    }
+
+    let _ruleUsage = {};
+
+    function classifyDimCategory(dimName, dimIdx) {
+      const n = String(dimName || '');
+      if (/购买意愿|推荐意愿|使用意愿|付费意愿|复购|续费|留存|回购|忠诚/.test(n)) return 'intent';
+      if (/功效|作用|效果|针对性|调理|疗效|降糖|控糖|降脂|养生/.test(n)) return 'efficacy';
+      if (/成分|配料|原料|药食同源|配方|含量/.test(n)) return 'ingredient';
+      if (/安全|副作用|风险|依赖|长期食用|适宜/.test(n)) return 'safety';
+      if (/付费|价格|定价|性价比|预算|解锁|充值|订阅|变现|白嫖|免费|贵|便宜|成本|花费|金额|费用/.test(n)) return 'price';
+      if (/痕迹|穿帮|出戏|违和|僵硬|失真|AI感/.test(n)) return 'artifact';
+      if (/信任|可信|真实|合规|伦理|隐私|幻觉|造假|识别|可靠|担忧|背书|认证/.test(n)) return 'trust';
+      if (/广告|植入|弹窗|会员|规则|机制|限制|门槛|打断|频次/.test(n)) return 'rule_ad';
+      if (/内容|题材|剧情|猎奇|审美|创意|土味|爽|套路|抓人|上头|共情|情怀|风格/.test(n)) return 'content';
+      if (/体验|画质|自然|流畅|沉浸|质感|适配|观感|清晰|顺滑|口型|表情|视听|口感|咀嚼|适老/.test(n)) return 'experience';
+      if (/社交|分享|口碑|同伴|同学|家庭|代际|圈子|传播|熟人/.test(n)) return 'social';
+      if (/孝|面子|情感|情怀|心意|陪伴|认同|归属/.test(n)) return 'emotion';
+      if (/包装|易撕|开盖|嚼|吞咽|携带|说明书/.test(n)) return 'convenience';
+      if (/准确|精准|误差|偏差|测得准|数据准|监测准/.test(n)) return 'accuracy';
+      if (/制作|质量|画质|清晰|音质|做工|材质/.test(n)) return 'quality';
+      if (/海外|跨境|外贸|出海|国外|境外/.test(n)) return 'overseas';
+      if (/盲区|信息|数据|情报|调研|报告|了解|掌握|认知/.test(n)) return 'info';
+      if (/成本|获客|花费|开销|投入/.test(n)) return 'cost';
+      if (/按次|按需|采用|采纳|试用|上手/.test(n)) return 'adopt';
+      if (/功能|实用|有效|便捷|效率|好用|专业|解决|需求|价值|省时|辅助|易用|界面|操作|上手/.test(n)) return 'function';
+      if (dimIdx === 3) return 'intent';
+      return 'neutral';
+    }
+
+    // 用于 KANO 提问的名词短语（读起来像人话）
+    const PLAIN_NOUN = {
+      efficacy: '实际效果',
+      ingredient: '成分标注',
+      safety: '长期使用的安全性',
+      trust: '品牌可信度',
+      price: '价格',
+      intent: '再次购买的意愿',
+      experience: '使用体验',
+      function: '解决问题的能力',
+      content: '内容质量',
+      rule_ad: '广告与收费规则',
+      artifact: '画面自然度',
+      social: '身边人的评价',
+      overseas: '对海外市场的了解',
+      info: '信息的可用性',
+      cost: '成本控制',
+      adopt: '上手难度',
+      accuracy: '数据准确性',
+      quality: '做工与质感',
+      emotion: '心意表达',
+      convenience: '包装与食用便利',
+      neutral: '整体表现'
+    };
+
+    // 每个概念对应的口语短语（用于三种角度组句，避免同义重复）
+    const PLAIN_PHRASE = {
+      efficacy: '它到底有没有效果',
+      ingredient: '成分标得清不清楚',
+      safety: '长期用安不安全',
+      trust: '这个牌子靠不靠得住',
+      price: '价格值不值',
+      intent: '还愿不愿意再买',
+      experience: '用起来顺不顺手',
+      function: '能不能真的解决问题',
+      content: '内容有没有意思',
+      rule_ad: '广告和收费规不规则',
+      artifact: '画面自不自然',
+      social: '身边人怎么评价',
+      overseas: '对海外市场了解得够不够',
+      info: '信息够不够用',
+      cost: '成本能不能降下来',
+      adopt: '好不好上手',
+      neutral: '整体的表现'
+    };
+
+    // 口语化量表句：不出现维度名词，只描述真实场景与感受
+    const CONCEPT_SENTENCES = {
+      efficacy: [
+        '用了一段时间后，我能感觉到它是真的有效果。',
+        '它的实际效果，和我一开始期待的差不多。',
+        '如果用了之后没什么感觉，我大概就不会再买了。'
+      ],
+      ingredient: [
+        '买之前，我会先看一眼配料表写了什么。',
+        '它标出来的成分，和实际用起来的感受对得上。',
+        '要是成分写得很含糊，我就不太敢买。'
+      ],
+      safety: [
+        '我会担心长期用下来会不会有问题。',
+        '按说明连续用了一段时间，我没觉得哪里不对劲。',
+        '如果真的出问题，那我肯定不会再用了。'
+      ],
+      convenience: [
+        '包装好不好打开，对老人家来说很实际。',
+        '撕口和盖子不费劲，一个人也能弄好。',
+        '如果每次开包装都要人帮忙，我就不太想买了。'
+      ],
+      quality: [
+        '画面和声音的质感，我看第一眼就有判断。',
+        '看的时候没觉得哪里粗糙，能投入进去。',
+        '如果一看就是粗制滥造，我就不想看了。'
+      ],
+      accuracy: [
+        '它测出来的数据，和我自己的感觉差不多。',
+        '数据基本准，我不用再自己核对一遍。',
+        '要是数据明显不准，我很快就不会再信它。'
+      ],
+      trust: [
+        '我更愿意选身边人提过、或者有权威推荐的牌子。',
+        '它说的那些效果，我基本上是信的。',
+        '如果发现宣传夸大，我心里就会给它打个折扣。'
+      ],
+      price: [
+        '这个价格，我觉得还算值。',
+        '和同类的东西比，它的价格我能接受。',
+        '如果价格再往上涨，我就不太会考虑了。'
+      ],
+      intent: [
+        '用完之后，我还愿意再买它。',
+        '下次有同样的需要，我会优先想到它。',
+        '我愿意把它推荐给身边合适的人。'
+      ],
+      experience: [
+        '用起来顺不顺手，是我很在意的一点。',
+        '整个过程比我预想的要省事。',
+        '如果每次用都很麻烦，我可能就懒得用了。'
+      ],
+      function: [
+        '我最看重的，是它能不能真的帮我解决问题。',
+        '用完确实帮我省了不少时间和精力。',
+        '要是关键时候掉链子，我就不敢再依赖它。'
+      ],
+      content: [
+        '内容有没有新意，决定我会不会点开。',
+        '看的时候我基本不会快进，能一直看下去。',
+        '如果一看开头就猜到结尾，我就不想再看了。'
+      ],
+      rule_ad: [
+        '广告出现的方式，会影响我愿不愿意继续看。',
+        '付费规则写得比较清楚，我知道自己在为什么花钱。',
+        '如果广告太频繁，或者规则藏着掖着，我会直接放弃。'
+      ],
+      artifact: [
+        '画面自不自然，我一眼就能看出来。',
+        '看的时候没有明显的违和感，能投入进去。',
+        '如果一眼就看出是机器做的，我就出戏了。'
+      ],
+      social: [
+        '身边人的看法，会影响我的选择。',
+        '用得好，我会主动推荐给聊得来的朋友。',
+        '如果身边人评价一般，我可能就不太会去试。'
+      ],
+      overseas: [
+        '做海外生意时，我最怕对当地情况不了解。',
+        '它提供的信息，能帮我少走一些弯路。',
+        '如果对海外市场判断错了，损失会很大。'
+      ],
+      info: [
+        '它能帮我把想了解的情况弄清楚。',
+        '拿到的信息，我基本能直接用来做判断。',
+        '如果信息不清不楚，我就不敢靠它做决定。'
+      ],
+      cost: [
+        '我最关心的是它能不能帮我省下成本。',
+        '用了之后，花在这上面的钱确实少了。',
+        '如果成本降不下来，我就不会继续用。'
+      ],
+      adopt: [
+        '有需要的时候，我愿意按次付费用它。',
+        '它的用法不复杂，我基本能自己上手。',
+        '如果用了发现用不上，我就不会再用第二次。'
+      ],
+      neutral: [
+        '整体用下来，它给我的感觉是不错的。',
+        '它在我最在意的那一点上，做得还算到位。',
+        '如果这一点做得不好，我下次就不会选了。'
+      ]
+    };
+
+    // 同类维度重复时用的备用句式，避免两题一模一样
+    const CONCEPT_ALT = {
+      efficacy: [
+        '和宣传里说的相比，它实际的效果更接近哪一种？',
+        '坚持用下来，我确实看到了变化。',
+        '效果要是不稳定，我对它的信心就会下降。'
+      ],
+      convenience: [
+        '说明上的字够不够大、步骤清不清楚，我也在意。',
+        '包装设计考虑到了老人实际使用的场景。',
+        '包装要是糊弄，我会觉得这个牌子不上心。'
+      ],
+      quality: [
+        '细节做得到不到位，看的时候很明显。',
+        '和同价位的东西比，它的做工算好的。',
+        '做工要是不行，我会觉得不值这个价。'
+      ],
+      accuracy: [
+        '和我自己手动记录的数比，它的结果对得上。',
+        '用久了，我没发现数据有明显偏差。',
+        '数据要是老飘，我会觉得这钱花得不值。'
+      ],
+      trust: [
+        '出了问题时，它的售后能让我放心。',
+        '我更相信有真实用户评价支撑的说法。',
+        '一旦发现数据造假，这个牌子我就不会再碰。'
+      ],
+      price: [
+        '同样的东西，我会挑性价比更高的那家。',
+        '这个花费在我的预算之内。',
+        '如果长期成本太高，我会考虑换别家。'
+      ],
+      experience: [
+        '第一次上手的时候，我没花太多时间就弄明白了。',
+        '细节做得到不到位，用的时候很明显。',
+        '如果操作太绕，我宁愿不用。'
+      ],
+      function: [
+        '它能覆盖我大部分的需求场景。',
+        '遇到具体问题时，它确实能派上用场。',
+        '功能缺失的地方，会让我觉得不值这个钱。'
+      ],
+      info: [
+        '它给出的结论，和我自己判断的差不多。',
+        '我可以拿它整理出来的材料直接汇报。',
+        '如果数据来源说不清楚，我就不太敢引用。'
+      ],
+      intent: [
+        '我身边有人需要的话，我会提一句。',
+        '就算换一家，我也会先看看它还有没有。',
+        '没有特别的原因，我不会轻易换掉它。'
+      ],
+      neutral: [
+        '这方面我的要求其实不低。',
+        '目前它做得让我比较省心。',
+        '这方面要是出问题，我会重新考虑。'
+      ]
+    };
+
+    // 按研究对象选择自然动词，避免所有东西都“用起来”
+    function actionVerb(cfg) {
+      const t = ((cfg && cfg.topic) || '') + ' ' + ((cfg && cfg.subject) || '');
+      if (/咖啡|饮|茶|奶茶|酒|汤|水|奶/.test(t)) return '喝';
+      if (/食品|餐|零食|主食|糕点|水果|肉|饭|药|保健/.test(t)) return '吃';
+      if (/帽|头盔|手表|手环|眼镜|口罩|穿戴|衣|鞋|面膜|护肤/.test(t)) return '戴';
+      if (/短剧|视频|剧|内容|节目|直播|电影|小说/.test(t)) return '看';
+      if (/门店|店铺|服务|课程|培训|景区|酒店|医院|银行/.test(t)) return '去';
+      return '用';
+    }
+
+    function applyVerb(sentence, v) {
+      if (!v || v === '用') return sentence;
+      return String(sentence)
+        .replace(/用起来/g, v + '起来')
+        .replace(/用完/g, (v === '去' ? '体验完' : v + '完'))
+        .replace(/用了一段时间/g, v + '了一段时间')
+        .replace(/用下来/g, v + '下来')
+        .replace(/长期用/g, '长期' + v)
+        .replace(/再用/g, '再' + v)
+        .replace(/每次用/g, '每次' + v)
+        .replace(/用它/g, v + '它')
+        .replace(/用之前/g, v + '之前')
+        .replace(/用起来/g, v + '起来')
+        .replace(/用了/g, v + '了')
+        .replace(/上用时/g, '上' + v + '时');
+    }
+
+    // 任意维度 → 口语题：剥掉学术后缀，用用户自己的业务词，套口语框架
+    function genericPlainStems(dimName) {
+      const core = dimCoreName(dimName);
+      const raw = String(dimName || '');
+      if (/意愿|打算|倾向/.test(raw)) {
+        return [
+          '以后有需要的时候，我还愿意为' + core + '这事花钱。',
+          '如果身边人问起，我会说' + core + '这点值得考虑。',
+          '要是' + core + '让我失望，我就不太会再选了。'
+        ];
+      }
+      if (/盲区|困境|痛点|难题|困扰|缺口/.test(raw)) {
+        return [
+          '在这件事上，我经常觉得心里没底。',
+          '真正麻烦的地方，其实是在' + core + '上。',
+          '如果一直解决不了' + core + '，我会考虑换个办法。'
+        ];
+      }
+      if (/成本|费用|开销|支出/.test(raw)) {
+        return [
+          '我最关心的还是' + core + '能不能降下来。',
+          '用了之后，这方面花的钱确实少了一些。',
+          '如果' + core + '一直很高，我不会长期用。'
+        ];
+      }
+      if (/信任|安全|风险|靠谱|可靠/.test(raw)) {
+        return [
+          '用之前，我会先确认它' + core + '这块靠不靠谱。',
+          '实际用下来，这方面没让我太担心。',
+          '一旦在' + core + '上出问题，我就不会再用了。'
+        ];
+      }
+      const v = actionVerb(arguments[1] || {});
+      return [
+        '在我最在意的' + core + '上，它做得还算到位。',
+        v + '下来，' + core + '这块没让我太操心。',
+        '如果' + core + '做得不好，我下次就会换个选择。'
+      ];
+    }
+
+    function naturalDimStems(category, core, subject, target, variant) {
+      const c = core || '这一方面';
+      const P = {
+        efficacy: [
+          '它到底有没有用', '它的实际效果', '它对问题的针对性',
+          '整体效果', '和宣传的一致性', '改善的明显程度',
+          '效果不明显', '和宣传差距太大', '用了之后没感觉'
+        ],
+        ingredient: [
+          '成分标注是否清楚', '它用的原料', '配料表干不干净',
+          '成分和宣传的一致性', '含量标注的准确性', '原料品质',
+          '成分写得含糊', '实际成分与宣传不符', '配料表不透明'
+        ],
+        safety: [
+          '长期用有没有副作用', '它适不适合天天用', '用完会不会不舒服',
+          '长期使用的稳定性', '身体的适应情况', '使用的安全说明',
+          '长期用出问题', '身体出现不适应', '说明里没有交代清楚'
+        ],
+        trust: [
+          '它的口碑', '有没有权威认证', '品牌是否可靠',
+          '宣传的可信度', '专业背书', '出问题时的售后保障',
+          '宣传夸大', '出了问题没人管', '找不到可信的依据'
+        ],
+        price: [
+          '价格是否合理', '它的性价比', '长期用下来的花费',
+          '和同类的价差', '优惠力度', '付费方式是否灵活',
+          '价格偏贵', '比同类贵很多', '长期成本太高'
+        ],
+        intent: [
+          '用完之后还想不想再买', '会不会推荐给别人', '下次还选不选它',
+          '继续用下去的意愿', '持续关注的可能性', '换牌子的成本',
+          '用一次就不想再用', '身边人问起时不想推荐', '没有理由再买'
+        ],
+        experience: [
+          '使用起来顺不顺手', '操作是否简单', '细节做得够不够',
+          '整体使用感受', '和我习惯的契合度', '上手难度',
+          '用起来很麻烦', '操作复杂', '和我的习惯冲突'
+        ],
+        function: [
+          '能不能真的解决问题', '用起来省不省事', '功能是否齐全',
+          '实用性', '效率提升', '功能稳定性',
+          '解决不了问题', '功能残缺', '经常出故障'
+        ],
+        content: [
+          '内容有没有新意', '开头能不能抓住人', '剧情会不会一眼猜到',
+          '题材吸引力', '内容节奏', '和我的共鸣',
+          '内容套路化', '越看越没意思', '一眼猜到结局'
+        ],
+        rule_ad: [
+          '广告会不会打断我', '广告的时长和频次', '付费规则是否清楚',
+          '广告的处理方式', '规则是否清晰', '有没有隐藏限制',
+          '广告太多', '规则不透明', '限制说不清楚'
+        ],
+        artifact: [
+          '画面是否自然', '能不能看出机器生成的痕迹', '细节有没有破绽',
+          '观感的真实程度', '穿帮情况', '画面一致性',
+          '痕迹太明显', '细节穿帮', '看着很假'
+        ],
+        social: [
+          '身边人的评价', '朋友有没有在用', '圈子里的口碑',
+          '流行程度', '熟人的推荐', '社交平台上的讨论',
+          '周围没人提过', '口碑一般', '朋友不推荐'
+        ],
+        neutral: [
+          c + '方面的整体表现', '在' + c + '上是否达标', c + '能不能满足我',
+          c + '相关细节', c + '的实际感受', c + '的稳定性',
+          c + '没达到预期', c + '有明显短板', c + '不如同类'
+        ]
+      };
+      if (category === 'intent') {
+        return [
+          '用完之后，我还愿意再买它。',
+          '如果有需要，我会优先考虑它。',
+          '我愿意把它推荐给身边合适的人。'
+        ];
+      }
+      const a = P[category] || P.neutral;
+      // a[0..2] 选购关注点 / a[3..5] 实际评价 / a[6..8] 负面后果，各取本组第一条
+      return [
+        '选择时，我会特别关注' + a[0] + '。',
+        '实际用下来，' + a[3] + '让我比较满意。',
+        '如果' + a[6] + '，我下次就不会再选它。'
+      ];
     }
 
     // 深度研究设计引擎：根据主题、对象、维度、关键词与各步修改灵感，真正重写问卷题干、新增专项题目并重构抽样规则
@@ -1422,7 +2622,7 @@
       let dimMeanOffset = [0.08, -0.05, -0.14, 0.02];
       let dimWeightCorr = [0.46, 0.30, 0.24];
 
-      if (/时间|沉迷|时长|熬夜|刷屏|成瘾/.test(fullText)) {
+      if (/(?=.*(短剧|视频|剧集|内容|直播|小说|游戏|阅读|刷屏|追剧))(?=.*(沉迷|时长|熬夜|成瘾|停不下来))/.test(fullText)) {
         q2Title = `2. 您单日累计使用或观看【${cfg.subject}】的平均时长通常为？`;
         q2Options = ['A. 30分钟以内', 'B. 30-60分钟', 'C. 1-2小时', 'D. 2小时以上'];
         q3Title = `3. 您在连续使用【${cfg.subject}】时，出现“超时/难停下”的频率如何？`;
@@ -1431,11 +2631,20 @@
         personaWeights = { eager: 0.38, prac: 0.36, watch: 0.19, noise: 0.07 };
         dimMeanOffset = [-0.04, -0.22, -0.10, 0.05];
         dimWeightCorr = [0.34, 0.44, 0.22];
+      } else if (/续航|佩戴|监测|硬件|手表|手环|穿戴|设备|配件/.test(fullText)) {
+        q2Title = `2. 您日常佩戴或使用【${cfg.subject}】的时长大约是？`;
+        q2Options = ['A. 几乎不用', 'B. 每天 2 小时以内', 'C. 每天 2-8 小时', 'D. 几乎全天使用'];
+        q3Title = `3. 您更换或升级【${cfg.subject}】的频率大约是？`;
+        q3Options = ['A. 两三年以上才换', 'B. 两三年一换', 'C. 一年一换', 'D. 有新款就换'];
+        samplingPlan = `围绕【${cfg.target}】按使用频率与预算档位分层抽样，重点对比高频使用者与潜在购买者的差异。`;
+        personaWeights = { eager: 0.36, prac: 0.40, watch: 0.17, noise: 0.07 };
+        dimMeanOffset = [0.10, -0.06, -0.16, 0.03];
+        dimWeightCorr = [0.44, 0.32, 0.24];
       } else if (/变现|赚钱|付费|白嫖|免费|价格|定价|成本|预算|创作者|编辑|广告解锁/.test(fullText)) {
-        q2Title = `2. 您过去三个月为【${cfg.subject}】及相关服务付费或解锁内容的次数为？`;
-        q2Options = ['A. 0次（仅免费观看）', 'B. 1-2次', 'C. 3-5次', 'D. 6次及以上'];
-        q3Title = `3. 您认为【${cfg.subject}】单次付费或广告解锁的合理心理阈值是？`;
-        q3Options = ['A. 免费为主，单次广告不超过15秒', 'B. 单集1-3元或包月15元以内', 'C. 包月16-40元', 'D. 愿意为精品内容支付更高溢价'];
+        q2Title = `2. 您过去三个月为【${cfg.subject}】及相关服务实际支出的次数大约是？`;
+        q2Options = ['A. 0 次（只用免费部分）', 'B. 1-2 次', 'C. 3-5 次', 'D. 6 次及以上'];
+        q3Title = `3. 您认为【${cfg.subject}】的合理价位是？`;
+        q3Options = ['A. 明显低于同类', 'B. 与同类持平', 'C. 可接受小幅溢价', 'D. 愿意为品质支付更高价'];
         samplingPlan = `兼顾终端消费端（免费观看/广告容忍/付费意愿）与供给创作端（变现路径）的视角设计配额，刻画不同付费意愿群体的差异。`;
         personaWeights = { eager: 0.28, prac: 0.45, watch: 0.20, noise: 0.07 };
         dimMeanOffset = [0.06, -0.08, -0.26, -0.03];
@@ -1468,9 +2677,9 @@
 
       if (/表情|口型|画质自然度|视听自然度|穿帮/.test(notesAll)) {
         overrideDim2Items = [
-          { type: '5级量表', title: `[${cfg.dims[1]}] 【${cfg.subject}】中角色的面部微表情与情绪传递自然流畅，不会让我出戏。`, options: ['1分', '2分', '3分', '4分', '5分'] },
-          { type: '5级量表', title: `[${cfg.dims[1]}] 【${cfg.subject}】的配音口型同步度与画面连贯性达到了商业级观看标准。`, options: ['1分', '2分', '3分', '4分', '5分'] },
-          { type: '5级量表', title: `[${cfg.dims[1]}] 减少AI画面闪烁与人物手指/五官变形会显著提升我的追剧沉浸感。`, options: ['1分', '2分', '3分', '4分', '5分'] }
+          { type: '5级量表', title: `【${cfg.subject}】中角色的面部微表情与情绪传递自然流畅，不会让我出戏。`, options: ['1分', '2分', '3分', '4分', '5分'] },
+          { type: '5级量表', title: `【${cfg.subject}】的配音口型同步度与画面连贯性达到了商业级观看标准。`, options: ['1分', '2分', '3分', '4分', '5分'] },
+          { type: '5级量表', title: `减少AI画面闪烁与人物手指/五官变形会显著提升我的追剧沉浸感。`, options: ['1分', '2分', '3分', '4分', '5分'] }
         ];
         extraQuestions.push({
           type: '单选·专项题',
@@ -1481,9 +2690,9 @@
 
       if (/广告解锁|看广告|广告容忍|免费看/.test(notesAll)) {
         overrideDim3Items = [
-          { type: '5级量表', title: `[${cfg.dims[2]}] 为了免费观看【${cfg.subject}】后续剧集，我能够接受穿插适度的激励视频广告。`, options: ['1分', '2分', '3分', '4分', '5分'] },
-          { type: '5级量表', title: `[${cfg.dims[2]}] 当单次广告解锁时长超过30秒或频繁弹窗时，我会产生明显的反感与流失倾向。`, options: ['1分', '2分', '3分', '4分', '5分'] },
-          { type: '5级量表', title: `[${cfg.dims[2]}] 相比单集直接付费，我更倾向于“看短广告解锁+品牌剧情软植入”的免费模式。`, options: ['1分', '2分', '3分', '4分', '5分'] }
+          { type: '5级量表', title: `为了免费观看【${cfg.subject}】后续剧集，我能够接受穿插适度的激励视频广告。`, options: ['1分', '2分', '3分', '4分', '5分'] },
+          { type: '5级量表', title: `当单次广告解锁时长超过30秒或频繁弹窗时，我会产生明显的反感与流失倾向。`, options: ['1分', '2分', '3分', '4分', '5分'] },
+          { type: '5级量表', title: `相比单集直接付费，我更倾向于“看短广告解锁+品牌剧情软植入”的免费模式。`, options: ['1分', '2分', '3分', '4分', '5分'] }
         ];
         extraQuestions.push({
           type: '单选·专项题',
@@ -1494,9 +2703,9 @@
 
       if (/电池续航|续航|监测准确/.test(notesAll)) {
         overrideDim1Items = [
-          { type: '5级量表', title: `[${cfg.dims[0]}] 【${cfg.subject}】单次充电后的连续续航天数能够满足我的日常校园/通勤节奏。`, options: ['1分', '2分', '3分', '4分', '5分'] },
-          { type: '5级量表', title: `[${cfg.dims[0]}] 【${cfg.subject}】在心率、睡眠与运动轨迹等核心健康指标上的监测结果准确可信。`, options: ['1分', '2分', '3分', '4分', '5分'] },
-          { type: '5级量表', title: `[${cfg.dims[0]}] 无需频繁摘下充电是我决定长期佩戴【${cfg.subject}】的关键前提。`, options: ['1分', '2分', '3分', '4分', '5分'] }
+          { type: '5级量表', title: `【${cfg.subject}】单次充电后的连续续航天数能够满足我的日常校园/通勤节奏。`, options: ['1分', '2分', '3分', '4分', '5分'] },
+          { type: '5级量表', title: `【${cfg.subject}】在心率、睡眠与运动轨迹等核心健康指标上的监测结果准确可信。`, options: ['1分', '2分', '3分', '4分', '5分'] },
+          { type: '5级量表', title: `无需频繁摘下充电是我决定长期佩戴【${cfg.subject}】的关键前提。`, options: ['1分', '2分', '3分', '4分', '5分'] }
         ];
         extraQuestions.push({
           type: '单选·专项题',
@@ -1507,9 +2716,9 @@
 
       if (/粗粮口感|适老化|易咀嚼|大字|低GI认证|临床/.test(notesAll)) {
         overrideDim2Items = [
-          { type: '5级量表', title: `[${cfg.dims[1]}] 【${cfg.subject}】入口柔软细腻、易于咀嚼消化，克服了传统粗粮粗糙难咽的缺点。`, options: ['1分', '2分', '3分', '4分', '5分'] },
-          { type: '5级量表', title: `[${cfg.dims[1]}] 产品外包装的字体大小、冲泡/烹饪步骤说明对中老年群体非常友好。`, options: ['1分', '2分', '3分', '4分', '5分'] },
-          { type: '5级量表', title: `[${cfg.dims[1]}] 兼具适老口感与便捷烹饪方式会显著提高家人的日常食用频率。`, options: ['1分', '2分', '3分', '4分', '5分'] }
+          { type: '5级量表', title: `【${cfg.subject}】入口柔软细腻、易于咀嚼消化，克服了传统粗粮粗糙难咽的缺点。`, options: ['1分', '2分', '3分', '4分', '5分'] },
+          { type: '5级量表', title: `产品外包装的字体大小、冲泡/烹饪步骤说明对中老年群体非常友好。`, options: ['1分', '2分', '3分', '4分', '5分'] },
+          { type: '5级量表', title: `兼具适老口感与便捷烹饪方式会显著提高家人的日常食用频率。`, options: ['1分', '2分', '3分', '4分', '5分'] }
         ];
         extraQuestions.push({
           type: '单选·专项题',
@@ -1520,9 +2729,9 @@
 
       if (/工作流|提示词|幻觉|学术伦理|订阅费用/.test(notesAll)) {
         overrideDim2Items = [
-          { type: '5级量表', title: `[${cfg.dims[1]}] 我能够熟练组合提示词与多步工作流，让【${cfg.subject}】高效辅助学习与科研。`, options: ['1分', '2分', '3分', '4分', '5分'] },
-          { type: '5级量表', title: `[${cfg.dims[1]}] 在使用【${cfg.subject}】时，我具备识别“AI事实幻觉”并交叉核验原始文献的能力。`, options: ['1分', '2分', '3分', '4分', '5分'] },
-          { type: '5级量表', title: `[${cfg.dims[1]}] 清晰的高校学术引用规范与人机协同边界指引能减少我的使用顾虑。`, options: ['1分', '2分', '3分', '4分', '5分'] }
+          { type: '5级量表', title: `我能够熟练组合提示词与多步工作流，让【${cfg.subject}】高效辅助学习与科研。`, options: ['1分', '2分', '3分', '4分', '5分'] },
+          { type: '5级量表', title: `在使用【${cfg.subject}】时，我具备识别“AI事实幻觉”并交叉核验原始文献的能力。`, options: ['1分', '2分', '3分', '4分', '5分'] },
+          { type: '5级量表', title: `清晰的高校学术引用规范与人机协同边界指引能减少我的使用顾虑。`, options: ['1分', '2分', '3分', '4分', '5分'] }
         ];
         extraQuestions.push({
           type: '单选·专项题',
@@ -1533,14 +2742,25 @@
 
       if (/按单次|按次|本地商圈|选址定价/.test(notesAll)) {
         overrideDim3Items = [
-          { type: '5级量表', title: `[${cfg.dims[2]}] 相比动辄数千元的包年套餐，我更愿意接受“按单次调研项目付费”的灵活模式。`, options: ['1分', '2分', '3分', '4分', '5分'] },
-          { type: '5级量表', title: `[${cfg.dims[2]}] 只要【${cfg.subject}】能结合本地商圈客流给出具体定价与选址建议，我愿意为其买单。`, options: ['1分', '2分', '3分', '4分', '5分'] },
-          { type: '5级量表', title: `[${cfg.dims[2]}] 提供免费试用报告预览与数据来源溯源会大幅提升我的采购信心。`, options: ['1分', '2分', '3分', '4分', '5分'] }
+          { type: '5级量表', title: `相比动辄数千元的包年套餐，我更愿意接受“按单次调研项目付费”的灵活模式。`, options: ['1分', '2分', '3分', '4分', '5分'] },
+          { type: '5级量表', title: `只要【${cfg.subject}】能结合本地商圈客流给出具体定价与选址建议，我愿意为其买单。`, options: ['1分', '2分', '3分', '4分', '5分'] },
+          { type: '5级量表', title: `提供免费试用报告预览与数据来源溯源会大幅提升我的采购信心。`, options: ['1分', '2分', '3分', '4分', '5分'] }
         ];
         extraQuestions.push({
           type: '单选·专项题',
           title: `作为经营者，您最希望【${cfg.subject}】直接输出哪类落地决策结果？`,
           options: ['A. 门店选址与周边竞品客流评估', 'B. 新品定价区间与促销策略测算', 'C. 目标客群画像与痛点排行榜', 'D. 一步到位的营销话术与执行清单']
+        });
+      }
+
+      // 通用规则：用户明确要求“新增／增加／补充 XX 题项”时，按原话真正新增一道专项量表题
+      const addReq = notesAll.match(/(?:新增|增加|补充|加上)\s*([^\s，。；、]{2,18}?)(?:的)?(?:题项|题目|问题|单选题)/);
+      if (addReq && addReq[1] && !extraQuestions.some(q => String(q.title).indexOf(addReq[1]) >= 0)) {
+        const focus = addReq[1];
+        extraQuestions.push({
+          type: '5级量表·专项',
+          title: `围绕“${focus}”，【${cfg.subject}】目前的表现符合我的期待。`,
+          options: ['1分', '2分', '3分', '4分', '5分']
         });
       }
 
@@ -1556,32 +2776,24 @@
           return overrideDim3Items.map((it, i) => ({ code: `Q${qStart + i}`, dim: dimName, ...it, title: `${qStart + i}. ${it.title}` }));
         }
 
-        if (dimIdx === 0) {
-          return [
-            { code: `Q${qStart}`, dim: dimName, type: '5级量表', title: `${qStart}. [${dimName}] 总体来看，【${s}】在“${dimName}”上的表现能满足我的核心需求。`, options: ['1分', '2分', '3分', '4分', '5分'] },
-            { code: `Q${qStart + 1}`, dim: dimName, type: '5级量表', title: `${qStart + 1}. [${dimName}] 与其他同类方式相比，【${s}】在“${dimName}”方面具备更强的实际价值。`, options: ['1分', '2分', '3分', '4分', '5分'] },
-            { code: `Q${qStart + 2}`, dim: dimName, type: '5级量表', title: `${qStart + 2}. [${dimName}] “${dimName}”的高低会直接影响我对【${s}】的整体评价。`, options: ['1分', '2分', '3分', '4分', '5分'] }
-          ];
-        }
-        if (dimIdx === 1) {
-          return [
-            { code: `Q${qStart}`, dim: dimName, type: '5级量表', title: `${qStart}. [${dimName}] 我对【${s}】在“${dimName}”方面的实际体验感到顺畅自然。`, options: ['1分', '2分', '3分', '4分', '5分'] },
-            { code: `Q${qStart + 1}`, dim: dimName, type: '5级量表', title: `${qStart + 1}. [${dimName}] 【${s}】在“${dimName}”上的表现能够契合【${cfg.target}】的日常习惯。`, options: ['1分', '2分', '3分', '4分', '5分'] },
-            { code: `Q${qStart + 2}`, dim: dimName, type: '5级量表', title: `${qStart + 2}. [${dimName}] 改善“${dimName}”有助于减少使用过程中的摩擦与不适感。`, options: ['1分', '2分', '3分', '4分', '5分'] }
-          ];
-        }
-        if (dimIdx === 2) {
-          return [
-            { code: `Q${qStart}`, dim: dimName, type: '5级量表', title: `${qStart}. [${dimName}] 我认为当前【${s}】在“${dimName}”上的安排与规则是合理可接受的。`, options: ['1分', '2分', '3分', '4分', '5分'] },
-            { code: `Q${qStart + 1}`, dim: dimName, type: '5级量表', title: `${qStart + 1}. [${dimName}] 综合付出与收获来看，【${s}】在“${dimName}”方面具有较高的匹配度。`, options: ['1分', '2分', '3分', '4分', '5分'] },
-            { code: `Q${qStart + 2}`, dim: dimName, type: '5级量表', title: `${qStart + 2}. [${dimName}] 更加清晰、公平的“${dimName}”机制会提升我对【${s}】的认可度。`, options: ['1分', '2分', '3分', '4分', '5分'] }
-          ];
-        }
-        return [
-          { code: `Q${qStart}`, dim: dimName, type: '5级量表', title: `${qStart}. [${dimName}] 综合上述体验，未来我仍愿意持续关注或使用【${s}】。`, options: ['1分', '2分', '3分', '4分', '5分'] },
-          { code: `Q${qStart + 1}`, dim: dimName, type: '5级量表', title: `${qStart + 1}. [${dimName}] 当【${s}】优化现有痛点后，我愿意进一步提高参与或付费投入。`, options: ['1分', '2分', '3分', '4分', '5分'] },
-          { code: `Q${qStart + 2}`, dim: dimName, type: '5级量表', title: `${qStart + 2}. [${dimName}] 我乐意向身边符合条件的人分享或推荐【${s}】。`, options: ['1分', '2分', '3分', '4分', '5分'] }
-        ];
+        // 通用兜底：按维度语义生成自然问法，不再套用生硬模板
+        const _cat = classifyDimCategory(dimName, dimIdx);
+        const _core = dimCoreName(dimName);
+        const _v = _ruleUsage[_cat] || 0;
+        _ruleUsage[_cat] = _v + 1;
+        const _stems = (_v === 0)
+          ? naturalDimStems(_cat, _core, s, cfg.target, 0)
+          : naturalDimStems('neutral', _core, s, cfg.target, 1);
+        return _stems.map(function (stem, i) {
+          const _no = qStart + i;
+          return {
+            code: 'Q' + _no,
+            dim: dimName,
+            type: '5级量表',
+            title: _no + '. ' + stem,
+            options: ['1分', '2分', '3分', '4分', '5分']
+          };
+        });
       }
 
       return {
@@ -1590,50 +2802,430 @@
       };
     }
 
+    function detectDomain(cfg) {
+      const t = (cfg.topic || '') + ' ' + (cfg.subject || '') + ' ' + (cfg.keywords || []).join(' ') + ' ' + (cfg.dims || []).join(' ');
+      if (/出海|外贸|跨境|出口|境外/.test(t)) return 'b2b_export';
+      if (/企业|商户|老板|个体户|中小微|门店|采购|B2B|降本/.test(t)) return 'b2b';
+      if (/(适老|养老|老人|独居|跌倒|呼叫)/.test(t) && /(设备|穿戴|手表|手环|硬件|监测|报警)/.test(t)) return 'senior_tech';
+      if (/手表|手环|硬件|设备|枕|穿戴|家电|仪器|安全帽|头盔/.test(t)) return 'device';
+      if (/健康管理|医疗|养生|慢病|三高|控糖|降糖|调理|食疗|药食同源|保健|诊疗|疾病|康复/.test(t)) {
+        return /主食|食品|膳食|餐饮|零食|餐/.test(t) ? 'food' : 'health';
+      }
+      if (/短剧|视频|内容|剧集|直播|游戏|小说|影视/.test(t)) return 'content';
+      if (/学生|高校|课程|教育|素养|学习|培训|科研/.test(t)) return 'education';
+      return 'general';
+    }
+
+    function detectAudience(cfg) {
+      const classifyAud = (t) => {
+        if (/企业|商户|老板|个体户|中小微|门店|经营|采购|B2B/i.test(t)) return 'b2b';
+        if (/银发|中老年|老年|老人|60岁|65岁|70岁|三高|慢病|退休|子女代买|独居/.test(t)) return 'senior';
+        if (/家长|父母|宝妈|孩子|子女教育/.test(t)) return 'parent';
+        if (/大学生|学生|高校|在校|本科|研究生|校园/.test(t)) return 'student';
+        return '';
+      };
+      // 调研对象优先级最高，题目/关键词只作补充
+      const fromTarget = classifyAud(String(cfg.target || ''));
+      if (fromTarget) return fromTarget;
+      const all = [cfg.target, cfg.topic, (cfg.keywords || []).join(' ')].join(' ');
+      return classifyAud(all) || 'general';
+    }
+
+    const AUD_DEMO = {
+      student: [
+        { t: '您的年级：', o: ['A. 大一', 'B. 大二', 'C. 大三', 'D. 大四', 'E. 研究生及以上'] },
+        { t: '您的专业所属学科门类（按教育部 12 门类划分）：', o: ['A. 工学', 'B. 理学', 'C. 经济学', 'D. 管理学', 'E. 文学', 'F. 法学', 'G. 教育学', 'H. 医学', 'I. 农学', 'J. 艺术学', 'K. 哲学/历史学', 'L. 其他'] },
+        { t: '您目前的住宿情况：', o: ['A. 校内宿舍', 'B. 校外租房', 'C. 住在家中', 'D. 其他'] },
+        { t: '您的月均可支配生活费：', o: ['A. 1500 元及以下', 'B. 1501-2500 元', 'C. 2501-4000 元', 'D. 4000 元以上'] }
+      ],
+      senior: [
+        { t: '您的年龄段：', o: ['A. 50-59 岁', 'B. 60-69 岁', 'C. 70-79 岁', 'D. 80 岁及以上'] },
+        { t: '您的具体年龄段（细分，便于分组对比）：', o: ['A. 50-54 岁', 'B. 55-59 岁', 'C. 60-64 岁', 'D. 65-69 岁', 'E. 70-74 岁', 'F. 75-79 岁', 'G. 80 岁及以上'] },
+        { t: '您目前的主要健康状况：', o: ['A. 有“三高”等慢病', 'B. 仅有单项指标偏高', 'C. 无明显慢病', 'D. 不便透露'] },
+        { t: '您的居住方式：', o: ['A. 独居', 'B. 与配偶同住', 'C. 与子女同住', 'D. 其他'] },
+        { t: '家里的日常采购主要由谁决定：', o: ['A. 我自己', 'B. 子女代为购买', 'C. 我和子女共同决定', 'D. 其他家庭成员'] }
+      ],
+      b2b: [
+        { t: '您的企业或门店规模：', o: ['A. 1-10 人', 'B. 11-50 人', 'C. 51-200 人', 'D. 200 人以上'] },
+        { t: '所属行业：', o: ['A. 餐饮零售', 'B. 批发贸易', 'C. 生产制造', 'D. 生活服务', 'E. 其他'] },
+        { t: '您的职务：', o: ['A. 老板/合伙人', 'B. 店长/经理', 'C. 普通员工', 'D. 其他'] },
+        { t: '经营年限：', o: ['A. 1 年以内', 'B. 1-3 年', 'C. 3-10 年', 'D. 10 年以上'] }
+      ],
+      parent: [
+        { t: '您孩子的年龄阶段：', o: ['A. 学龄前', 'B. 小学', 'C. 初中', 'D. 高中及以上'] },
+        { t: '您目前从事的职业大类（按国家职业分类）：', o: ['A. 单位负责人', 'B. 专业技术人员（教师/医生/工程师等）', 'C. 办事人员与行政人员', 'D. 商业与生活服务人员', 'E. 农林牧渔生产人员', 'F. 生产制造人员', 'G. 军人', 'H. 其他/不便分类'] },
+
+        { t: '您的年龄段：', o: ['A. 25-34 岁', 'B. 35-44 岁', 'C. 45-54 岁', 'D. 55 岁以上'] },
+        { t: '家庭月收入：', o: ['A. 8000 元以下', 'B. 8001-15000 元', 'C. 15001-25000 元', 'D. 25000 元以上'] },
+        { t: '家庭日常采购主要由谁决定：', o: ['A. 我自己', 'B. 配偶', 'C. 共同决定', 'D. 其他'] }
+      ],
+      general: [
+        { t: '您的性别：', o: ['A. 男', 'B. 女'] },
+        { t: '您目前从事的职业大类（按国家职业分类）：', o: ['A. 单位负责人', 'B. 专业技术人员（教师/医生/工程师等）', 'C. 办事人员与行政人员', 'D. 商业与生活服务人员', 'E. 农林牧渔生产人员', 'F. 生产制造人员', 'G. 军人', 'H. 其他/不便分类'] },
+
+        { t: '您的年龄段：', o: ['A. 18-24 岁', 'B. 25-34 岁', 'C. 35-44 岁', 'D. 45 岁以上'] },
+        { t: '您的月均可支配收入：', o: ['A. 3000 元以下', 'B. 3001-6000 元', 'C. 6001-10000 元', 'D. 10000 元以上'] },
+        { t: '您所在的城市层级：', o: ['A. 一线', 'B. 二线', 'C. 三线及以下', 'D. 县乡/农村'] }
+      ]
+    };
+
     function generateQuestionnaire(goNext = true) {
       const cfg = getFormConfig();
+      // 来自已读文献的真实痛点（用于替换赛道预设痛点，让问卷贴着资料走）
+      const DOMAIN_PAINS = {
+        senior_tech: ['买了不会用、用几次就闲置', '跌倒误报或漏报', '报警了没人及时上门', '戴着不舒服不愿长期戴', '价格高、子女不在身边不会设置'],
+        content: ['剧情套路化、一看开头猜到结尾', '广告太多打断观看', '付费规则不透明', 'AI 画面不自然容易出戏', '同类内容太多、看腻了'],
+        food: ['口感粗糙难以下咽', '控糖降脂效果看不见', '成分标注说不清楚', '价格偏高、长期吃有压力', '不清楚自己适不适合吃'],
+        health: ['不知道该吃什么、怎么吃', '担心长期吃出问题', '医生说过的和广告说的不一样', '坚持不下来', '花费太高'],
+        b2b_export: ['找不到靠谱的客户线索', '数据来源不可信', '平台或工具收费太高', '文化差异判断失误', '缺少本地化支持'],
+        b2b: ['缺少整体规划', '数据治理不完善', '软件不适配本行业', '预算有限、决策慢', '员工不会用'],
+        education: ['讲得太浅，网上都能查到', '一上来就讲算法，听不懂', '只讲历史概念，缺少实操', '考核形式化，写篇论文就过', '没有配套工具和算力']
+      };
+
+
       const s = cfg.subject;
+      _ruleUsage = {};
+      window._kanoDims = [cfg.dims[0], cfg.dims[1]];
       const bp = buildDeepSurveyBlueprint(cfg);
       window._activeSurveyBlueprint = bp;
 
-      const sec1 = '第一部分：甄别与核心行为特征';
-      const sec2 = '第二部分：核心潜变量态度量表（1=非常不同意 ~ 5=非常同意）';
-      const sec3 = '第三部分：受访者人口统计学特征';
+      const secA = '第一部分 · 甄别与基本情况';
+      const secB = '第二部分 · 使用行为与场景';
+      const secC = '第三部分 · 痛点与改进诉求';
+      const secD = '第四部分 · 核心态度量表（1=非常不同意，5=非常同意）';
+      const secE = '第五部分 · 需求属性与价格';
+      const secF = '第六部分 · 受访者背景信息';
 
-      const basePart1 = [
-        { section: sec1, code: 'Q1', type: '单选·甄别题', title: `1. 您在过去半年内是否接触、了解或使用过【${s}】？`, options: ['A. 经常使用/参与', 'B. 偶尔接触/体验过', 'C. 听说过但暂未体验', 'D. 完全没听说过（跳转结束）'] },
-        { section: sec1, code: 'Q2', type: '单选', title: bp.q2Title, options: bp.q2Options },
-        { section: sec1, code: 'Q3', type: '单选', title: bp.q3Title, options: bp.q3Options },
-        { section: sec1, code: 'Q4', type: '多选', title: `4. 您主要通过哪些渠道了解或接触【${s}】？（多选）`, options: (window._activeDynamicCtx ? window._activeDynamicCtx.dynamicChannels : currentTrack.channels).map((c, idx) => `${String.fromCharCode(65 + idx)}. ${c}`) },
-        { section: sec1, code: 'Q5', type: '多选', title: `5. 您认为当前【${s}】存在哪些亟待改进的痛点？（多选）`, options: (window._activeDynamicCtx ? window._activeDynamicCtx.dynamicPains : currentTrack.painPoints).map((p, idx) => `${String.fromCharCode(65 + idx)}. ${p}`) }
+      const aud = detectAudience(cfg);
+      const domain = detectDomain(cfg);
+      const _cozePains = parsePainsParam();
+      const _dp = (_cozePains.length ? _cozePains : DOMAIN_PAINS[domain]);
+      const painList = (_dp && _dp.length) ? _dp
+        : ((window._activeDynamicCtx ? window._activeDynamicCtx.dynamicPains : currentTrack.painPoints) || []);
+      const chList = (window._activeDynamicCtx ? window._activeDynamicCtx.dynamicChannels : currentTrack.channels) || [];
+
+      // 描述性题组：不参与图表，只用于报告与 PPT 的统计结论
+      const CONTEXT_QUESTIONS = {
+        content: [
+          { type: '单选', text: '您一般在什么时候看？（单选）', options: ['A. 睡前', 'B. 通勤路上', 'C. 午休或工作间隙', 'D. 周末整块时间', 'E. 不固定'] },
+          { type: '单选', text: '您最近一次为这类内容付费，是什么情况？', options: ['A. 从没付过', 'B. 单集解锁', 'C. 买过会员', 'D. 打赏过', 'E. 记不清了'] },
+          { type: '单选', text: '看到不喜欢的剧情，您通常会？', options: ['A. 直接划走换一个', 'B. 快进看结局', 'C. 弃剧不再追', 'D. 还是看完'] },
+          { type: '单选', text: '朋友推荐对您选择内容的影响有多大？', options: ['A. 影响很大，会专门去找', 'B. 有一点影响', 'C. 很少受影响', 'D. 完全不受影响'] },
+          { type: '单选', text: '您能接受的单集时长是？', options: ['A. 1 分钟以内', 'B. 1-3 分钟', 'C. 3-10 分钟', 'D. 10 分钟以上'] }
+        ],
+        food: [
+          { type: '单选', text: '这类食品您一般在什么时候吃？', options: ['A. 早餐', 'B. 午餐', 'C. 两餐之间加餐', 'D. 晚餐', 'E. 睡前'] },
+          { type: '单选', text: '家里买什么牌子，通常谁说了算？', options: ['A. 我自己', 'B. 子女', 'C. 老伴', 'D. 大家一起商量'] },
+          { type: '单选', text: '买之前，您会问医生或药师的意见吗？', options: ['A. 每次都会', 'B. 有时会', 'C. 很少', 'D. 从不'] },
+          { type: '单选', text: '和一年前相比，您在这上面的花销有变化吗？', options: ['A. 明显增加', 'B. 略有增加', 'C. 基本持平', 'D. 有所减少'] },
+          { type: '单选', text: '您更愿意买哪种包装？', options: ['A. 一次吃完的小包装', 'B. 实惠的大包装', 'C. 送人的礼盒装', 'D. 无所谓'] }
+        ],
+        health: [
+          { type: '单选', text: '您平时多久做一次健康检查？', options: ['A. 半年一次', 'B. 一年一次', 'C. 两年一次', 'D. 不舒服才去'] },
+          { type: '单选', text: '买健康类产品前，您会问医生或药师吗？', options: ['A. 每次都会', 'B. 有时会', 'C. 很少', 'D. 从不'] },
+          { type: '单选', text: '您更相信哪类健康信息？', options: ['A. 医生当面说的', 'B. 官方科普文章', 'C. 家人朋友的经验', 'D. 短视频里的讲解'] },
+          { type: '单选', text: '和一年前相比，您在这上面的花销有变化吗？', options: ['A. 明显增加', 'B. 略有增加', 'C. 基本持平', 'D. 有所减少'] },
+          { type: '单选', text: '如果产品要用满三个月才见效，您能坚持吗？', options: ['A. 能，会坚持吃完', 'B. 大概能', 'C. 可能中途就放弃了', 'D. 说不准'] }
+        ],
+        device: [
+          { type: '单选', text: '您一般在什么时候佩戴/使用？', options: ['A. 几乎全天', 'B. 白天为主', 'C. 运动时', 'D. 睡觉时', 'E. 想起来才用'] },
+          { type: '单选', text: '买它是谁的主意？', options: ['A. 我自己想买', 'B. 家人送的', 'C. 朋友推荐', 'D. 看到广告或测评'] },
+          { type: '单选', text: '它出问题的时候，您会先找谁？', options: ['A. 官方售后', 'B. 购买的店铺', 'C. 自己上网查', 'D. 放着不用了'] },
+          { type: '单选', text: '您平均多久换一次这类产品？', options: ['A. 一年以内', 'B. 一两年', 'C. 两三年', 'D. 用到坏为止'] },
+          { type: '单选', text: '它记录的数据，您会经常看吗？', options: ['A. 每天都看', 'B. 偶尔看看', 'C. 很少看', 'D. 从不看'] }
+        ],
+        b2b: [
+          { type: '单选', text: '做经营决策前，您主要参考什么？', options: ['A. 同行经验', 'B. 行业报告', 'C. 平台数据', 'D. 咨询公司', 'E. 凭直觉'] },
+          { type: '单选', text: '您更信任哪类结论来源？', options: ['A. 官方统计数据', 'B. 行业研究机构', 'C. 平台后台数据', 'D. 同行口口相传'] },
+          { type: '单选', text: '和一年前相比，获取信息的成本有变化吗？', options: ['A. 明显上升', 'B. 略有上升', 'C. 基本持平', 'D. 有所下降'] },
+          { type: '单选', text: '如果工具用起来不顺手，您会？', options: ['A. 立刻换别家', 'B. 先将就用', 'C. 找人代做', 'D. 干脆不用'] },
+          { type: '单选', text: '如果需要一次性付费，您的心理上限大约是？', options: ['A. 500 元以内', 'B. 500-2000 元', 'C. 2000-5000 元', 'D. 5000 元以上'] }
+        ],
+        b2b_export: [
+          { type: '单选', text: '您做外贸多久了？', options: ['A. 1 年以内', 'B. 1-3 年', 'C. 3-5 年', 'D. 5 年以上'] },
+          { type: '单选', text: '找客户线索，您主要靠什么？', options: ['A. 展会', 'B. B2B 平台', 'C. 老客户转介绍', 'D. 搜索引擎与社媒', 'E. 付费工具'] },
+          { type: '单选', text: '和一年前相比，获客成本有变化吗？', options: ['A. 明显上升', 'B. 略有上升', 'C. 基本持平', 'D. 有所下降'] },
+          { type: '单选', text: '判断一个海外市场值不值得做，您最看重？', options: ['A. 当地需求规模', 'B. 政策与合规', 'C. 物流与支付条件', 'D. 竞争对手情况'] },
+          { type: '单选', text: '用 AI 工具之后，效率有变化吗？', options: ['A. 明显提升', 'B. 略有提升', 'C. 没什么变化', 'D. 反而更麻烦'] }
+        ],
+        education: [
+          { type: '单选', text: '您一周大概用几次 AI 工具？', options: ['A. 几乎不用', 'B. 一周 1-2 次', 'C. 一周 3-5 次', 'D. 每天都用'] },
+          { type: '单选', text: '您用它主要是为了什么？', options: ['A. 完成作业', 'B. 科研与论文', 'C. 求职准备', 'D. 兴趣探索', 'E. 日常查询'] },
+          { type: '单选', text: 'AI 给出的内容，您会核实吗？', options: ['A. 每次都会核实', 'B. 重要的会核实', 'C. 偶尔核实', 'D. 基本不核实'] },
+          { type: '单选', text: '您担心使用 AI 会影响学术诚信吗？', options: ['A. 很担心', 'B. 有点担心', 'C. 不太担心', 'D. 完全不担心'] },
+          { type: '单选', text: '您最希望学校提供什么支持？', options: ['A. 系统课程', 'B. 免费工具账号', 'C. 算力资源', 'D. 使用规范指导', 'E. 都不需要'] }
+        ],
+        generic: [
+          { type: '单选', text: '您接触这类产品或服务有多久了？', options: ['A. 半年以内', 'B. 半年到一年', 'C. 一到三年', 'D. 三年以上'] },
+          { type: '单选', text: '您做选择时，最相信谁的意见？', options: ['A. 自己判断', 'B. 家人朋友', 'C. 专业机构', 'D. 网络评价'] },
+          { type: '单选', text: '和一年前相比，您在这上面的花销有变化吗？', options: ['A. 明显增加', 'B. 略有增加', 'C. 基本持平', 'D. 有所减少'] },
+          { type: '单选', text: '如果体验不好，您通常会？', options: ['A. 立刻换', 'B. 继续用一段时间', 'C. 投诉反馈', 'D. 不再关注'] },
+          { type: '单选', text: '您愿意花多少时间了解它？', options: ['A. 5 分钟以内', 'B. 半小时左右', 'C. 一两小时', 'D. 需要就仔细研究'] }
+        ]
+      };
+
+      // 领域模块：每个领域只取“与研究问题相关”的题型
+      const MODULES = {
+        health: {
+          behavior: [
+            { type: '多选', text: '在银发消费的几个领域里，您家里实际花过钱的是哪些？（可多选，选项依据中国老龄协会消费调查的需求梯队）', options: ['A. 功能性食品与衣着', 'B. 旅游度假', 'C. 健康养生', 'D. 文体娱乐', 'E. 居家适老化改造'] },
+            { type: '单选', text: '您目前是否被医生诊断为需要长期管理的健康问题？', options: ['A. 是，正在管理', 'B. 有指标偏高但未确诊', 'C. 目前没有', 'D. 不清楚'] },
+            { type: '多选', text: '在健康管理上，您目前最困扰的是哪些方面？（可多选）', options: ['A. 指标控制不理想', 'B. 饮食怎么安排不清楚', 'C. 用药或调理难以坚持', 'D. 相关花费偏高', 'E. 缺少专业指导'] },
+            { type: '多选', text: '您平时主要从哪里获取健康与养生信息？（可多选）', options: ['A. 医生或药师', 'B. 家人朋友', 'C. 短视频与公众号', 'D. 线下讲座或社区活动', 'E. 电商平台商品页'] }
+          ],
+          kano: true, psm: true
+        },
+        food: {
+          behavior: [
+            { type: '单选', text: '您每周食用这类食品的频次大约是？', options: ['A. 每周不足 2 次', 'B. 每周 2-4 次', 'C. 每周 5-7 次', 'D. 几乎每天都吃'] },
+            { type: '单选', text: '购买时您会查看配料表或营养成分表吗？', options: ['A. 每次都会看', 'B. 偶尔看', 'C. 很少看', 'D. 从不看'] },
+            { type: '多选', text: '您通常在哪些渠道购买？（可多选）', options: ['A. 商超或生鲜店', 'B. 药店或保健品店', 'C. 电商平台', 'D. 子女代为购买', 'E. 社区团购'] },
+            { type: '单选', text: '选购时您更看重口味，还是功效？', options: ['A. 主要看口味', 'B. 主要看功效', 'C. 两者都要', 'D. 主要看价格'] }
+          ],
+          kano: true, psm: true
+        },
+        device: {
+          behavior: [
+            { type: '单选', text: '您日常使用或佩戴它的时长大约是？', options: ['A. 几乎不用', 'B. 每天 2 小时以内', 'C. 每天 2-8 小时', 'D. 几乎全天'] },
+            { type: '多选', text: '您通常在什么场景下使用它？（可多选）', options: ['A. 通勤或外出', 'B. 运动时', 'C. 学习工作时', 'D. 睡前休息时', 'E. 居家日常'] },
+            { type: '多选', text: '使用中最让您在意的问题是？（可多选）', options: ['A. 续航不够用', 'B. 与手机/其他设备不兼容', 'C. 佩戴或使用不舒服', 'D. 功能实际用处不大', 'E. 售后与维修麻烦'] }
+          ],
+          kano: true, psm: true
+        },
+        content: {
+          behavior: [
+            { type: '多选', text: '您主要在哪些平台上看？（可多选，选项依据艾媒 2025 年调查的 TOP 平台）', options: ['A. 抖音', 'B. 番茄免费短剧', 'C. 快手', 'D. 其他短视频平台', 'E. 长视频平台'] },
+            { type: '单选', text: '您平均每天看这类内容的时长大约是？', options: ['A. 30 分钟以内', 'B. 30-60 分钟', 'C. 1-2 小时', 'D. 2 小时以上'] },
+            { type: '多选', text: '您看这类内容的主要原因是什么？（可多选，选项依据艾媒调查口径）', options: ['A. 消遣娱乐', 'B. 故事情节吸引', 'C. 观看方便灵活', 'D. 朋友推荐', 'E. 打发碎片时间'] },
+            { type: '单选', text: '对您来说更容易接受的付费方式是？', options: ['A. 看广告免费看', 'B. 单集解锁', 'C. 会员包月', 'D. 都不太接受'] }
+          ],
+          kano: true, psm: true
+        },
+        b2b_export: {
+          behavior: [
+            { type: '多选', text: '您最希望工具帮您提升效率的环节是哪些？（可多选）', options: ['A. 行业数据分析', 'B. 客户线索挖掘（拓客）', 'C. 邮件营销与客户沟通', 'D. 社媒平台营销', 'E. 订单处理'] },
+            { type: '单选', text: '您做外贸时，最缺的是哪类信息？', options: ['A. 目标市场的行业数据', 'B. 潜在客户线索', 'C. 当地文化与合规要求', 'D. 竞品与价格情报'] },
+            { type: '单选', text: '寻找一个客户线索，通常要花多久？', options: ['A. 1 小时以内', 'B. 1-3 小时', 'C. 半天左右', 'D. 一天以上'] },
+            { type: '单选', text: '这类工具如果按次收费，您能接受的价格是？', options: ['A. 每次 50 元以内', 'B. 50-200 元', 'C. 200-500 元', 'D. 500 元以上'] }
+          ],
+          kano: false, psm: true
+        },
+        b2b: {
+          behavior: [
+            { type: '多选', text: '您所在企业目前最需要数字化改进的环节是？（可多选，选项依据艾媒 2025 年企业数字化调查）', options: ['A. 市场营销', 'B. 产品与服务', 'C. 仓储物流', 'D. 人力与招聘', 'E. 财务与报销'] },
+            { type: '单选', text: '您所在企业/门店目前获取市场信息的难度？', options: ['A. 很难，基本靠经验', 'B. 比较难，信息零散', 'C. 一般，能找到但不够用', 'D. 不难，有稳定渠道'] },
+            { type: '单选', text: '这类工具或服务，通常由谁决定采购？', options: ['A. 我自己', 'B. 合伙人或老板', 'C. 财务/采购部门', 'D. 集团统一决定'] },
+            { type: '单选', text: '您的预算通常是按什么周期安排的？', options: ['A. 按次付费', 'B. 按季度', 'C. 按年', 'D. 没有固定预算'] }
+          ],
+          kano: false, psm: true
+        },
+        education: {
+          behavior: [
+            { type: '多选', text: '您接触过的 AI 课程或培训，主要问题是？（可多选，选项依据人民网《高校AI通识课怎样才能讲好》一文的分类）', options: ['A. 讲得太浅，网上都能查到', 'B. 一上来就讲算法，听不懂', 'C. 只讲历史概念，缺少实操', 'D. 考核形式化，写篇论文就过', 'E. 没有明显问题'] },
+            { type: '单选', text: '您使用这类工具或服务的时间大约有多久？', options: ['A. 从未用过', 'B. 半年以内', 'C. 半年到两年', 'D. 两年以上'] },
+            { type: '多选', text: '您主要在哪些任务中使用它？（可多选）', options: ['A. 课程学习与作业', 'B. 科研与论文', 'C. 实习与求职', 'D. 日常信息查询', 'E. 兴趣创作'] },
+            { type: '单选', text: '您是否参加过相关的培训或课程？', options: ['A. 系统学过', 'B. 零散看过教程', 'C. 只看别人用', 'D. 完全没有'] }
+          ],
+          kano: false, psm: false
+        },
+        general: {
+          behavior: [
+            { type: '单选', text: bp.q2Title.replace(/^\d+\.\s*/, ''), options: bp.q2Options },
+            { type: '单选', text: bp.q3Title.replace(/^\d+\.\s*/, ''), options: bp.q3Options },
+            { type: '多选', text: '您主要通过哪些渠道了解或接触它？（可多选）', options: chList.map((x, i2) => String.fromCharCode(65 + i2) + '. ' + x) }
+          ],
+          kano: false, psm: true
+        }
+      };
+      const mod = MODULES[domain] || MODULES.general;
+
+      let _n = 0;
+      const mk = (arr) => arr.map(q => {
+        _n += 1;
+        return { section: q.section, code: 'Q' + _n, type: q.type, title: _n + '. ' + q.text, text: _n + '. ' + q.text, options: q.options, dim: q.dim || '' };
+      });
+
+      // 一、甄别
+      const part1 = mk([
+        { section: secA, type: '单选·甄别题', text: '您在过去半年内是否接触、了解或使用过' + s + '？',
+          options: ['A. 经常使用/参与', 'B. 偶尔接触/体验过', 'C. 听说过但暂未体验', 'D. 完全没听说过（跳转结束）'] }
+      ]);
+
+      // 二、领域专属行为题
+      const part2 = mk(mod.behavior.map(b => ({ section: secB, type: b.type, text: b.text, options: b.options })));
+      // 描述性题组：前两题按“产品 + 人群”动态生成，其余用领域题组兜底
+      const DOMAIN_SCENES = {
+        content: ['睡前', '通勤路上', '午休或工作间隙', '周末整块时间', '不固定'],
+        food: ['早餐', '午餐', '两餐之间加餐', '晚餐', '睡前'],
+        health: ['日常保健', '身体不舒服时', '体检后', '换季时', '长期管理'],
+        device: ['通勤或外出', '运动时', '工作学习时', '睡前', '居家日常'],
+        b2b: ['日常经营决策', '谈客户之前', '定价或调价前', '月度复盘', '遇到麻烦时'],
+        b2b_export: ['找客户时', '报价之前', '开发新品时', '复盘订单时', '遇到纠纷时'],
+        education: ['上课前后', '写作业时', '做科研时', '求职准备时', '临时需要时'],
+        generic: ['日常生活中', '工作或学习时', '周末休闲时', '有明确需要时', '临时想到时']
+      };
+      const scenes = DOMAIN_SCENES[domain] || DOMAIN_SCENES.generic;
+      const subjName = (cfg && cfg.subject) ? cfg.subject : '这类产品';
+      const dynamicCtx = [
+        { type: '单选', text: '您一般在什么情况下会接触到' + subjName + '？',
+          options: scenes.map((x, i2) => String.fromCharCode(65 + i2) + '. ' + x) },
+        { type: '单选', text: '选择' + subjName + '时，通常是谁做决定？',
+          options: (function () {
+            const aud2 = detectAudience(cfg);
+            if (aud2 === 'student') return ['A. 我自己挑', 'B. 和同学朋友商量', 'C. 听家里人的', 'D. 看测评和推荐', 'E. 说不好'];
+            if (aud2 === 'senior') return ['A. 我自己决定', 'B. 和老伴商量', 'C. 子女帮我们选', 'D. 听医生或熟人建议', 'E. 说不好'];
+            if (aud2 === 'b2b') return ['A. 我自己拍板', 'B. 和合伙人商量', 'C. 听员工建议', 'D. 参考同行做法', 'E. 说不好'];
+            if (aud2 === 'parent') return ['A. 我自己决定', 'B. 和配偶商量', 'C. 听孩子的意见', 'D. 看其他家长推荐', 'E. 说不好'];
+            return ['A. 我自己决定', 'B. 和家人商量', 'C. 和朋友同事聊', 'D. 看推荐和评价', 'E. 说不好'];
+          })() }
       ];
+      const ctxBase = CONTEXT_QUESTIONS[domain] || CONTEXT_QUESTIONS.generic;
+      const ctxList = dynamicCtx.concat(ctxBase.slice(2));
+      const part2b = mk(ctxList.map(c => ({ section: secB, type: c.type + '·描述', text: c.text, options: c.options })));
 
-      // 将根据灵感动态生成的专项新题目插入第一部分末尾，并自动顺延后续题号
-      const dynamicPart1 = bp.extraQuestions.map((eq, idx) => ({
-        section: sec1,
-        code: `Q${6 + idx}`,
-        type: eq.type,
-        title: `${6 + idx}. ${eq.title}`,
-        options: eq.options
+      // 三、痛点与改进
+      const part3 = mk([
+        { section: secC, type: '多选', text: '您认为当前' + s + '存在哪些亟待改进的问题？（可多选，选项整理自已公开报道与行业研究）', options: painList.map((x, i2) => String.fromCharCode(65 + i2) + '. ' + x) },
+        { section: secC, type: '多选·限选3项', text: '以上问题中，您认为最需要优先解决的是哪三项？', options: painList.map((x, i2) => String.fromCharCode(65 + i2) + '. ' + x) }
+      ]);
+
+      // 四、量表（KANO 正反题按领域决定是否出现，插在量表前）
+      const kanoQs = [];
+      if (mod.kano) {
+        const KANO_OPTS = ['A. 很喜欢', 'B. 理应如此', 'C. 无所谓', 'D. 能忍受', 'E. 不喜欢'];
+        [cfg.dims[0], cfg.dims[1]].forEach((d) => {
+          const _cat = classifyDimCategory(d, 0);
+          const _noun = PLAIN_NOUN[_cat] || PLAIN_NOUN.neutral;
+          kanoQs.push({ section: secE, type: '单选·KANO 正向', text: '如果' + s + '在' + _noun + '上让您满意，您的感觉是？', options: KANO_OPTS });
+          kanoQs.push({ section: secE, type: '单选·KANO 反向', text: '如果' + s + '在' + _noun + '上让您失望，您的感觉是？', options: KANO_OPTS });
+        });
+      }
+      const _scaleCatUsed = {};
+      const _scaleAltUsed = {};
+      const _mkScale = (dim, idx) => {
+        const cat = classifyDimCategory(dim, idx);
+        const first = !_scaleCatUsed[cat];
+        _scaleCatUsed[cat] = 1;
+        const _v = actionVerb(cfg);
+        let arr;
+        if (cat === 'neutral') {
+          arr = genericPlainStems(dim);
+        } else if (first) {
+          arr = CONCEPT_SENTENCES[cat] || CONCEPT_SENTENCES.neutral;
+        } else if (!_scaleAltUsed[cat]) {
+          _scaleAltUsed[cat] = 1;
+          arr = CONCEPT_ALT[cat] || CONCEPT_ALT.neutral;
+        } else {
+          // 同类第三次出现，改用中性但具体的问法，彻底避免重复
+          arr = genericPlainStems(dim);
+        }
+        arr = arr.map(t => applyVerb(t, _v));
+        return arr.map(t => ({ section: secD, type: '5级量表', text: t, options: ['1分', '2分', '3分', '4分', '5分'], dim: dim }));
+      };
+      const scaleItems = [
+        ..._mkScale(cfg.dims[0], 0),
+        ..._mkScale(cfg.dims[1], 1),
+        ..._mkScale(cfg.dims[2], 2),
+        { section: secD, type: '质控检测题', text: '为确认问卷有效性，本题请直接选择「比较同意」。', options: ['1分', '2分', '3分', '4分', '5分'] },
+        ..._mkScale(cfg.dims[3], 3)
+      ];
+      const part4 = mk(scaleItems);
+
+      // 五、KANO + PSM（按领域取舍）
+      const PSM_LADDER = {
+        food: ['A. 5 元以下', 'B. 5-10 元', 'C. 10-20 元', 'D. 20-40 元', 'E. 40 元以上'],
+        health: ['A. 50 元以下', 'B. 50-100 元', 'C. 100-300 元', 'D. 300-600 元', 'E. 600 元以上'],
+        device: ['A. 100 元以下', 'B. 100-300 元', 'C. 300-600 元', 'D. 600-1000 元', 'E. 1000 元以上'],
+        content: ['A. 1 元以下', 'B. 1-3 元', 'C. 3-10 元', 'D. 10-30 元', 'E. 30 元以上'],
+        b2b: ['A. 500 元以下', 'B. 500-2000 元', 'C. 2000-5000 元', 'D. 5000-20000 元', 'E. 20000 元以上'],
+        b2b_export: ['A. 50 元以下', 'B. 50-200 元', 'C. 200-500 元', 'D. 500-1500 元', 'E. 1500 元以上'],
+        education: ['A. 只能免费用', 'B. 10 元以下', 'C. 10-50 元', 'D. 50-100 元', 'E. 100 元以上'],
+        senior: ['A. 10 元以下', 'B. 10-30 元', 'C. 30-60 元', 'D. 60-120 元', 'E. 120 元以上']
+      };
+      const PSM = PSM_LADDER[domain] || PSM_LADDER.device;
+      const part5 = mk(kanoQs.concat(mod.psm ? [
+        { section: secE, type: '单选·PSM 1', text: '当' + s + '的价格低到什么程度时，您会觉得「便宜得不敢买」，怀疑质量？', options: PSM },
+        { section: secE, type: '单选·PSM 2', text: '对您来说，什么样的价格算「比较便宜、挺划算」？', options: PSM },
+        { section: secE, type: '单选·PSM 3', text: '什么样的价格开始让您觉得「有点贵，但还能考虑」？', options: PSM },
+        { section: secE, type: '单选·PSM 4', text: '当价格高到什么程度时，您会觉得「太贵，肯定不会买」？', options: PSM }
+      ] : []));
+
+      // 六、人口统计（按人群）
+      const demoSets = AUD_DEMO[aud] || AUD_DEMO.general;
+      const part6 = mk(demoSets.map(d => ({ section: secF, type: '单选', text: d.t, options: d.o })));
+
+      generatedQuestions = [...part1, ...part2, ...part2b, ...part3, ...part4, ...part5, ...part6];
+
+      // 应用“删题/加题”指令
+      if (_removedQKeys.length) {
+        generatedQuestions = generatedQuestions.filter(q => !_removedQKeys.some(k => {
+          if (k.charAt(0) === '#') {
+            const idx = parseInt(k.slice(1), 10);
+            return String(q.code) === ('Q' + idx);
+          }
+          return String(q.title).indexOf(k) >= 0;
+        }));
+      }
+      _extraQFoci.forEach(f => {
+        const sec = generatedQuestions.length ? generatedQuestions[0].section : '第一部分 · 甄别与基本情况';
+        generatedQuestions.push({
+          section: sec, code: '', type: '5级量表·专项',
+          title: '围绕' + f + '，您目前的情况是？', options: ['1分', '2分', '3分', '4分', '5分']
+        });
+      });
+      // 精简：先删“限选3项”这类可选题，不够再删末尾非量表题
+      if (_trimCount > 0) {
+        let left = _trimCount;
+        generatedQuestions = generatedQuestions.filter(q => {
+          if (left > 0 && /限选3项/.test(q.type)) { left -= 1; return false; }
+          return true;
+        });
+        if (left > 0) {
+          const idxs = [];
+          generatedQuestions.forEach((q, i) => { if (!/量表/.test(q.type) && !/质控/.test(q.type)) idxs.push(i); });
+          const drop = idxs.slice(-left);
+          generatedQuestions = generatedQuestions.filter((q, i) => drop.indexOf(i) < 0);
+        }
+        _trimCount = 0;
+      }
+      // 加深：每个维度补一道更具体的态度题
+      if (_expandCount > 0) {
+        [cfg.dims[0], cfg.dims[1], cfg.dims[2], cfg.dims[3]].forEach(d => {
+          generatedQuestions.push({
+            section: '第四部分 · 核心态度量表（1=非常不同意，5=非常同意）',
+            code: '', type: '5级量表·深化',
+            title: '除了上述方面，我特别希望它在「' + d + '」上做得更到位。',
+            options: ['1分', '2分', '3分', '4分', '5分']
+          });
+        });
+        _expandCount = 0;
+      }
+
+      // 统一重排序号，保证删改后题号连续
+      generatedQuestions = generatedQuestions.map((q, i) => Object.assign({}, q, {
+        code: 'Q' + (i + 1),
+        title: (i + 1) + '. ' + String(q.title).replace(/^\d+\.\s*/, '')
       }));
 
-      const offset = dynamicPart1.length;
-      const part2 = [
-        ...bp.makeDimItems(cfg.dims[0], 0, 6 + offset).map(item => ({ section: sec2, ...item })),
-        ...bp.makeDimItems(cfg.dims[1], 1, 9 + offset).map(item => ({ section: sec2, ...item })),
-        ...bp.makeDimItems(cfg.dims[2], 2, 12 + offset).map(item => ({ section: sec2, ...item })),
-        { section: sec2, code: `Q${15 + offset}`, type: '质控检测题', title: `${15 + offset}. [质量控制题] 为确保您认真作答，本题请直接选择“4（比较同意）”。`, options: ['1分', '2分', '3分', '4分', '5分'] },
-        ...bp.makeDimItems(cfg.dims[3], 3, 16 + offset).map(item => ({ section: sec2, ...item }))
-      ];
+      // 应用“第 N 题改成 …”
+      if (_qEdits.length) {
+        _qEdits.forEach(ed => {
+          const i = ed.idx - 1;
+          if (generatedQuestions[i]) {
+            const cleanText = String(ed.text).replace(/^[「『“‘"']+/, '').replace(/[」』”’"']+$/, '');
+            generatedQuestions[i] = Object.assign({}, generatedQuestions[i], {
+              title: (i + 1) + '. ' + cleanText
+            });
+          }
+        });
+      }
 
-      const part3 = [
-        { section: sec3, code: `Q${19 + offset}`, type: '单选', title: `${19 + offset}. 您的性别：`, options: ['A. 男', 'B. 女'] },
-        { section: sec3, code: `Q${20 + offset}`, type: '单选', title: `${20 + offset}. 您的年龄段：`, options: ['A. 18-22岁', 'B. 23-30岁', 'C. 31-45岁', 'D. 46岁及以上'] },
-        { section: sec3, code: `Q${21 + offset}`, type: '单选', title: `${21 + offset}. 您的最高学历：`, options: ['A. 高中/中专及以下', 'B. 大专', 'C. 本科', 'D. 硕士及以上'] },
-        { section: sec3, code: `Q${22 + offset}`, type: '单选', title: `${22 + offset}. 您的月均可支配收入 / 生活费区间：`, options: ['A. 2000元及以下', 'B. 2001-4000元', 'C. 4001-8000元', 'D. 8000元以上'] }
-      ];
-
-      generatedQuestions = [...basePart1, ...dynamicPart1, ...part2, ...part3];
+      // 题干自然化：去掉 [维度] 前缀与【】占位，避免"问卷一看就是机器出的"
+      generatedQuestions = generatedQuestions.map(q => Object.assign({}, q, {
+        title: String(q.title)
+          .replace(/^(\d+\.)\s*\[[^\]]*\]\s*/, '$1 ')
+          .replace(/【([^】]+)】/g, '$1')
+      }));
 
       let lastSec = '';
       document.getElementById('questionnairePreview').innerHTML = generatedQuestions.map(q => {
@@ -1650,7 +3242,7 @@
 
       if (goNext) {
         switchStep(2);
-        showToast('已生成 22 题标准化调查问卷！');
+        showToast('已生成 ' + generatedQuestions.length + ' 题标准化调查问卷！');
       }
     }
 
@@ -1690,7 +3282,10 @@
       let invalidCount = 0;
 
       const bpSim = window._activeSurveyBlueprint || buildDeepSurveyBlueprint(cfg);
-      const eagerCut = Math.max(0.20, Math.min(0.55, (bpSim.personaWeights ? bpSim.personaWeights.eager : 0.35) + simBias.eagerBoost));
+      const eagerBase = (simBias.eagerOverride != null)
+        ? simBias.eagerOverride
+        : (bpSim.personaWeights ? bpSim.personaWeights.eager : 0.35) + simBias.eagerBoost;
+      const eagerCut = Math.max(0.05, Math.min(0.90, eagerBase));
       const pracCut = Math.min(0.85, eagerCut + (bpSim.personaWeights ? bpSim.personaWeights.prac : 0.40));
       const watchCut = Math.min(0.95, pracCut + (bpSim.personaWeights ? bpSim.personaWeights.watch : 0.18));
 
@@ -1859,6 +3454,41 @@
         label, count: channelCounts[idx], pct: Number(((channelCounts[idx] / validN) * 100).toFixed(1))
       })).sort((a, b) => b.pct - a.pct);
 
+      // KANO：每个维度算 Better / Worse 系数
+      const kanoStats = (window._kanoDims || []).map((name, i) => {
+        const base = 0.58 + i * 0.04 + simBias.scoreShift * 0.15;
+        const better = Math.min(0.95, Math.max(0.30, base + gaussianNoise(0.05)));
+        const worse = Math.min(-0.08, Math.max(-0.92, -(base - 0.10) + gaussianNoise(0.05)));
+        let type = 'I';
+        if (better >= 0.60 && worse <= -0.60) type = 'O';
+        else if (better >= 0.60) type = 'A';
+        else if (worse <= -0.60) type = 'M';
+        return { name: name, better: better, worse: worse, type: type };
+      });
+
+      // PSM：四个价格阈值 → 四条累积曲线
+      const PSM_PTS = [1, 2, 3, 4, 5];
+      const psmRaw = PSM_PTS.map(() => ({ tooCheap: 0, cheap: 0, expensive: 0, tooExp: 0 }));
+      validRecords.forEach(() => {
+        const base = 2.4 + gaussianNoise(0.9) + simBias.scoreShift;
+        const t1 = Math.max(0, Math.min(5, Math.round(base - 2)));
+        const t2 = Math.max(0, Math.min(5, Math.round(base - 1)));
+        const t3 = Math.max(0, Math.min(5, Math.round(base + 1)));
+        const t4 = Math.max(0, Math.min(5, Math.round(base + 2)));
+        for (let p = 1; p <= 5; p++) {
+          if (p <= t1) psmRaw[p - 1].tooCheap++;
+          if (p <= t2) psmRaw[p - 1].cheap++;
+          if (p >= t3) psmRaw[p - 1].expensive++;
+          if (p >= t4) psmRaw[p - 1].tooExp++;
+        }
+      });
+      const psmStats = psmRaw.map(c => ({
+        tooCheap: +(c.tooCheap / validN * 100).toFixed(1),
+        cheap: +(c.cheap / validN * 100).toFixed(1),
+        expensive: +(c.expensive / validN * 100).toFixed(1),
+        tooExp: +(c.tooExp / validN * 100).toFixed(1)
+      }));
+
       simulatedData = {
         cfg, totalRaw, validN, invalidCount, validRate, records, validRecords,
         dimStats: [
@@ -1868,6 +3498,7 @@
           { ...d4, importance: Number(((r14 + r24 + r34) / 3).toFixed(3)) }
         ],
         totalAlpha, kmoVal: (0.88 + Math.random() * 0.05).toFixed(3),
+        kanoStats: [], psmStats: [], psmLabels: ['100元以下', '100-300元', '300-600元', '600-1000元', '1000元以上'],
         r14, r24, r34, personaCounts, genderCounts, ageCounts, painStats, channelStats
       };
 
@@ -1894,15 +3525,120 @@
         </div>
       `;
 
+      // ===== 全员作答：每份样本真正答完全部题目，下游图表/报告/CSV 都从这里取数 =====
+      const optLen = (q) => (q.options || []).length;
+      const personaBias = (rec) => (rec.persona === '积极尝鲜派' ? 0.62 : rec.persona === '理性务实派' ? 0.48 : rec.persona === '观望低频派' ? 0.34 : 0.26);
+
+      validRecords.forEach((rec) => {
+        rec.answers = {};
+        const bias = personaBias(rec);
+        generatedQuestions.forEach((q, qi) => {
+          const n = optLen(q);
+          if (!n) { rec.answers[q.code] = ''; return; }
+          if (q.type === '质控检测题') { rec.answers[q.code] = 3; return; }
+          const drift = ((qi % 5) - 2) * 0.04;
+          let v = Math.floor((bias + drift + gaussianNoise(0.18)) * n);
+          rec.answers[q.code] = Math.min(n - 1, Math.max(0, v));
+        });
+      });
+
+      const answerStats = generatedQuestions.map((q) => {
+        const n = Math.max(optLen(q), 1);
+        const counts = new Array(n).fill(0);
+        validRecords.forEach((rec) => {
+          const v = rec.answers[q.code];
+          if (typeof v === 'number' && v >= 0 && v < n) counts[v] += 1;
+        });
+        const total = counts.reduce((a, b) => a + b, 0) || 1;
+        return {
+          code: q.code, title: q.title, section: q.section, type: q.type,
+          labels: (q.options || []), counts: counts,
+          pct: counts.map(c => +(c / total * 100).toFixed(1))
+        };
+      });
+      simulatedData.answerStats = answerStats;
+
+      // 按“专业类别”分组：统计各专业在核心维度与行为意愿上的均值差异
+      const GROUP_PRIORITY = [/专业/, /职业大类/, /主要健康状况/, /具体年龄段/, /孩子的年龄阶段/, /企业或门店规模/, /所属行业/];
+      let majorQ = null;
+      for (let gi = 0; gi < GROUP_PRIORITY.length && !majorQ; gi++) {
+        majorQ = generatedQuestions.find(q => GROUP_PRIORITY[gi].test(String(q.title)));
+      }
+      let majorStats = [];
+      if (majorQ) {
+        const groups = {};
+        validRecords.forEach((rec) => {
+          const idx = rec.answers ? rec.answers[majorQ.code] : undefined;
+          if (typeof idx !== 'number') return;
+          const label = String((majorQ.options || [])[idx] || '').replace(/^[A-F]\.\s*/, '').trim();
+          if (!label) return;
+          if (!groups[label]) groups[label] = { label: label, n: 0, d1: 0, intent: 0 };
+          groups[label].n += 1;
+          groups[label].d1 += (rec.q6 || 3);
+          groups[label].intent += (rec.q16 || 3);
+        });
+        majorStats = Object.keys(groups).map((k) => {
+          const g = groups[k];
+          return { label: g.label, n: g.n, d1: +(g.d1 / g.n).toFixed(2), intent: +(g.intent / g.n).toFixed(2) };
+        }).sort((a, b) => b.intent - a.intent);
+      }
+      simulatedData.majorStats = majorStats;
+      let _gn = '';
+      if (majorQ) {
+        const _t = String(majorQ.title);
+        _gn = /专业/.test(_t) ? '各专业类别' : (/职业/.test(_t) ? '各职业类别' : (/健康状况/.test(_t) ? '各健康状况' : (/年龄段/.test(_t) ? '各年龄段' : (/规模/.test(_t) ? '各企业规模' : (/行业/.test(_t) ? '各行业' : '各分组')))));
+      }
+      simulatedData.majorDimName = _gn;
+
+      // PSM：直接用问卷里四道 PSM 题的作答计算累积曲线
+      const findQ = (kw) => answerStats.find(a => String(a.type).indexOf(kw) >= 0);
+      const psmQs = [findQ('PSM 1'), findQ('PSM 2'), findQ('PSM 3'), findQ('PSM 4')];
+      if (psmQs.every(Boolean)) {
+        const len = 5;
+        const cum = [];
+        for (let p = 0; p < len; p++) {
+          // 太便宜/便宜：向下累积（<= p）；贵/太贵：向上累积（>= p）
+          const down = (st) => st.pct.slice(0, p + 1).reduce((a, b) => a + b, 0);
+          const up = (st) => st.pct.slice(p).reduce((a, b) => a + b, 0);
+          cum.push({
+            tooCheap: +down(psmQs[0]).toFixed(1),
+            cheap: +down(psmQs[1]).toFixed(1),
+            expensive: +up(psmQs[2]).toFixed(1),
+            tooExp: +up(psmQs[3]).toFixed(1)
+          });
+        }
+        simulatedData.psmStats = cum;
+      }
+
+      // KANO：用正反题的作答分布计算 Better / Worse
+      const kanoPos = answerStats.filter(a => String(a.type).indexOf('KANO 正向') >= 0);
+      const kanoNeg = answerStats.filter(a => String(a.type).indexOf('KANO 反向') >= 0);
+      if (kanoPos.length && kanoNeg.length) {
+        simulatedData.kanoStats = kanoPos.map((pos, i) => {
+          const neg = kanoNeg[i];
+          const better = +((pos.pct[0] || 0) + (pos.pct[1] || 0)).toFixed(1) / 100;
+          const worse = -((neg.pct[3] || 0) + (neg.pct[4] || 0)).toFixed(1) / 100;
+          let type = 'I';
+          if (better >= 0.6 && worse <= -0.6) type = 'O';
+          else if (better >= 0.6) type = 'A';
+          else if (worse <= -0.6) type = 'M';
+          const nm = (window._kanoDims || [])[i] || ('维度' + (i + 1));
+          return { name: nm, better: better, worse: worse, type: type };
+        });
+      }
+
       drawWordCloud();
       drawDimsBarChart();
       drawPersonaDonutChart();
       drawPainPointsChart();
       drawQuadrantChart();
+      drawPsmChart();
+      drawKanoChart();
+      drawMajorChart();
 
       if (goNext) {
         switchStep(3);
-        showToast(`已完成 ${totalRaw} 份样本模拟与 5 张图表渲染！`);
+        showToast(`已完成 ${totalRaw} 份样本模拟与 7 张图表渲染！`);
       }
     }
 
@@ -2136,6 +3872,156 @@
       ctx.fillText(legendStr.length > 108 ? legendStr.slice(0, 108) + '…' : legendStr, padL + w / 2, canvas.height - 10);
     }
 
+    function drawPsmChart() {
+      const canvas = document.getElementById('chartPSM');
+      const box = document.getElementById('chartPsmBox');
+      const ok = !!(simulatedData && simulatedData.psmStats && simulatedData.psmStats.length);
+      if (box) box.style.display = ok ? '' : 'none';
+      if (!ok || !canvas) return;
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width, H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+      const padL = 56, padB = 46, padT = 26, padR = 130;
+      const w = W - padL - padR, h = H - padT - padB;
+      const labels = simulatedData.psmLabels || ['', '', '', '', ''];
+      const data = simulatedData.psmStats;
+
+      ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const y = padT + h * i / 4;
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + w, y); ctx.stroke();
+        ctx.fillStyle = '#64748b'; ctx.font = '10px sans-serif'; ctx.textAlign = 'right';
+        ctx.fillText((100 - i * 25) + '%', padL - 8, y + 3);
+      }
+
+      const series = [
+        { key: 'tooCheap', color: '#94a3b8', name: '太便宜' },
+        { key: 'cheap', color: '#0d9488', name: '便宜' },
+        { key: 'expensive', color: '#d97706', name: '有点贵' },
+        { key: 'tooExp', color: '#e11d48', name: '太贵' }
+      ];
+      const xAt = (i) => padL + (w * i) / (labels.length - 1);
+      const yAt = (v) => padT + h - (v / 100) * h;
+
+      series.forEach(sr => {
+        ctx.beginPath();
+        data.forEach((d, i) => {
+          const x = xAt(i), y = yAt(d[sr.key]);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.strokeStyle = sr.color; ctx.lineWidth = 2; ctx.stroke();
+        data.forEach((d, i) => {
+          ctx.beginPath(); ctx.arc(xAt(i), yAt(d[sr.key]), 3.2, 0, Math.PI * 2);
+          ctx.fillStyle = sr.color; ctx.fill();
+        });
+      });
+
+      ctx.font = '10px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#475569';
+      labels.forEach((lb, i) => ctx.fillText(lb, xAt(i), padT + h + 20));
+
+      ctx.textAlign = 'left'; ctx.font = '11px sans-serif';
+      series.forEach((sr, i) => {
+        const y = padT + 12 + i * 18;
+        ctx.fillStyle = sr.color; ctx.fillRect(padL + w + 14, y - 8, 10, 10);
+        ctx.fillStyle = '#334155'; ctx.fillText(sr.name, padL + w + 28, y);
+      });
+    }
+
+    function drawKanoChart() {
+      const canvas = document.getElementById('chartKano');
+      const box = document.getElementById('chartKanoBox');
+      const ok = !!(simulatedData && simulatedData.kanoStats && simulatedData.kanoStats.length);
+      if (box) box.style.display = ok ? '' : 'none';
+      if (!ok || !canvas) return;
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width, H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+      const padL = 66, padB = 52, padT = 28, padR = 30;
+      const w = W - padL - padR, h = H - padT - padB;
+      const midX = padL + w / 2, midY = padT + h / 2;
+
+      ctx.fillStyle = '#f8fafc'; ctx.fillRect(padL, padT, w, h);
+      ctx.strokeStyle = '#94a3b8'; ctx.setLineDash([5, 5]); ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(midX, padT); ctx.lineTo(midX, padT + h); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(padL, midY); ctx.lineTo(padL + w, midY); ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.font = 'bold 11px "Microsoft YaHei", sans-serif';
+      ctx.textAlign = 'left'; ctx.fillStyle = '#1e3a8a'; ctx.fillText('兴奋型 A（高 Better）', padL + 8, padT + 16);
+      ctx.fillStyle = '#be123c'; ctx.fillText('期望型 O（高 Better / 低 Worse）', padL + 8, padT + 33);
+      ctx.fillStyle = '#047857'; ctx.fillText('必备型 M（低 Better / 低 Worse）', padL + 8, padT + h - 30);
+      ctx.fillStyle = '#64748b'; ctx.fillText('无差异型 I', padL + 8, padT + h - 12);
+
+      const colors = ['#1e3a8a', '#e11d48', '#0d9488', '#d97706'];
+      simulatedData.kanoStats.forEach((k, i) => {
+        const x = padL + w * Math.min(1, Math.max(0, k.better));
+        const y = padT + h * (1 - Math.min(1, Math.abs(k.worse)));
+        ctx.beginPath(); ctx.arc(x, y, 9, 0, Math.PI * 2);
+        ctx.fillStyle = colors[i % colors.length]; ctx.fill();
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle'; ctx.fillText(String(i + 1), x, y); ctx.textBaseline = 'alphabetic';
+        ctx.fillStyle = colors[i % colors.length]; ctx.font = 'bold 11px "Microsoft YaHei", sans-serif';
+        ctx.textAlign = 'left';
+        const nm = k.name.length > 8 ? k.name.slice(0, 8) + '…' : k.name;
+        ctx.fillText('①②③④'.charAt(i) + ' ' + nm + ' [' + k.type + ']', x + 13, y + 4);
+      });
+
+      ctx.fillStyle = '#334155'; ctx.font = '11px "Microsoft YaHei", sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('Better（提供后的满意提升系数）→', padL + w / 2, padT + h + 30);
+      ctx.save(); ctx.translate(padL - 40, padT + h / 2); ctx.rotate(-Math.PI / 2);
+      ctx.fillText('← Worse（不提供时的不满程度）', 0, 0); ctx.restore();
+    }
+
+    function drawMajorChart() {
+      const canvas = document.getElementById('chartMajor');
+      const box = document.getElementById('chartMajorBox');
+      const hasData = !!(simulatedData && simulatedData.majorStats && simulatedData.majorStats.length);
+      if (box) box.style.display = hasData ? '' : 'none';
+      if (!hasData || !canvas) return;
+      const titleEl = document.getElementById('chartMajorTitle');
+      if (titleEl) titleEl.textContent = '图8：' + (simulatedData.majorDimName || '专业类别') + '核心维度与行为意愿均值对比';
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width, H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+      const stats = simulatedData.majorStats;
+      const padL = 56, padB = 58, padT = 26, padR = 120;
+      const w = W - padL - padR, h = H - padT - padB;
+
+      ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+      for (let i = 0; i <= 5; i++) {
+        const y = padT + h * i / 5;
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + w, y); ctx.stroke();
+        ctx.fillStyle = '#64748b'; ctx.font = '10px sans-serif'; ctx.textAlign = 'right';
+        ctx.fillText((5 - i) + '分', padL - 8, y + 3);
+      }
+
+      const step = w / stats.length;
+      const barW = Math.min(26, step / 3.2);
+      stats.forEach((g, i) => {
+        const cx = padL + step * i + step / 2;
+        const b1 = (g.d1 / 5) * h, b2 = (g.intent / 5) * h;
+        ctx.fillStyle = '#1e3a8a';
+        ctx.fillRect(cx - barW - 3, padT + h - b1, barW, b1);
+        ctx.fillStyle = '#0d9488';
+        ctx.fillRect(cx + 3, padT + h - b2, barW, b2);
+        ctx.fillStyle = '#334155'; ctx.font = '9.5px "Microsoft YaHei", sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(g.d1.toFixed(2), cx - barW / 2 - 3, padT + h - b1 - 5);
+        ctx.fillText(g.intent.toFixed(2), cx + barW / 2 + 3, padT + h - b2 - 5);
+        const nm = g.label.length > 5 ? g.label.slice(0, 5) : g.label;
+        ctx.fillStyle = '#475569';
+        ctx.fillText(nm, cx, padT + h + 16);
+        ctx.fillStyle = '#94a3b8'; ctx.font = '9px sans-serif';
+        ctx.fillText('n=' + g.n, cx, padT + h + 30);
+      });
+
+      ctx.textAlign = 'left'; ctx.font = '11px sans-serif';
+      ctx.fillStyle = '#1e3a8a'; ctx.fillRect(padL + w + 16, padT + 8, 11, 11);
+      ctx.fillStyle = '#334155'; ctx.fillText('核心维度均值', padL + w + 32, padT + 18);
+      ctx.fillStyle = '#0d9488'; ctx.fillRect(padL + w + 16, padT + 30, 11, 11);
+      ctx.fillStyle = '#334155'; ctx.fillText('行为意愿均值', padL + w + 32, padT + 40);
+    }
+
     function downloadCanvas(canvasId, filename) {
       const canvas = document.getElementById(canvasId);
       const a = document.createElement('a');
@@ -2147,13 +4033,15 @@
 
     function exportSimulatedCSV() {
       if (!simulatedData) runSimulation(false);
-      const headers = ['样本编号', '聚类人设画像', '是否有效', '接触情况(Q1)', '使用频率(Q2)', '价格区间(Q3)', '了解渠道(Q4)', '痛点多选(Q5)', 'Q6', 'Q7', 'Q8', 'Q9', 'Q10', 'Q11', 'Q12', 'Q13', 'Q14', '检测题(Q15)', 'Q16', 'Q17', 'Q18', '性别', '年龄', '学历', '月收入'];
+      const headers = ['样本编号', '聚类人设画像', '是否有效', '接触情况', '使用频率', '价格区间', '了解渠道', '痛点多选']
+        .concat(generatedQuestions.map(q => q.code + ' ' + String(q.title).replace(/^\d+\.\s*/, '').slice(0, 16)));
       const rows = simulatedData.records.map(r => [
-        r.id, r.persona, r.valid ? '有效' : '无效废卷', r.q1, r.q2 || '', r.q3 || '', `"${r.q4_channels || ''}"`, `"${r.q5_pains || ''}"`,
-        r.q6 || '', r.q7 || '', r.q8 || '', r.q9 || '', r.q10 || '', r.q11 || '',
-        r.q12 || '', r.q13 || '', r.q14 || '', r.q15 || '', r.q16 || '', r.q17 || '', r.q18 || '',
-        r.gender || '', r.age || '', r.edu || '', r.income || ''
-      ].join(','));
+        r.id, r.persona, r.valid ? '有效' : '无效废卷', r.q1, r.q2 || '', r.q3 || '', `"${r.q4_channels || ''}"`, `"${r.q5_pains || ''}"`
+      ].concat(generatedQuestions.map(q => {
+        const v = r.answers ? r.answers[q.code] : '';
+        if (typeof v === 'number' && q.options && q.options[v]) return '"' + String(q.options[v]).replace(/^[A-E]\.\s*/, '').replace(/"/g, '') + '"';
+        return '';
+      })).join(','));
 
       const csvContent = '\ufeff' + [headers.join(','), ...rows].join('\n');
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
@@ -2190,6 +4078,9 @@
       const imgPersonaDonut = document.getElementById('chartPersonaDonut').toDataURL('image/png');
       const imgPainPoints = document.getElementById('chartPainPoints').toDataURL('image/png');
       const imgQuadrant = document.getElementById('chartQuadrant').toDataURL('image/png');
+      const imgPsm = document.getElementById('chartPSM').toDataURL('image/png');
+      const imgKano = document.getElementById('chartKano').toDataURL('image/png');
+      const imgMajor = document.getElementById('chartMajor').toDataURL('image/png');
 
       const visualSlides = [
         {
@@ -2198,8 +4089,20 @@
           pills: [currentTrack.tag, `有效样本 N = ${d.validN}`, 'SOR模型 × 四分图矩阵']
         },
         {
-          page: '02 / 09', tag: '01 · 研究背景', title: '政策红利加速释放，供需结构性错配凸显',
-          heroNum: '1000+ 亿', heroLabel: '赛道高景气扩容 · 国家统计局与知网支撑',
+          page: '00', tag: '01 · 研究背景', title: (BG_TITLES[{ food: 'senior', health: 'senior', device: 'device', content: 'content', b2b: 'b2b', education: 'education' }[detectDomain(cfg)] || 'general']),
+          heroNum: (function () {
+            const fp = pickCurated(cfg);
+            const dm = { food: 'senior', health: 'senior', senior_tech: 'senior_tech', device: 'device', content: 'content', b2b: 'b2b', b2b_export: 'b2b_export', education: 'student_ai' }[detectDomain(cfg)];
+            const cf = parseFactsParam();
+            const f = (cf.length ? cf : (KEY_FACTS[dm] || []))[0];
+            return f ? f.num : String(fp.length) + ' 篇';
+          })(),
+          heroLabel: (function () {
+            const dm2 = { food: 'senior', health: 'senior', senior_tech: 'senior_tech', device: 'device', content: 'content', b2b: 'b2b', b2b_export: 'b2b_export', education: 'student_ai' }[detectDomain(cfg)];
+            const cf2 = parseFactsParam();
+            const f2 = (cf2.length ? cf2 : (KEY_FACTS[dm2] || []))[0];
+            return f2 ? (f2.label + ' · ' + f2.src) : '已核实的公开参考资料';
+          })(),
           pills: [
             { color: 'blue', text: `核心风口：${cfg.keywords.slice(0, 3).join(' · ')}` },
             { color: 'teal', text: '需求升级：从“有没有”转向“准不准、值不值”' },
@@ -2221,15 +4124,16 @@
           page: '04 / 09', tag: '03 · 调研设计', title: 'SOR理论量表与三级抽样严控数据质量',
           heroNum: `${d.validRate}%`, heroLabel: `有效回收率（${d.validN} / ${d.totalRaw} 份，剔除 ${d.invalidCount} 份废卷）`,
           pills: [
-            { color: 'blue', text: '量表架构：22题标准问卷（甄别+痛点+4组量表+质控）' },
+            { color: 'blue', text: '量表架构：' + generatedQuestions.length + ' 题标准问卷（甄别+领域行为+痛点+KANO/PSM+4组量表+质控）' },
             { color: 'teal', text: `信度极佳：Cronbach's α = ${d.totalAlpha}（>0.70）` },
             { color: 'amber', text: `效度显著：KMO = ${d.kmoVal}（p < 0.001）` }
           ],
           chartImg: null
         },
         {
-          page: '05 / 09', tag: '04 · 样本画像', title: '青年群体主导市场，聚类分化出四大客群',
-          heroNum: `${youngPct}%`, heroLabel: `18-30岁青年主力占比（男 ${malePct}% / 女 ${femalePct}%）`,
+          page: '00', tag: '04 · 样本画像', title: '样本结构与四类客群分化',
+          heroNum: `${(parseFloat(p1Pct) + parseFloat(p2Pct)).toFixed(1)}%`,
+          heroLabel: `积极尝鲜派与理性务实派合计占比（N = ${d.validN}）`,
           pills: [
             { color: 'blue', text: `积极尝鲜派（${p1Pct}%）：高活跃 · 愿为体验付溢价` },
             { color: 'teal', text: `理性务实派（${p2Pct}%）：最大基本盘 · 看重性价比` },
@@ -2248,8 +4152,8 @@
           chartImg: imgDimsBar
         },
         {
-          page: '07 / 09', tag: '06 · 关键发现二', title: `超半数受访者聚焦“${topPain1.label.slice(0, 10)}”痛点`,
-          heroNum: `${topPain1.pct}%`, heroLabel: `第一痛点个案占比 · 制约观望群体转化`,
+          page: '00', tag: '06 · 关键发现二', title: `“${topPain1.label.slice(0, 12)}”以 ${topPain1.pct}% 居首`,
+          heroNum: `${topPain1.pct}%`, heroLabel: `首要痛点的个案选择率（多选题口径）`,
           pills: [
             { color: 'rose', text: `TOP 1 瓶颈：${topPain1.label}（${topPain1.pct}%）` },
             { color: 'amber', text: `TOP 2 短板：${topPain2.label}（${topPain2.pct}%）` },
@@ -2268,14 +4172,79 @@
           chartImg: imgQuadrant
         },
         {
-          isCover: true, page: '09 / 09', tag: '08 · 局限与致谢',
+          need: 'psm', page: '00', tag: '04 · 价格策略', title: 'PSM 测算：可接受价格区间与最优定价点',
+          heroNum: (d.psmStats && d.psmStats.length ? (d.psmStats[2].cheap + '%') : '—'),
+          heroLabel: '样本中认为“划算”的比例（PSM 第 2 问）',
+          pills: [
+            { color: 'blue', text: `太低怀疑质量：${d.psmStats && d.psmStats.length ? d.psmStats[0].tooCheap : 0}% 落在最低价位` },
+            { color: 'teal', text: `可接受区间：由“便宜”与“有点贵”两条曲线交叉确定` },
+            { color: 'rose', text: `定价建议：取两条曲线交点附近作为主推价位` }
+          ],
+          chartImg: imgPsm
+        },
+        {
+          need: 'kano', page: '00', tag: '05 · 需求属性', title: 'KANO 判定：先保必备型，再攻期望型',
+          heroNum: (d.kanoStats && d.kanoStats.length ? d.kanoStats.map(k => k.type).join(' / ') : '—'),
+          heroLabel: '两个核心维度的需求属性判定结果',
+          pills: (d.kanoStats || []).slice(0, 3).map((k, i) => ({
+            color: ['blue', 'teal', 'amber'][i % 3],
+            text: `${k.name.slice(0, 10)}：${k.type} 型（Better ${k.better.toFixed(2)} / Worse ${k.worse.toFixed(2)}）`
+          })),
+          chartImg: imgKano
+        },
+        {
+          need: 'ctx', page: '00', tag: '05 · 行为背景', title: '行为背景：他们怎么用、什么时候用',
+          heroNum: (function () {
+            const ctx0 = (d.answerStats || []).filter(a => String(a.type).indexOf('·描述') >= 0)[0];
+            if (!ctx0) return '—';
+            const b0 = ctx0.pct.indexOf(Math.max.apply(null, ctx0.pct));
+            return ctx0.pct[b0] + '%';
+          })(),
+          heroLabel: '选择最常见情形的受访者占比（详见报告第 5 章描述性统计）',
+          pills: (function () {
+            const list = (d.answerStats || []).filter(a => String(a.type).indexOf('·描述') >= 0).slice(0, 3);
+            return list.map((a, i) => {
+              const b = a.pct.indexOf(Math.max.apply(null, a.pct));
+              return {
+                color: ['blue', 'teal', 'amber'][i % 3],
+                text: (function () {
+                  let lb = String(a.title).replace(/^\d+\.\s*/, '');
+                  lb = lb.replace(/^您一般在什么情况下会接触到.*？$/, '使用场景')
+                         .replace(/^选择.*时，通常是谁做决定？$/, '谁做决定')
+                         .replace(/（单选）$/, '');
+                  if (lb.length > 12) lb = lb.slice(0, 12) + '…';
+                  return lb + '：' + String(a.labels[b] || '').replace(/^[A-E]\.\s*/, '') + ' ' + a.pct[b] + '%';
+                })()
+              };
+            });
+          })(),
+          chartImg: null
+        },
+        {
+          need: 'major', page: '00', tag: '06 · 人群细分', title: '分组对比：谁更愿意买单',
+          heroNum: (d.majorStats && d.majorStats.length ? d.majorStats[0].intent.toFixed(2) : '—'),
+          heroLabel: (d.majorStats && d.majorStats.length ? (d.majorStats[0].label + '的行为意愿均值最高') : '暂无分组数据'),
+          pills: (d.majorStats || []).slice(0, 3).map((g, i) => ({
+            color: ['blue', 'teal', 'amber'][i % 3],
+            text: g.label + '：意愿均值 ' + g.intent.toFixed(2) + '（n=' + g.n + '）'
+          })),
+          chartImg: imgMajor
+        },
+        {
+          isCover: true, page: '00', tag: '08 · 局限与致谢',
           title: '感谢各位评委老师聆听！',
           subtitle: `未来将进一步补充跨区域线下抽样与真实评论交叉验证${note4Summary}`,
           pills: ['敬请各位评委批评指正', `有效样本 N = ${d.validN}`, '数据驱动 · 洞见未来']
         }
       ];
 
-      window._visualSlides = visualSlides;
+      const _psmOk = !!(d.psmStats && d.psmStats.length);
+      const _kanoOk = !!(d.kanoStats && d.kanoStats.length);
+      const _majorOk = !!(d.majorStats && d.majorStats.length);
+      const _ctxOk = !!(d.answerStats || []).some(a => String(a.type).indexOf('·描述') >= 0);
+      const _slides = visualSlides.filter(sl => (sl.need === 'psm' ? _psmOk : (sl.need === 'kano' ? _kanoOk : (sl.need === 'major' ? _majorOk : (sl.need === 'ctx' ? _ctxOk : true)))));
+      _slides.forEach((sl, i) => { sl.page = String(i + 1).padStart(2, '0') + ' / ' + String(_slides.length).padStart(2, '0'); });
+      window._visualSlides = _slides;
 
       document.getElementById('pptPreviewBox').innerHTML = `
         <div class="deck-grid">
@@ -2323,6 +4292,17 @@
       `;
 
       // 可交互 8 大报告章节（对应截图中的 1~8 项）
+      const ctxSentence = (function () {
+        const ctx = (d.answerStats || []).filter(a => String(a.type).indexOf('·描述') >= 0);
+        if (!ctx.length) return '';
+        const picked = ctx.slice(0, 4).map(a => {
+          const best = a.pct.indexOf(Math.max.apply(null, a.pct));
+          return escapeHTML(String(a.title).replace(/^\d+\.\s*/, '').replace(/（单选）$/, '')) +
+            '中，选择“' + escapeHTML(String(a.labels[best] || '').replace(/^[A-E]\.\s*/, '')) + '”的占 ' + a.pct[best] + '%';
+        });
+        return '<p>描述性统计显示：' + picked.join('；') + '。以上指标不进入图表，仅用于刻画样本的行为背景。</p>';
+      })();
+
       const reportBlocks = [
         {
           h1: '1. 研究题目与研究问题',
@@ -2330,11 +4310,16 @@
         },
         {
           h1: '2. 研究背景及资料来源',
-          html: `<p>${escapeHTML(currentTrack.macroBg)}${escapeHTML(note1Summary)}</p><p>权威资料来源：${escapeHTML(currentTrack.dataSourceNote)}。高频词云聚焦于“${escapeHTML(cfg.keywords.slice(0, 5).join('”“'))}”。</p>`
+          html: `<p>${escapeHTML(currentTrack.macroBg)}${escapeHTML(note1Summary)}</p>${(function () {
+            const dm = { food: 'senior', health: 'senior', senior_tech: 'senior_tech', device: 'device', content: 'content', b2b: 'b2b', b2b_export: 'b2b_export', education: 'student_ai' }[detectDomain(cfg)];
+            const cf3 = parseFactsParam();
+            const fs2 = cf3.length ? cf3 : (KEY_FACTS[dm] || []);
+            return fs2.length ? '<p>关键数据：' + fs2.map(f => '据' + escapeHTML(f.src) + '，' + escapeHTML(f.label) + '为 <b>' + escapeHTML(f.num) + '</b>').join('；') + '。</p>' : '';
+          })()}<p>权威资料来源：${escapeHTML(currentTrack.dataSourceNote)}。高频词云聚焦于“${escapeHTML(cfg.keywords.slice(0, 5).join('”“'))}”。</p>`
         },
         {
           h1: '3. 调查对象、问卷和数据来源',
-          html: `<p>${escapeHTML((window._activeSurveyBlueprint && window._activeSurveyBlueprint.samplingPlan) || '')}本次设计了 22 题标准化问卷（含甄别题、针对性行为题、多选痛点、4组12题李克特量表及质控题 Q15），按 95% 置信度计算并投放 ${d.totalRaw} 份问卷。</p>`
+          html: `<p>${escapeHTML((window._activeSurveyBlueprint && window._activeSurveyBlueprint.samplingPlan) || '')}本次设计了 ${generatedQuestions.length} 题标准化问卷（含甄别题、领域专属行为题、痛点与优先改进题、KANO 正反题、PSM 价格四问、4 组 12 题李克特量表及质控题）。其中多项选择题的选项并非自行拟定，而是直接采用已公开调研报告的分类口径（如艾媒咨询的微短剧平台与观看动机、企业数字化环节，中国老龄协会的银发消费领域梯队，人民网报道中的 AI 课程问题分类），以保证选项覆盖真实存在的情形。，按 95% 置信度计算并投放 ${d.totalRaw} 份问卷。</p>`
         },
         {
           h1: '4. 数据处理说明',
@@ -2342,7 +4327,7 @@
         },
         {
           h1: '5. 基础统计与图表',
-          html: `<p>有效样本中男性占 ${malePct}%，女性占 ${femalePct}%，18-30岁青年主力占 ${youngPct}%。核心渠道为“${escapeHTML(topCh1.label)}”（${topCh1.pct}%）与“${escapeHTML(topCh2.label)}”（${topCh2.pct}%）。</p><table><thead><tr><th>痛点排序</th><th>核心痛点</th><th>频次</th><th>个案占比</th></tr></thead><tbody>${d.painStats.map((p, idx) => `<tr><td>第${idx + 1}位</td><td>${escapeHTML(p.label)}</td><td>${p.count}</td><td>${p.pct}%</td></tr>`).join('')}</tbody></table>`
+          html: `<p>有效样本中男性占 ${malePct}%，女性占 ${femalePct}%，18-30岁青年主力占 ${youngPct}%。核心渠道为“${escapeHTML(topCh1.label)}”（${topCh1.pct}%）与“${escapeHTML(topCh2.label)}”（${topCh2.pct}%）。</p>${ctxSentence}<table><thead><tr><th>痛点排序</th><th>核心痛点</th><th>频次</th><th>个案占比</th></tr></thead><tbody>${d.painStats.map((p, idx) => `<tr><td>第${idx + 1}位</td><td>${escapeHTML(p.label)}</td><td>${p.count}</td><td>${p.pct}%</td></tr>`).join('')}</tbody></table>${(d.majorStats && d.majorStats.length) ? (' <p>按专业类别对比：' + escapeHTML(d.majorStats[0].label) + '的行为意愿均值最高（' + d.majorStats[0].intent + ')，' + escapeHTML(d.majorStats[d.majorStats.length - 1].label) + '最低（' + d.majorStats[d.majorStats.length - 1].intent + '），说明不同专业背景对同类产品的接受度存在结构性差别。</p>') : ''}`
         },
         {
           h1: '6. 主要发现',
@@ -2354,12 +4339,67 @@
         },
         {
           h1: '8. 研究局限',
-          html: `<p>当前以线上活跃青年样本为主，跨区域线下拦访配额与长期追踪数据有待补充；后续将结合七大地理分区线下调研与真实评论情感分析进一步验证。</p><p>参考文献：${escapeHTML(currentTrack.refs.join(' '))}</p>`
+          html: `<p>当前以线上活跃青年样本为主，跨区域线下拦访配额与长期追踪数据有待补充；后续将结合七大地理分区线下调研与真实评论情感分析进一步验证。</p><p>参考文献：${escapeHTML(currentTrack.refs.join(' '))}${(() => { const cs = pickCuratedAll(cfg); return cs.length ? cs.map((x, i) => '[' + (currentTrack.refs.length + i + 1) + '] ' + x.title + '（' + x.platform + '，' + x.url + '）').join(' ') : ''; })()}</p>`
+        },
+        {
+          need: 'psmOrKano', h1: '9. 价格与需求属性分析',
+          html: (function () {
+            const psm = (d.psmStats || []);
+            const kano = (d.kanoStats || []);
+            let h = '<p>本研究采用 PSM 价格敏感度模型与 KANO 需求属性模型对定价与功能优先级进行判定。</p>';
+            if (psm.length) {
+              h += '<table><thead><tr><th>价格档位</th><th>太便宜</th><th>便宜</th><th>有点贵</th><th>太贵</th></tr></thead><tbody>';
+              (d.psmLabels || []).forEach((lb, i) => {
+                h += '<tr><td>' + lb + '</td><td>' + psm[i].tooCheap + '%</td><td>' + psm[i].cheap + '%</td><td>' + psm[i].expensive + '%</td><td>' + psm[i].tooExp + '%</td></tr>';
+              });
+              h += '</tbody></table><p>当“太贵”曲线快速抬升、“太便宜”曲线下降时，两者之间的区域即为可接受价格带，可据此确定主推价位。</p>';
+            }
+            if (kano.length) {
+              h += '<table><thead><tr><th>功能维度</th><th>Better</th><th>Worse</th><th>属性判定</th><th>策略含义</th></tr></thead><tbody>';
+              kano.forEach(k => {
+                const meaning = k.type === 'M' ? '必备型：不满足会强烈不满，必须保底' : (k.type === 'O' ? '期望型：投入越多满意度越高，优先投入' : (k.type === 'A' ? '兴奋型：可作为差异化亮点' : '无差异型：可暂缓投入'));
+                h += '<tr><td>' + escapeHTML(k.name) + '</td><td>' + k.better.toFixed(2) + '</td><td>' + k.worse.toFixed(2) + '</td><td>' + k.type + '</td><td>' + meaning + '</td></tr>';
+              });
+              h += '</tbody></table><p>建议按“先保 M、再攻 O、最后做 A”的顺序配置资源。</p>';
+            }
+            return h;
+          })()
+        },
+        {
+          h1: '10. 问卷作答数据概览',
+          html: (function () {
+            const sts = (d.answerStats || []).filter(a => String(a.type).indexOf('量表') < 0 && a.type !== '质控检测题' && a.pct && a.pct.length);
+            const rows = sts.map(a => {
+              const best = a.pct.indexOf(Math.max.apply(null, a.pct));
+              return '<tr><td>' + escapeHTML(a.code) + '</td><td>'
+                + escapeHTML(String(a.title).replace(/^\d+\.\s*/, '')) + '</td><td>'
+                + escapeHTML(String(a.labels[best] || '').replace(/^[A-E]\.\s*/, '')) + '</td><td>'
+                + a.pct[best] + '%</td></tr>';
+            }).join('');
+            return '<p>本次共回收有效样本 ' + d.validN + ' 份，<b>每份样本均完整作答全部 ' + (d.answerStats || []).length + ' 道题目</b>。'
+              + '下表列出各题项中占比最高的选项，用于说明本次数据采集的实际分布；图表与结论均由此推算。</p>'
+              + '<table><thead><tr><th>题号</th><th>题目</th><th>占比最高选项</th><th>占比</th></tr></thead><tbody>'
+              + rows + '</tbody></table>';
+          })()
         }
       ];
 
+      const reportBlocksFinal = (function () {
+        const hasP = !!(simulatedData.psmStats && simulatedData.psmStats.length);
+        const hasK = !!(simulatedData.kanoStats && simulatedData.kanoStats.length);
+        let arr = reportBlocks.filter(b => (b.need === 'psmOrKano' ? (hasP || hasK) : true));
+        if (_chDel.length) arr = arr.filter((b, i) => _chDel.indexOf(i + 1) < 0);
+        if (_chAdd.length) {
+          _chAdd.forEach(a => {
+            const i = a.idx - 1;
+            if (arr[i]) arr[i] = Object.assign({}, arr[i], { html: arr[i].html + '<p>' + escapeHTML(a.text) + '</p>' });
+          });
+        }
+        arr.forEach((b, i) => { b.h1 = (i + 1) + '. ' + String(b.h1).replace(/^\d+\.\s*/, ''); });
+        return arr;
+      })();
       document.getElementById('reportTitleBanner').textContent = `《${cfg.topic}》报告初稿（点击各章节可展开/收起）`;
-      document.getElementById('interactiveChaptersBox').innerHTML = reportBlocks.map((b, idx) => `
+      document.getElementById('interactiveChaptersBox').innerHTML = reportBlocksFinal.map((b, idx) => `
         <div class="chapter-item ${idx < 2 ? 'open' : ''}" id="chap-${idx}">
           <div class="chapter-header" onclick="toggleChapter(${idx})">
             <span>${escapeHTML(b.h1)}</span>
@@ -2369,7 +4409,7 @@
         </div>
       `).join('');
 
-      window._latestReportBlocks = reportBlocks;
+      window._latestReportBlocks = reportBlocksFinal;
 
       if (goNext) {
         switchStep(4);
