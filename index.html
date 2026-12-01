@@ -2276,7 +2276,7 @@
       const addQM = val.match(/(?:多?加|增加|补充|新增|添加)\s*(\d{1,2})\s*(?:道|个)?\s*(?:关于|有关)?([^，。；]{2,14})?/);
       if (addQM) {
         const n = Math.min(6, Math.max(1, parseInt(addQM[1], 10)));
-        let focus = String(addQM[2] || '').replace(/^的?题.*$/, '').trim();
+        let focus = String(addQM[2] || '').replace(/的题$/, '').replace(/^关于/, '').trim();
         if (!focus) focus = document.getElementById('subjectInput').value.trim() || '该主题';
         for (let i = 0; i < n; i++) _extraQFoci.push(focus + (i ? '（' + (i + 1) + '）' : ''));
       }
@@ -2290,7 +2290,7 @@
       if (/说明|前言|知情同意|卷首/.test(val)) window._qAddIntro = true;
       // 题目换位：把第 3 题挪到第 1 题
       const moveM = val.match(/把?第\s*(\d{1,2})\s*题[^。；\n]{0,4}?(?:挪到|移到|放到|换到)第\s*(\d{1,2})\s*题/);
-      if (moveM) { window._qMove = { from: parseInt(moveM[1], 10), to: parseInt(moveM[2], 10) }; }
+      if (moveM) { window._qMoveOrder = { from: parseInt(moveM[1], 10), to: parseInt(moveM[2], 10) }; }
       // 删掉所有开放题
       if (/(?:删掉|去掉|不要).{0,4}(?:开放题|填空|描述题)/.test(val)) window._qDropOpen = true;
       // 只保留量表题
@@ -2301,6 +2301,16 @@
       if (optM) {
         window._qOpts = window._qOpts || {};
         window._qOpts[parseInt(optM[1], 10)] = optM[2].split(/[、，,；;]+/).map(function (x) { return x.trim(); }).filter(Boolean);
+      }
+
+      // 恢复类指令
+      if (/恢复完整问卷|取消只保留|恢复所有题|重置问卷|取消筛选|恢复非量表/.test(val)) {
+        window._qOnlyScale = false;
+        window._qDropOpen = false;
+        _removedQKeys.length = 0;
+        window._trimTarget = 0;
+        window._qDropPSM = false;
+        window._qDropKANO = false;
       }
 
       // 第 N 题改写题干
@@ -2519,6 +2529,24 @@
           }
         });
       }
+
+      // ===== 恢复类 =====
+      const restoreCh = val.match(/恢复第\s*(\d{1,2})\s*章/g) || [];
+      restoreCh.forEach(function (str) {
+        const n = parseInt(str.match(/(\d{1,2})/)[1], 10);
+        const i = _chDel.indexOf(n);
+        if (i >= 0) { _chDel.splice(i, 1); logs.push('恢复第' + n + '章'); }
+      });
+      const restoreSl = val.match(/恢复第\s*(\d{1,2})\s*页/g) || [];
+      restoreSl.forEach(function (str) {
+        const n = parseInt(str.match(/(\d{1,2})/)[1], 10);
+        window._slDel = window._slDel || [];
+        const i = window._slDel.indexOf(n);
+        if (i >= 0) { window._slDel.splice(i, 1); logs.push('恢复第' + n + '页'); }
+      });
+      if (/删掉补充章节|取消加章|取消新增章/.test(val)) { _chAdd.length = 0; logs.push('取消补充章节'); }
+      if (/取消加页|删掉所有补充页/.test(val)) { window._slAdd = []; logs.push('取消补充页'); }
+      if (/取消局限|删掉局限/.test(val)) { window._addLimitation = false; logs.push('取消局限说明'); }
 
       // ===== PPT：换表格 =====
       if (/表格/.test(val)) { window._slideTable = true; logs.push('改为表格'); }
@@ -3601,21 +3629,30 @@
           return !_removedQKeys.some(k => String(k).charAt(0) !== '#' && String(q.title).indexOf(k) >= 0);
         });
       }
-      _extraQFoci.forEach(f => {
+      _extraQFoci.forEach((f, fi) => {
         const sec = generatedQuestions.length ? generatedQuestions[0].section : '第一部分 · 甄别与基本情况';
+        const focus = String(f || '').replace(/（\d+）$/, '').replace(/^关于/, '').replace(/的题$/, '');
+        const optSets = [
+          ['完全没考虑过', '考虑过但没落地', '已部分尝试', '已形成固定做法'],
+          ['非常不认可', '不太认可', '一般', '比较认可', '非常认可'],
+          ['1 次以内', '2-3 次', '4-6 次', '6 次以上'],
+          ['不知道有这回事', '听说过但不了解', '大致了解', '非常清楚']
+        ];
         generatedQuestions.push({
-          section: sec, code: '', type: '5级量表·专项',
-          title: '围绕' + f + '，您目前的情况是？', options: ['1分', '2分', '3分', '4分', '5分']
+          section: sec, code: '',
+          type: fi % 2 === 0 ? '单选·专项' : '5级量表·专项',
+          title: '关于「' + focus + '」，您的实际情况是？',
+          options: fi % 2 === 0 ? optSets[fi % 4] : ['1分', '2分', '3分', '4分', '5分']
         });
       });
       // 删 PSM / KANO
       if (window._qDropPSM) {
         generatedQuestions = generatedQuestions.filter(function (q) { return !/PSM/.test(q.type); });
-        window._qDropPSM = false;
+        // 保持生效
       }
       if (window._qDropKANO) {
         generatedQuestions = generatedQuestions.filter(function (q) { return !/KANO/.test(q.type); });
-        window._qDropKANO = false;
+        // 保持生效
       }
       // 排序题
       if (window._qAddRank) {
@@ -3625,7 +3662,7 @@
           title: '请把下列因素按对您的重要程度排序（1 = 最重要）：',
           options: ['价格', '功能', '品牌', '服务', '口碑']
         });
-        window._qAddRank = false;
+        // 保持生效
       }
       // 问卷说明
       if (window._qAddIntro) {
@@ -3634,7 +3671,7 @@
           title: '本问卷用于学术研究，匿名填写，数据仅作统计分析，约需 5 分钟。',
           options: []
         });
-        window._qAddIntro = false;
+        // 保持生效
       }
       // 题目换位
       if (window._qMove) {
@@ -3648,11 +3685,11 @@
       // 删掉开放题 / 只保留量表
       if (window._qDropOpen) {
         generatedQuestions = generatedQuestions.filter(function (q) { return !/描述|开放|填空/.test(q.type); });
-        window._qDropOpen = false;
+        // 保持生效
       }
       if (window._qOnlyScale) {
         generatedQuestions = generatedQuestions.filter(function (q) { return /量表/.test(q.type); });
-        window._qOnlyScale = false;
+        // 保持生效
       }
 
       // 第 N 题选项替换
@@ -3661,7 +3698,7 @@
           const q = generatedQuestions[parseInt(k, 10) - 1];
           if (q) q.options = window._qOpts[k].slice();
         });
-        window._qOpts = null;
+        // 保持生效
       }
       // 第 N 题改写题干
       if (window._qRewrite) {
@@ -3670,7 +3707,7 @@
           const q = generatedQuestions[idx];
           if (q) q.title = String(window._qRewrite[k]).replace(/^\d+\.\s*/, '');
         });
-        window._qRewrite = null;
+        // 保持生效
       }
 
       // 加“其他”选项
@@ -3680,7 +3717,7 @@
             q.options = q.options.concat(['其他（请注明）']);
           }
         });
-        window._qAddOther = false;
+        // 保持生效
       }
       // 量表级数
       if (window._qScaleN) {
@@ -3693,7 +3730,7 @@
             q.type = String(q.type).replace(/\d级量表/, n + '级量表');
           }
         });
-        window._qScaleN = 0;
+        // 保持生效
       }
       // 指定题改单选/多选
       if (window._qTypeChange) {
@@ -3702,7 +3739,7 @@
           const q = generatedQuestions[idx];
           if (q) q.type = String(q.type).replace(/^(单选|多选)/, window._qTypeChange[k]);
         });
-        window._qTypeChange = null;
+        // 保持生效
       }
       // 追加质控题
       if (window._qAddQC) {
@@ -3712,7 +3749,7 @@
           title: '为确保数据有效，本题请直接选择「比较同意」。',
           options: ['1分', '2分', '3分', '4分', '5分']
         });
-        window._qAddQC = false;
+        // 保持生效
       }
 
       // 去重：题干高度相似的只留第一道
@@ -3765,6 +3802,15 @@
       // 同步第二步标题里的题数
       const _qcEl = document.getElementById('quesTitleCount');
       if (_qcEl) _qcEl.textContent = String(generatedQuestions.length);
+
+      // 题序调整（每次重建都套用，幂等）
+      if (window._qMoveOrder) {
+        const _f = window._qMoveOrder.from - 1, _t = window._qMoveOrder.to - 1;
+        if (generatedQuestions[_f] && generatedQuestions[_t]) {
+          const _it = generatedQuestions.splice(_f, 1)[0];
+          generatedQuestions.splice(_t, 0, _it);
+        }
+      }
 
       // 统一重排序号，保证删改后题号连续
       generatedQuestions = generatedQuestions.map((q, i) => Object.assign({}, q, {
@@ -5150,7 +5196,20 @@
               return;
             }
             const i = a.idx - 1;
-            if (arr[i]) arr[i] = Object.assign({}, arr[i], { html: arr[i].html + '<p>' + escapeHTML(a.text) + '</p>' });
+            if (arr[i]) {
+              const raw = String(a.text || '');
+              let add = '';
+              if (/时间表|时间轴|阶段|节奏/.test(raw)) {
+                add = '<p>推进节奏建议分三步：第一个月做小范围试点（选 20 家/人），第二至第五个月按人群分层铺开，第六个月起转入常态化复盘。每阶段设一个可量化验收点，避免“推了但没效果”。</p>';
+              } else if (/预算|成本|投入/.test(raw)) {
+                add = '<p>预算可分四块：试用装与样品 1-3 万元、渠道推广 3-8 万元（以「' + ((d.channelStats && d.channelStats[0]) ? d.channelStats[0].label : '线上渠道') + '」为主）、内容与素材 1-2 万元、售后与信任建设 1-2 万元。</p>';
+              } else if (/政策|合规|监管/.test(raw)) {
+                add = '<p>合规上要核查三点：数据存储位置、是否用于模型训练、是否有第三方审计。这三点直接对应本研究中「' + dim2.name + '」（' + dim2.mean + ' 分）这一关键维度。</p>';
+              } else {
+                add = '<p>围绕「' + raw.replace(/^补充[:：]?/, '').replace(/。$/, '') + '」，本研究发现：' + dim1.name + '（' + dim1.mean + ' 分）影响最强，' + dim3.name + '（' + dim3.mean + ' 分）是短板，首要痛点为「' + topPain1.label + '」（' + topPain1.pct + '%）。</p>';
+              }
+              arr[i] = Object.assign({}, arr[i], { html: arr[i].html + add });
+            }
           });
         }
         if (window._richAdvice) {
@@ -5165,12 +5224,12 @@
               '<p>（5）信任端：针对「' + topPain3.label + '」建立数据使用说明、第三方审计与售后承诺，把信任成本降下来。</p>';
             arr[adv] = Object.assign({}, arr[adv], { html: rich });
           }
-          window._richAdvice = false;
+          // 保持生效
         }
         if (window._addLimitation) {
           const last = arr[arr.length - 1];
           if (last) last.html = last.html + '<p>【局限与展望】本次样本为模拟数据，覆盖区域以线上渠道为主，未来可补充线下抽样与真实问卷回收进行复核。</p>';
-          window._addLimitation = false;
+          // 保持生效
         }
         arr.forEach((b, i) => { b.h1 = (i + 1) + '. ' + String(b.h1).replace(/^\d+\.\s*/, ''); });
         return arr;
