@@ -2424,6 +2424,23 @@
 
     // 提交步骤四终稿润色意见 -> 更新8大报告章节与PPT
     function applyStep4Note() {
+      const _raw4 = document.getElementById('note4Input').value.trim();
+      if (!_raw4) { showToast('请先输入对报告或 PPT 的修改意见'); return; }
+      // 一句话多条指令：按分号/句号/换行切开，逐条执行（带递归保护）
+      const _clauses4 = _raw4.split(/[；;。\n]+/).map(function (x) { return x.trim(); }).filter(Boolean);
+      if (_clauses4.length > 1 && !window._note4Splitting) {
+        window._note4Splitting = true;
+        try {
+          _clauses4.forEach(function (c) {
+            document.getElementById('note4Input').value = c;
+            applyStep4Note();
+          });
+        } finally {
+          window._note4Splitting = false;
+          document.getElementById('note4Input').value = '';
+        }
+        return;
+      }
       const val = document.getElementById('note4Input').value.trim();
       if (!val) { showToast('请先输入对报告或 PPT 的修改意见'); return; }
       const _chBefore = (window._latestReportBlocks || []).length;
