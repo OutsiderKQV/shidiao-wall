@@ -1920,6 +1920,26 @@
       const intent = distillColloquialIntent(rawVal, subjEl.value.trim());
       window._rawNotes[1] = rawVal;
 
+      // 第 N 个维度替换
+      const dimOrd = rawVal.match(/第\s*([1-4])\s*个?维度[^。；\n]{0,6}?(?:改成|改为|换成)[：:]?\s*[「“]?([^」”。；\n]{2,16})/);
+      if (dimOrd) {
+        const arr = dimsEl.value.split(/[,，、]/).map(function (x) { return x.trim(); });
+        arr[parseInt(dimOrd[1], 10) - 1] = dimOrd[2].trim();
+        dimsEl.value = arr.join(',');
+      }
+      // 关键词去掉 X
+      const kwDel = rawVal.match(/(?:去掉|删除|删掉|不要)(?:关键词)?[「“]?([^，。；\s」”]{2,12})[」”]?/);
+      if (kwDel && /关键词/.test(rawVal)) {
+        const drop = String(kwDel[1]).replace(/^(关键词|去掉|删除|删掉|不要|加上)/, '').trim();
+        const arr = kwEl.value.split(/[,，、]/).map(function (x) { return x.trim(); }).filter(function (x) { return x && !/关键词|去掉|删除|加上/.test(x) && x !== drop && x.indexOf(drop) < 0; });
+        kwEl.value = arr.join(',');
+      }
+      // 对象加限定词
+      const tgAdd = rawVal.match(/对象[^。；\n]{0,8}?(?:加上|补充|增加|加上限定|限定为)[「“]?([^」”。；\n]{2,12})/);
+      if (tgAdd && targetEl.value.indexOf(tgAdd[1]) < 0) {
+        targetEl.value = targetEl.value + '·' + tgAdd[1].trim();
+      }
+
       // 题目太长要精简
       if (/题目|标题|主题/.test(rawVal) && /(太长|缩短|精简|短一点|简洁)/.test(rawVal)) {
         let t1 = topicEl.value.trim().replace(/[，,；;].*$/, '').slice(0, 30);
@@ -2120,6 +2140,20 @@
         }
       }
 
+      // 关键词清洗：去掉“关键词/去掉”这类误入项，并真的执行“去掉 X”
+      (function () {
+        let arr = kwEl.value.split(/[,，、]/).map(function (x) { return x.trim(); }).filter(Boolean);
+        arr = arr.filter(function (x) { return !/关键词|去掉|删除|删掉|加上|新增|增加/.test(x); });
+        if (/关键词/.test(rawVal) && /去掉|删除|删掉|不要/.test(rawVal)) {
+          const dropM = rawVal.match(/(?:去掉|删除|删掉|不要)(?:关键词)?\s*[「“]?([^，。；\s」”]{2,12})/);
+          if (dropM) {
+            const d = String(dropM[1]).replace(/^(关键词|去掉|删除|删掉|不要|加上)/, '').trim();
+            arr = arr.filter(function (x) { return x.indexOf(d) < 0; });
+          }
+        }
+        kwEl.value = arr.join(',');
+      })();
+
       renderNoteLogs();
       executeCascadeNow();
       showToast(`已提炼核心要点「${intent.focusTag}」，同步更新上方输入框与后续步骤！`);
@@ -2185,6 +2219,14 @@
       if (/排序题/.test(val)) window._qAddRank = true;
       // 加问卷说明 / 前言
       if (/说明|前言|知情同意|卷首/.test(val)) window._qAddIntro = true;
+      // 题目换位：把第 3 题挪到第 1 题
+      const moveM = val.match(/把?第\s*(\d{1,2})\s*题[^。；\n]{0,4}?(?:挪到|移到|放到|换到)第\s*(\d{1,2})\s*题/);
+      if (moveM) { window._qMove = { from: parseInt(moveM[1], 10), to: parseInt(moveM[2], 10) }; }
+      // 删掉所有开放题
+      if (/(?:删掉|去掉|不要).{0,4}(?:开放题|填空|描述题)/.test(val)) window._qDropOpen = true;
+      // 只保留量表题
+      if (/只保留.{0,4}量表/.test(val)) window._qOnlyScale = true;
+
       // 第 N 题选项替换
       const optM = val.match(/第\s*(\d{1,2})\s*题[^。；\n]{0,6}?选项[^。；\n]{0,4}?(?:改成|改为|换成)[：:]?\s*([^。；\n]{4,80})/);
       if (optM) {
@@ -2266,6 +2308,16 @@
           if (cards && cards[idx]) cards[idx].style.display = 'none';
         }
       });
+
+      // 图表标题统一加后缀
+      const chTag = val.match(/(?:图表|图)\s*标题[^。；\n]{0,6}?(?:加上|统一加|改成|改为)[：:]?\s*[「“]?([^」”。；\n]{2,14})/);
+      if (chTag) {
+        const els = document.querySelectorAll('.chart-name');
+        for (let i = 0; i < els.length; i++) {
+          const tag = String(chTag[1]).replace(/^(上|入|了|加)/, '').trim();
+          if (String(els[i].textContent).indexOf(tag) < 0) els[i].textContent = els[i].textContent + '（' + tag + '）';
+        }
+      }
 
       const pctMatch = val.match(/(\d{1,3})\s*%/);
       const pctVal = pctMatch ? Math.min(90, Math.max(5, parseInt(pctMatch[1], 10))) / 100 : null;
@@ -3497,6 +3549,25 @@
         });
         window._qAddIntro = false;
       }
+      // 题目换位
+      if (window._qMove) {
+        const f = window._qMove.from - 1, t = window._qMove.to - 1;
+        if (generatedQuestions[f] && generatedQuestions[t]) {
+          const item = generatedQuestions.splice(f, 1)[0];
+          generatedQuestions.splice(t, 0, item);
+        }
+        window._qMove = null;
+      }
+      // 删掉开放题 / 只保留量表
+      if (window._qDropOpen) {
+        generatedQuestions = generatedQuestions.filter(function (q) { return !/描述|开放|填空/.test(q.type); });
+        window._qDropOpen = false;
+      }
+      if (window._qOnlyScale) {
+        generatedQuestions = generatedQuestions.filter(function (q) { return /量表/.test(q.type); });
+        window._qOnlyScale = false;
+      }
+
       // 第 N 题选项替换
       if (window._qOpts) {
         Object.keys(window._qOpts).forEach(function (k) {
@@ -4678,8 +4749,49 @@
         window._slAdd.forEach(function (t) {
           const tt = String(t || '补充页').slice(0, 30);
           const isComp = /竞品|对比|竞争|替代/.test(tt);
-          const isPrice = /价格|定价|付费|预算/.test(tt);
+          const isPrice = /价格|定价|付费|预算|成本/.test(tt);
           const isRisk = /风险|隐私|信任|顾虑/.test(tt);
+          const isCase = /案例|实例|落地建议|示例/.test(tt);
+          const isTimeline = /时间表|时间轴|路线图|推进节奏|阶段/.test(tt);
+          const isKPI = /指标|KPI|考核|验收/.test(tt);
+
+          // 表格型页面：时间表 / 预算 / 指标 / 案例
+          let tHead = null, tRows = null;
+          if (isTimeline) {
+            tHead = ['阶段', '时间', '关键动作', '交付物'];
+            tRows = [
+              ['第一阶段 · 试点', '第 1-2 月', '选 2 个城市、20 家商户做小范围试用', '试用反馈表、问题清单'],
+              ['第二阶段 · 扩张', '第 3-5 月', '按人群分层铺开，优化定价与话术', '分群定价方案、渠道排期'],
+              ['第三阶段 · 常态化', '第 6 月之后', '沉淀标准流程，建立效果复盘机制', 'SOP 手册、月度看板']
+            ];
+          } else if (isPrice) {
+            tHead = ['投入项', '预算区间', '说明'];
+            tRows = [
+              ['试用装 / 样品', '1-3 万元', '用于首批种子用户体验'],
+              ['渠道推广', '3-8 万元', '按「' + (d.channelStats && d.channelStats[0] ? d.channelStats[0].label : '线上渠道') + '」为主'],
+              ['内容与素材', '1-2 万元', '测评内容、场景化短视频'],
+              ['售后与信任建设', '1-2 万元', '数据说明、第三方背书']
+            ];
+          } else if (isKPI) {
+            tHead = ['指标', '口径', '目标值'];
+            tRows = [
+              ['试用转化率', '试用用户中付费占比', '≥ 15%'],
+              ['复购 / 续费率', '6 个月内二次购买占比', '≥ 30%'],
+              ['NPS 净推荐值', '推荐者% − 贬损者%', '≥ 20'],
+              [dim4.name, '5 级量表均值', '≥ ' + (parseFloat(dim4.mean) + 0.3).toFixed(2) + ' 分']
+            ];
+          } else if (isCase) {
+            const chName = (d.channelStats && d.channelStats[0]) ? d.channelStats[0].label : '线上渠道';
+            const chPct = (d.channelStats && d.channelStats[0]) ? d.channelStats[0].pct : 0;
+            tHead = ['场景', '具体做法', '为什么有效'];
+            tRows = [
+              ['小范围试点', '在「' + cfg.target + '」中选 20 家/人做 4 周试用，记录使用频次', '用真实使用数据修正定价与话术'],
+              ['渠道联合', '与「' + chName + '」（' + chPct + '%）合作做联合推荐', '借渠道信任降低决策门槛'],
+              ['顾虑前置化解', '针对「' + topPain1.label + '」在售前给出书面说明和保障承诺', '把最大的顾虑在第一轮沟通就拆掉'],
+              ['效果前后对比', '用「' + dim4.name + '」在试用前后的变化做对比', '用数据证明价值，便于二次转化']
+            ];
+          }
+
           let pills;
           if (isComp) {
             pills = [
@@ -4687,18 +4799,14 @@
               { color: 'teal', text: '相对短板：' + dim3.name + '（' + dim3.mean + ' 分）' },
               { color: 'amber', text: '竞品可切入的顾虑点：' + topPain1.label + '（' + topPain1.pct + '%）' }
             ];
-          } else if (isPrice) {
-            pills = [
-              { color: 'blue', text: '价格敏感人群占比：' + topPain2.pct + '%（' + topPain2.label + '）' },
-              { color: 'teal', text: '可接受区间参考：PSM 四条曲线交叉区间' },
-              { color: 'amber', text: '转化意愿均值：' + dim4.mean + ' 分' }
-            ];
           } else if (isRisk) {
             pills = [
               { color: 'blue', text: '首要顾虑：' + topPain1.label + '（' + topPain1.pct + '%）' },
               { color: 'teal', text: '信任相关维度得分：' + dim2.name + ' ' + dim2.mean + ' 分' },
               { color: 'amber', text: '信任建立后转化意愿：' + dim4.mean + ' 分' }
             ];
+          } else if (tRows) {
+            pills = [{ color: 'blue', text: '下方为示意模板，可直接替换为你所在行业的具体内容' }];
           } else {
             pills = [
               { color: 'blue', text: dim1.name + '：' + dim1.mean + ' 分（影响最强）' },
@@ -4706,16 +4814,21 @@
               { color: 'amber', text: '核心痛点：' + topPain1.label + '（' + topPain1.pct + '%）' }
             ];
           }
+
           const wantTable = !!window._slideTable;
-          _slides.push({
-            tableHead: wantTable ? ['对比项', '数值', '判断'] : null,
-            tableRows: wantTable ? [
+          if (wantTable && !tRows) {
+            tHead = ['对比项', '数值', '判断'];
+            tRows = [
               [dim1.name, dim1.mean + ' 分', '优势项'],
               [dim2.name, dim2.mean + ' 分', '中等'],
               [dim3.name, dim3.mean + ' 分', '短板'],
               [dim4.name, dim4.mean + ' 分', '转化意愿'],
               ['首要痛点：' + topPain1.label, topPain1.pct + '%', '优先解决']
-            ] : null,
+            ];
+          }
+          _slides.push({
+            tableHead: tHead,
+            tableRows: tRows,
             page: '00', tag: '补充页', title: tt,
             heroNum: topPain1.pct + '%',
             heroLabel: '「' + topPain1.label + '」的个案选择率（N = ' + d.validN + '）',
