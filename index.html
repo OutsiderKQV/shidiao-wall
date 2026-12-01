@@ -1394,6 +1394,43 @@
       renderPublicSources();
     }
 
+    // 五命题判定：先看"研究对象"（简称/题目），再看关键词，避免把"老人"硬归到银发食品
+    function classifyTrack5(cfg) {
+      const subject = String(cfg.subject || '');
+      const topic = String(cfg.topic || '');
+      const kw = (cfg.keywords || []).join(' ');
+      const dims = (cfg.dims || []).join(' ');
+
+      const RULES = [
+        { id: 'hardware', re: /手表|手环|穿戴|硬件|设备|仪器|头盔|安全帽|枕|家电|电子产品|监测仪|追踪器/ },
+        { id: 'ai_media', re: /短剧|剧集|视频|直播|影视|内容平台|AIGC|广告|短视频|综艺|电影/ },
+        { id: 'health_silver', re: /食品|主食|营养|保健|药食同源|膳食|控糖|降糖|养生|慢病|保健品|辅食|饮品/ },
+        { id: 'youth_social', re: /大学生|高校|学生|校园|就业|教育|素养|课程|科研|青年发展|培训/ },
+        { id: 'b2b_saas', re: /企业|商户|中小微|门店|采购|经营|B2B|供应商|调研工具|SaaS|获客/ }
+      ];
+
+      // 研究对象优先：简称 + 题目前半段
+      const primary = subject + ' ' + topic.slice(0, 20);
+      for (const r of RULES) if (r.re.test(primary)) return r.id;
+      // 再退到全部信息
+      const all = topic + ' ' + kw + ' ' + dims;
+      for (const r of RULES) if (r.re.test(all)) return r.id;
+      return '';
+    }
+
+    // 根据题目判断真正该用哪个赛道；与 URL 传来的 track 不一致时静默校正
+    function syncTrackToTopic() {
+      const cfg = getFormConfig();
+      if (!cfg.topic) return;
+      const want = classifyTrack5(cfg);
+      if (!want) return;
+      const found = TRACK_PRESETS.find(t => t.id === want);
+      if (found && currentTrack.id !== found.id) {
+        currentTrack = found;
+        if (typeof renderTrackCards === 'function') renderTrackCards();
+      }
+    }
+
     function renderTrackCards() {
       document.getElementById('trackCards').innerHTML = TRACK_PRESETS.map(t => `
         <div class="track-item ${t.id === currentTrack.id ? 'selected' : ''}" onclick="selectTrack('${t.id}')">
@@ -1488,6 +1525,7 @@
 
     // 步骤一变动 -> 级联更新问卷、模拟数据、图表与报告/PPT
     function executeCascadeNow() {
+      try { syncTrackToTopic(); } catch (e) {}
       const cfg = getFormConfig();
       const ctx = deriveDynamicContext(cfg);
       window._activeDynamicCtx = ctx;
@@ -1636,7 +1674,29 @@
     function parseNoteIntent(raw) {
       const text = String(raw || '');
       const clauses = text.split(/[。！？!?\n；;]+/).map(x => x.trim()).filter(Boolean);
+
       const ops = [];
+      // 整句级抽取：即使一句话里同时提到多个字段，也能各自取到值（按逗号截止）
+      const q = "[「『\"'\u201c]?";
+      const qEnd = "[」』\"'\u201d]?";
+      const pick = "[^，。；\n]{2,40}";
+      const topicM = text.match(new RegExp('(?:研究方向|研究主题|主题|题目|选题)[^，。；\\n]{0,12}?(?:改成|改为|换成|调整为|转向|变成|是|为)[：:]?\\s*' + q + '(' + pick + ')' + qEnd));
+      if (topicM) ops.push({ type: 'topic', value: topicM[1].trim() });
+      const targetM2 = text.match(new RegExp('(?:目标人群|调研对象|研究对象|对象|人群)[^，。；\\n]{0,12}?(?:改成|改为|换成|调整为|变成|是|为)[：:]?\\s*' + q + '(' + pick + ')' + qEnd));
+      if (targetM2) ops.push({ type: 'target', value: targetM2[1].trim() });
+      // 关键词：“关键词换成 A、B、C”
+      const kwM = text.match(/(?:关键词|词云|背景词)[^，。；\n]{0,12}?(?:换成|改为|替换为|调整为|是|为|换成)[：:]?\s*([^。；\n]+)/);
+      if (kwM) {
+        const arr = kwM[1].split(/[、，,;；\s]+/).map(x => x.trim()).filter(x => x.length >= 2 && x.length <= 14);
+        if (arr.length >= 2) ops.push({ type: 'keywords', value: arr.slice(0, 10) });
+      }
+      // 维度：“关注 A、B、C 和 D”
+      const dimsM = text.match(/(?:关注|侧重|重点看|重点考察|考察|衡量|测量)[：:]?\s*([^。；\n]{6,60})/);
+      if (dimsM) {
+        const arr = dimsM[1].split(/[、，,;；和及]/).map(x => x.trim()).filter(x => x.length >= 2 && x.length <= 16);
+        if (arr.length >= 3) ops.push({ type: 'dims', value: arr.slice(0, 4) });
+      }
+
       const QUOTE = /["'“”‘’「」『』《》]([^"'“”‘’「」『』《》]{2,60})["'“”‘’「」『』《》]/;
       const VERB = /(?:改为|更换为|替换为|换成|改成|设为|变为|调整为|转向|聚焦在|落地到)\s*[：:]?\s*/;
 
@@ -1666,22 +1726,22 @@
         const aboutSubject = /简称|产品名|项目名/.test(cl) || (/产品/.test(cl) && /(更换|替换|换成|改为|改成|变为)/.test(cl));
         const aboutTopic = /主题|题目|方向|选题/.test(cl) && !aboutTarget && !aboutDims && !aboutKw && !aboutSubject;
 
-        if (aboutTopic) {
+        if (aboutTopic && !ops.some(o => o.type === 'topic')) {
           const v = pickValue(cl);
           if (v) ops.push({ type: 'topic', value: v });
         }
-        if (aboutTarget) {
+        if (aboutTarget && !ops.some(o => o.type === 'target')) {
           const v = pickValue(cl);
           if (v) ops.push({ type: 'target', value: v });
         }
-        if (aboutDims) {
+        if (aboutDims && !ops.some(o => o.type === 'dims' || o.type === 'addDims2')) {
           const v = pickValue(cl);
           if (v) {
             const arr = v.split(/[,，、;；]+/).map(x => x.trim()).filter(x => x && x.length >= 2);
             if (arr.length >= 2) ops.push({ type: 'dims', value: arr.slice(0, 4) });
           }
         }
-        if (aboutKw) {
+        if (aboutKw && !ops.some(o => o.type === 'keywords')) {
           const v = pickValue(cl);
           if (v) {
             const arr = v.split(/[,，、;；]+/).map(x => x.trim()).filter(x => x && x.length >= 1);
@@ -2879,6 +2939,8 @@
         health: ['不知道该吃什么、怎么吃', '担心长期吃出问题', '医生说过的和广告说的不一样', '坚持不下来', '花费太高'],
         b2b_export: ['找不到靠谱的客户线索', '数据来源不可信', '平台或工具收费太高', '文化差异判断失误', '缺少本地化支持'],
         b2b: ['缺少整体规划', '数据治理不完善', '软件不适配本行业', '预算有限、决策慢', '员工不会用'],
+        device: ['戴着不舒服、戴几天就摘了', '数据和实际感觉对不上', '续航太短、天天充电麻烦', '和手机连接老断', '价格偏高、觉得不值'],
+        general: ['价格和实际体验不匹配', '用起来比想象中麻烦', '宣传说得太好、实际一般', '出了问题没人管', '同类太多、不知道选哪个'],
         education: ['讲得太浅，网上都能查到', '一上来就讲算法，听不懂', '只讲历史概念，缺少实操', '考核形式化，写篇论文就过', '没有配套工具和算力']
       };
 
@@ -2902,6 +2964,8 @@
       const _dp = (_cozePains.length ? _cozePains : DOMAIN_PAINS[domain]);
       const painList = (_dp && _dp.length) ? _dp
         : ((window._activeDynamicCtx ? window._activeDynamicCtx.dynamicPains : currentTrack.painPoints) || []);
+      window._activePainList = painList.slice();
+      window._activeChannelList = ((window._activeDynamicCtx ? window._activeDynamicCtx.dynamicChannels : currentTrack.channels) || []).slice();
       const chList = (window._activeDynamicCtx ? window._activeDynamicCtx.dynamicChannels : currentTrack.channels) || [];
 
       // 描述性题组：不参与图表，只用于报告与 PPT 的统计结论
@@ -3306,8 +3370,12 @@
         return items[items.length - 1];
       }
 
-      const activePains = (window._activeDynamicCtx && window._activeDynamicCtx.dynamicPains) || currentTrack.painPoints;
-      const activeChannels = (window._activeDynamicCtx && window._activeDynamicCtx.dynamicChannels) || currentTrack.channels;
+      const activePains = (window._activePainList && window._activePainList.length)
+        ? window._activePainList
+        : ((window._activeDynamicCtx && window._activeDynamicCtx.dynamicPains) || currentTrack.painPoints);
+      const activeChannels = (window._activeChannelList && window._activeChannelList.length)
+        ? window._activeChannelList
+        : ((window._activeDynamicCtx && window._activeDynamicCtx.dynamicChannels) || currentTrack.channels);
       const painCounts = new Array(activePains.length).fill(0);
       const channelCounts = new Array(activeChannels.length).fill(0);
       const personaCounts = { '积极尝鲜派': 0, '理性务实派': 0, '观望低频派': 0, '真实差评群体': 0 };
