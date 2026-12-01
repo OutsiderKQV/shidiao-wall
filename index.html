@@ -2123,6 +2123,7 @@
       if (!val) { showToast('请先输入对问卷的修改意见'); return; }
       const intent = distillColloquialIntent(val, document.getElementById('subjectInput').value.trim());
       window._rawNotes[2] = val;
+      window._trimTarget = 0;
       const ops2 = parseNoteIntent(val);
       _parseLogs[2] = describeOps(ops2);
       ops2.forEach(o => {
@@ -2136,11 +2137,39 @@
         if (o.type === 'target') document.getElementById('targetInput').value = o.value;
       });
       // 目标题数模式：“控制在 27 题 / 精简到27题 / 压到 25 题”
-      const tgtM = val.match(/(?:控制|精简|压缩|压到|收|减|砍|降到|限)\D{0,6}?(\d{1,2})\s*题/);
-      if (tgtM) {
-        const target = parseInt(tgtM[1], 10);
-        if (target >= 10 && target <= 80) window._trimTarget = target;
+      // 目标题数：文中出现“N 题”（排除“第N题”和“删N题”这类）
+      const numQ = val.match(/(\d{1,2})\s*题/g) || [];
+      const isDelta = /删|去掉|减少|砍掉|压缩掉/.test(val);
+      const cand = [];
+      numQ.forEach(str => {
+        const n = parseInt(str, 10);
+        const at = val.indexOf(str);
+        const before = val.slice(Math.max(0, at - 2), at);
+        if (/第/.test(before)) return;
+        if (n >= 10 && n <= 80) cand.push(n);
+      });
+      if (cand.length && !isDelta) window._trimTarget = cand[cand.length - 1];
+
+      // 按题号删单题：“第16题删掉 / 删掉第16题”
+      const delIdxM = val.match(/(?:删掉|删除|去掉|删)\D{0,4}第?(\d{1,2})\s*题|第?(\d{1,2})\s*题\D{0,4}(?:删掉|删除|去掉)/g);
+      if (delIdxM) {
+        delIdxM.forEach(str => {
+          const m = str.match(/(\d{1,2})/);
+          if (m) _removedQKeys.push('#' + m[1]);
+        });
       }
+
+      // “多加 N 道关于 X 的题”
+      const addQM = val.match(/(?:多?加|增加|补充|新增|添加)\s*(\d{1,2})\s*(?:道|个)?\s*(?:关于|有关)?([^，。；]{2,14})?/);
+      if (addQM) {
+        const n = Math.min(6, Math.max(1, parseInt(addQM[1], 10)));
+        let focus = String(addQM[2] || '').replace(/^的?题.*$/, '').trim();
+        if (!focus) focus = document.getElementById('subjectInput').value.trim() || '该主题';
+        for (let i = 0; i < n; i++) _extraQFoci.push(focus + (i ? '（' + (i + 1) + '）' : ''));
+      }
+
+      // 识别“重复 / 同质 / 合并” → 触发问卷去重
+      if (/重复|同质|雷同|差不多|一个意思|合并/.test(val)) window._dedupeQ = true;
 
       stepNotes[2].push(intent.focusTag);
       if (!window._rawStep2Notes) window._rawStep2Notes = [];
@@ -2168,13 +2197,27 @@
       ops3.forEach(o => {
         if (o.type === 'sample') {
           const sel = document.getElementById('sampleSizeSelect');
-          if (sel) { sel.value = String(o.value); }
+          const opts = [600, 1000, 1500];
+          const want = parseInt(o.value, 10) || 1000;
+          const best = opts.reduce(function (a, b) { return Math.abs(b - want) < Math.abs(a - want) ? b : a; }, 1000);
+          if (sel) { sel.value = String(best); }
         }
         if (o.type === 'bias' && o.value === 'trust') simBias.scoreShift = Math.max(-0.35, simBias.scoreShift - 0.10);
         if (o.type === 'bias' && o.value === 'time') simBias.painPriorityIdx = 1;
       });
 
       // 支持"提高到 50%"这类量化指令：直接设定尝鲜派占比
+      // 删图表：“删掉第 2 张图”
+      const cDel3 = val.match(/第\s*(\d{1,2})\s*张?\s*图/g) || [];
+      cDel3.forEach(function (str) {
+        const m = str.match(/(\d{1,2})/);
+        if (m) {
+          const idx = parseInt(m[1], 10) - 1;
+          const cards = document.querySelectorAll('.chart-card');
+          if (cards && cards[idx]) cards[idx].style.display = 'none';
+        }
+      });
+
       const pctMatch = val.match(/(\d{1,3})\s*%/);
       const pctVal = pctMatch ? Math.min(90, Math.max(5, parseInt(pctMatch[1], 10))) / 100 : null;
       if (/尝鲜|积极|年轻|新潮|尝新/.test(val)) {
@@ -2206,6 +2249,33 @@
       ops4.forEach(o => {
         if (o.type === 'chapterDel') _chDel.push(o.idx);
         if (o.type === 'chapterAdd') _chAdd.push({ idx: o.idx, text: o.text });
+      });
+
+      // 删章节：“删掉第 7 章”
+      const chDel = val.match(/(?:删掉|删除|去掉|删)\s*第?\s*(\d{1,2})\s*章/g) || [];
+      chDel.forEach(function (str) { const m = str.match(/(\d{1,2})/); if (m) _chDel.push(parseInt(m[1], 10)); });
+
+      // 加章节：“加一章关于竞品对比的内容”
+      const chAdd = val.match(/(?:增加|补充|新增|加)\s*(?:一|1)?\s*章([^。；\n]{0,30})/);
+      if (chAdd) _chAdd.push({ idx: 0, text: ('补充：' + String(chAdd[1] || '').replace(/^[，,、\s]+/, '') + '。').slice(0, 80) });
+
+      // 删 PPT 页：“PPT 删掉第 9 页”
+      const slDel = val.match(/第\s*(\d{1,2})\s*页/g) || [];
+      slDel.forEach(function (str) { const m = str.match(/(\d{1,2})/); if (m) { window._slDel = window._slDel || []; window._slDel.push(parseInt(m[1], 10)); } });
+
+      // 加 PPT 页：“PPT 加一页竞品对比”
+      const slAdd = val.match(/(?:加|增加|补充|新增|多)\s*(?:一|1|两|2)?\s*页([^。；\n]{0,30})/);
+      if (slAdd) { window._slAdd = window._slAdd || []; window._slAdd.push(String(slAdd[1] || '补充页').trim() || '补充页'); }
+
+      // 删图表：“删掉第 2 张图”
+      const cDel = val.match(/第\s*(\d{1,2})\s*张?\s*图/g) || [];
+      cDel.forEach(function (str) {
+        const m = str.match(/(\d{1,2})/);
+        if (m) {
+          const idx = parseInt(m[1], 10) - 1;
+          const cards = document.querySelectorAll('.chart-card');
+          if (cards && cards[idx]) cards[idx].style.display = 'none';
+        }
       });
       stepNotes[4].push(val);
       document.getElementById('note4Input').value = '';
@@ -3257,13 +3327,12 @@
 
       // 应用“删题/加题”指令
       if (_removedQKeys.length) {
-        generatedQuestions = generatedQuestions.filter(q => !_removedQKeys.some(k => {
-          if (k.charAt(0) === '#') {
-            const idx = parseInt(k.slice(1), 10);
-            return String(q.code) === ('Q' + idx);
-          }
-          return String(q.title).indexOf(k) >= 0;
-        }));
+        const idxSet = {};
+        _removedQKeys.forEach(k => { if (String(k).charAt(0) === '#') idxSet[parseInt(String(k).slice(1), 10)] = 1; });
+        generatedQuestions = generatedQuestions.filter((q, i) => {
+          if (idxSet[i + 1]) return false;
+          return !_removedQKeys.some(k => String(k).charAt(0) !== '#' && String(q.title).indexOf(k) >= 0);
+        });
       }
       _extraQFoci.forEach(f => {
         const sec = generatedQuestions.length ? generatedQuestions[0].section : '第一部分 · 甄别与基本情况';
@@ -3272,6 +3341,21 @@
           title: '围绕' + f + '，您目前的情况是？', options: ['1分', '2分', '3分', '4分', '5分']
         });
       });
+      // 去重：题干高度相似的只留第一道
+      if (window._dedupeQ) {
+        const sig = function (t) {
+          return String(t).replace(/^\d+\.\s*/, '').replace(/[，。？！、：；\s]/g, '').slice(0, 14);
+        };
+        const seenSig = {};
+        generatedQuestions = generatedQuestions.filter(function (q) {
+          const k = sig(q.title);
+          if (seenSig[k]) return false;
+          seenSig[k] = 1;
+          return true;
+        });
+        window._dedupeQ = false;
+      }
+
       // 若设置了“目标题数”，按目标计算要删多少
       if (window._trimTarget > 0) {
         _trimCount = Math.max(0, generatedQuestions.length - window._trimTarget);
@@ -4358,7 +4442,13 @@
       const _kanoOk = !!(d.kanoStats && d.kanoStats.length);
       const _majorOk = !!(d.majorStats && d.majorStats.length);
       const _ctxOk = !!(d.answerStats || []).some(a => String(a.type).indexOf('·描述') >= 0);
-      const _slides = visualSlides.filter(sl => (sl.need === 'psm' ? _psmOk : (sl.need === 'kano' ? _kanoOk : (sl.need === 'major' ? _majorOk : (sl.need === 'ctx' ? _ctxOk : true)))));
+      let _slides = visualSlides.filter(sl => (sl.need === 'psm' ? _psmOk : (sl.need === 'kano' ? _kanoOk : (sl.need === 'major' ? _majorOk : (sl.need === 'ctx' ? _ctxOk : true)))));
+      if (window._slDel && window._slDel.length) _slides = _slides.filter(function (_s, _i) { return window._slDel.indexOf(_i + 1) < 0; });
+      if (window._slAdd && window._slAdd.length) {
+        window._slAdd.forEach(function (t) {
+          _slides.push({ page: '00', tag: '补充页', title: String(t).slice(0, 30), heroNum: '—', heroLabel: '按你的要求补充的页面', pills: [], chartImg: '' });
+        });
+      }
       _slides.forEach((sl, i) => { sl.page = String(i + 1).padStart(2, '0') + ' / ' + String(_slides.length).padStart(2, '0'); });
       window._visualSlides = _slides;
 
@@ -4507,6 +4597,10 @@
         if (_chDel.length) arr = arr.filter((b, i) => _chDel.indexOf(i + 1) < 0);
         if (_chAdd.length) {
           _chAdd.forEach(a => {
+            if (!a.idx) {
+              arr.push({ h1: '补充章节', html: '<p>' + escapeHTML(a.text) + '</p>' });
+              return;
+            }
             const i = a.idx - 1;
             if (arr[i]) arr[i] = Object.assign({}, arr[i], { html: arr[i].html + '<p>' + escapeHTML(a.text) + '</p>' });
           });
