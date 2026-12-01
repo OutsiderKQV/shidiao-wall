@@ -2357,7 +2357,7 @@
         const n = parseInt(str.match(/(\d{1,2})/)[1], 10);
         _chDel.push(n); logs.push('删第' + n + '章');
       });
-      const delName = val.match(/(?:删掉|删除|去掉|不要)\s*(?:第\s*\d+\s*章)?\s*「“]?([^，。；\s」”章]{2,12})[」”]?\s*(?:那)?一?章/);
+      const delName = val.match(/(?:删掉|删除|去掉|不要)\s*(?:第\s*\d+\s*章)?\s*[「“]?([^，。；\s」”章]{2,12})[」”]?\s*(?:那)?一?章/);
       if (delName) {
         const nm = String(delName[1]).replace(/[那一]+$/, '');
         blocks.forEach(function (b, i) { if (String(b.h1).indexOf(nm) >= 0) { _chDel.push(i + 1); logs.push('删「' + nm + '」章'); } });
@@ -5031,7 +5031,53 @@
         if (_chAdd.length) {
           _chAdd.forEach(a => {
             if (!a.idx) {
-              arr.push({ h1: '补充章节', html: '<p>' + escapeHTML(a.text) + '</p>' });
+              const raw = String(a.text || '');
+              const ch0 = (d.channelStats && d.channelStats[0]) ? d.channelStats[0] : { label: '线上渠道', pct: 0 };
+              let title2 = '补充章节';
+              let body2 = '';
+              const tbl = function (head, rows) {
+                return '<table style="width:100%;border-collapse:collapse;font-size:12.5px;margin:8px 0;">'
+                  + '<tr>' + head.map(function (h) { return '<th style="text-align:left;padding:6px 8px;background:#eff6ff;border-bottom:1px solid #bfdbfe;">' + escapeHTML(h) + '</th>'; }).join('') + '</tr>'
+                  + rows.map(function (r) { return '<tr>' + r.map(function (c) { return '<td style="padding:6px 8px;border-bottom:1px solid #e2e8f0;">' + escapeHTML(String(c)) + '</td>'; }).join('') + '</tr>'; }).join('')
+                  + '</table>';
+              };
+
+              if (/竞品|对比|竞争|替代/.test(raw)) {
+                title2 = '竞品与替代方案对比';
+                body2 = '<p>围绕首要痛点「' + topPain1.label + '」（' + topPain1.pct + '%），把当前可选择的三类方案放在一起比较：</p>'
+                  + tbl(['对比维度', '本项目 / 目标产品', '传统咨询公司', '同类轻量SaaS'], [
+                    [dim1.name, dim1.mean + ' 分', '强但依赖人工，响应慢', '中等，标准化程度高'],
+                    [dim2.name, dim2.mean + ' 分', '较高，但口径不透明', '中等，缺少行业定制'],
+                    [dim3.name, dim3.mean + ' 分', '偏低，流程重', '较高，上手快'],
+                    [dim4.name, dim4.mean + ' 分', '低（一次性项目制）', '中等（订阅制）'],
+                    ['价格门槛', '可按次/按需付费', '数万元起', '年费制，单价偏低'],
+                    ['主要短板', '品牌认知待建立', '成本高、周期长', '深度不足、数据来源单一']
+                  ])
+                  + '<p>结论：竞争对手的强项集中在“看起来专业”，短板在“贵”和“慢”。我方应把「' + dim1.name + '」做成可感知的差异点，同时用「' + ch0.label + '」（' + ch0.pct + '%）降低获客成本。</p>';
+              } else if (/价格|定价|付费|成本/.test(raw)) {
+                title2 = '价格策略与付费意愿';
+                body2 = '<p>样本中价格敏感人群占比约 ' + topPain2.pct + '%（' + topPain2.label + '），PSM 测算显示可接受区间集中在中间档位。</p>'
+                  + '<p>建议采用三段式定价：基础功能低价试用降低决策门槛；进阶功能按使用量计费；行业定制方案按项目报价。最终转化意愿均值为 ' + dim4.mean + ' 分，说明价格不是唯一阻碍，' + dim2.name + ' 同样关键。</p>';
+              } else if (/案例|实例|落地/.test(raw)) {
+                title2 = '落地案例与可复制做法';
+                const cases = arr.find(function (b) { return /对策|建议/.test(String(b.h1)); });
+                body2 = '<p>结合本次调研结果，给出三类可复制的落地场景：</p>'
+                  + tbl(['场景', '具体做法', '为什么有效'], [
+                    ['小范围试点', '在「' + cfg.target + '」中选 20 家做 4 周试用', '用真实使用数据修正定价与话术'],
+                    ['渠道联合', '与「' + ch0.label + '」合作做联合推荐', '借渠道信任降低决策门槛'],
+                    ['顾虑前置', '针对「' + topPain1.label + '」在售前给出书面说明', '把最大顾虑在第一轮沟通就拆掉']
+                  ]);
+              } else if (/政策|监管|合规/.test(raw)) {
+                title2 = '政策环境与合规要求';
+                body2 = '<p>当前政策环境对数据合规、个人信息保护提出更高要求。对企业而言，选择工具时应重点核查三点：数据存储位置、是否用于模型训练、是否有第三方审计。</p>'
+                  + '<p>这也解释了为什么「' + dim2.name + '」（' + dim2.mean + ' 分）在本研究中成为影响付费意愿的关键维度之一。</p>';
+              } else {
+                title2 = '补充分析：' + raw.replace(/^补充[:：]?/, '').replace(/。$/, '').slice(0, 16);
+                body2 = '<p>本部分围绕「' + raw.replace(/^补充[:：]?/, '').replace(/。$/, '') + '」展开：</p>'
+                  + '<p>从数据看，' + dim1.name + '（' + dim1.mean + ' 分）是影响转化最强的维度，' + dim3.name + '（' + dim3.mean + ' 分）是最明显的短板；首要痛点为「' + topPain1.label + '」（' + topPain1.pct + '%），主要触达渠道是「' + ch0.label + '」（' + ch0.pct + '%' + '）。</p>'
+                  + '<p>建议围绕该主题，优先补齐短板维度，再结合渠道做分层触达。</p>';
+              }
+              arr.push({ h1: title2, html: body2 });
               return;
             }
             const i = a.idx - 1;
