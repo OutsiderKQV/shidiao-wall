@@ -1917,6 +1917,13 @@
 
       const intent = distillColloquialIntent(rawVal, subjEl.value.trim());
       window._rawNotes[1] = rawVal;
+
+      // 题目太长要精简
+      if (/题目|标题|主题/.test(rawVal) && /(太长|缩短|精简|短一点|简洁)/.test(rawVal)) {
+        let t1 = topicEl.value.trim().replace(/[，,；;].*$/, '').slice(0, 30);
+        if (!/(调查|研究|分析|评估|洞察)$/.test(t1)) t1 += '调查';
+        topicEl.value = t1;
+      }
       const ops = parseNoteIntent(rawVal);
       const _hasTopic = ops.some(o => o.type === 'topic');
       const _hasSubj = ops.some(o => o.type === 'subject');
@@ -2121,6 +2128,7 @@
     function applyStep2Note() {
       const val = document.getElementById('note2Input').value.trim();
       if (!val) { showToast('请先输入对问卷的修改意见'); return; }
+      const _qBefore = (typeof generatedQuestions !== 'undefined') ? generatedQuestions.length : 0;
       const intent = distillColloquialIntent(val, document.getElementById('subjectInput').value.trim());
       window._rawNotes[2] = val;
       window._trimTarget = 0;
@@ -2168,6 +2176,34 @@
         for (let i = 0; i < n; i++) _extraQFoci.push(focus + (i ? '（' + (i + 1) + '）' : ''));
       }
 
+      // 删掉 PSM / KANO 模块
+      if (/(PSM|价格)/i.test(val) && /删|去掉|不要/.test(val)) window._qDropPSM = true;
+      if (/KANO/i.test(val) && /删|去掉|不要/.test(val)) window._qDropKANO = true;
+      // 加一道排序题
+      if (/排序题/.test(val)) window._qAddRank = true;
+      // 加问卷说明 / 前言
+      if (/说明|前言|知情同意|卷首/.test(val)) window._qAddIntro = true;
+      // 第 N 题改写题干
+      const rw = val.match(/第\s*(\d{1,2})\s*题[^。；\n]{0,6}?(?:改成|改为|换成)[：:]?\s*[「“]?([^」”。；\n]{4,40})/);
+      if (rw) {
+        window._qRewrite = window._qRewrite || {};
+        window._qRewrite[parseInt(rw[1], 10)] = rw[2].trim();
+      }
+
+      // 加“其他”选项
+      if (/其他/.test(val) && (/选项/.test(val) || /选择/.test(val))) window._qAddOther = true;
+      // 量表级数：改成 7 级 / 10 级
+      const scaleM = val.match(/(?:量表|评分)[^。；\n]{0,8}?(\d)\s*级/);
+      if (scaleM) window._qScaleN = parseInt(scaleM[1], 10);
+      // 第 N 题改成多选 / 单选
+      const multiM = val.match(/第\s*(\d{1,2})\s*题[^。；\n]{0,6}?(多选|单选)/);
+      if (multiM) {
+        window._qTypeChange = window._qTypeChange || {};
+        window._qTypeChange[parseInt(multiM[1], 10)] = (multiM[2] === '多选' ? '多选' : '单选');
+      }
+      // 再加一道质控题
+      if (/质控|注意力检测|测谎|认真作答/.test(val) && /加|增加|补充|再来/.test(val)) window._qAddQC = true;
+
       // 识别“重复 / 同质 / 合并” → 触发问卷去重
       if (/重复|同质|雷同|差不多|一个意思|合并/.test(val)) window._dedupeQ = true;
 
@@ -2180,7 +2216,9 @@
       generateQuestionnaire(false);
       runSimulation(false);
       generateReportAndPPT(false);
-      showToast(`已根据「${intent.focusTag}」重构问卷题干与新增专项测量题，数据与报告已联动更新！`);
+      _parseLogs[2] = (_parseLogs[2] || '') + ' ｜ 题数 ' + _qBefore + ' → ' + generatedQuestions.length;
+      renderNoteLogs();
+      showToast(`已根据「${intent.focusTag}」重构问卷（${_qBefore} → ${generatedQuestions.length} 题），数据与报告已联动更新！`);
       renderStepSummaries();
     }
 
@@ -2188,6 +2226,8 @@
     function applyStep3Note() {
       const val = document.getElementById('note3Input').value.trim();
       if (!val) { showToast('请先输入对模拟数据或图表的修改意见'); return; }
+      const _sSel0 = document.getElementById('sampleSizeSelect');
+      const _sBefore = _sSel0 ? _sSel0.value : '';
       stepNotes[3].push(val);
       document.getElementById('note3Input').value = '';
 
@@ -2251,6 +2291,18 @@
         if (o.type === 'chapterAdd') _chAdd.push({ idx: o.idx, text: o.text });
       });
 
+      // “换成表格形式”：标记为表格页
+      if (/表格/.test(val)) {
+        window._slideTable = true;
+        if (_chAdd.length && !/章节|报告/.test(val)) _chAdd.pop();
+      }
+
+      // 封面标题
+      const covM = val.match(/封面[^。；\n]{0,6}?(?:标题|题目)[^。；\n]{0,4}?(?:改成|换成|改为)[：:]?\s*[「“]?([^」”。；\n]{4,30})/);
+      if (covM) window._coverTitle = covM[1].trim();
+      // 末尾加局限性说明
+      if (/局限性|不足|未来研究|研究限制/.test(val)) window._addLimitation = true;
+
       // 删章节：“删掉第 7 章”
       const chDel = val.match(/(?:删掉|删除|去掉|删)\s*第?\s*(\d{1,2})\s*章/g) || [];
       chDel.forEach(function (str) { const m = str.match(/(\d{1,2})/); if (m) _chDel.push(parseInt(m[1], 10)); });
@@ -2277,12 +2329,16 @@
           if (cards && cards[idx]) cards[idx].style.display = 'none';
         }
       });
+      const _chBefore = (window._latestReportBlocks || []).length;
+      const _slBefore = (window._visualSlides || []).length;
       stepNotes[4].push(val);
       document.getElementById('note4Input').value = '';
 
       renderNoteLogs();
       generateReportAndPPT(false);
-      showToast('终稿润色意见已同步至 8 大报告章节与答辩 PPT！');
+      _parseLogs[4] = (_parseLogs[4] || '') + ' ｜ 章数 ' + _chBefore + ' → ' + (window._latestReportBlocks || []).length + '，PPT ' + _slBefore + ' → ' + (window._visualSlides || []).length + ' 页';
+      renderNoteLogs();
+      showToast('已同步：报告章节与答辩 PPT 均已更新');
       renderStepSummaries();
     }
 
@@ -3341,6 +3397,86 @@
           title: '围绕' + f + '，您目前的情况是？', options: ['1分', '2分', '3分', '4分', '5分']
         });
       });
+      // 删 PSM / KANO
+      if (window._qDropPSM) {
+        generatedQuestions = generatedQuestions.filter(function (q) { return !/PSM/.test(q.type); });
+        window._qDropPSM = false;
+      }
+      if (window._qDropKANO) {
+        generatedQuestions = generatedQuestions.filter(function (q) { return !/KANO/.test(q.type); });
+        window._qDropKANO = false;
+      }
+      // 排序题
+      if (window._qAddRank) {
+        const sec = generatedQuestions.length ? generatedQuestions[0].section : '第一部分 · 甄别与基本情况';
+        generatedQuestions.push({
+          section: sec, code: '', type: '排序题',
+          title: '请把下列因素按对您的重要程度排序（1 = 最重要）：',
+          options: ['价格', '功能', '品牌', '服务', '口碑']
+        });
+        window._qAddRank = false;
+      }
+      // 问卷说明
+      if (window._qAddIntro) {
+        generatedQuestions.unshift({
+          section: '问卷说明', code: '', type: '说明',
+          title: '本问卷用于学术研究，匿名填写，数据仅作统计分析，约需 5 分钟。',
+          options: []
+        });
+        window._qAddIntro = false;
+      }
+      // 第 N 题改写题干
+      if (window._qRewrite) {
+        Object.keys(window._qRewrite).forEach(function (k) {
+          const idx = parseInt(k, 10) - 1;
+          const q = generatedQuestions[idx];
+          if (q) q.title = String(window._qRewrite[k]).replace(/^\d+\.\s*/, '');
+        });
+        window._qRewrite = null;
+      }
+
+      // 加“其他”选项
+      if (window._qAddOther) {
+        generatedQuestions.forEach(function (q) {
+          if (!/量表|质控|PSM|KANO/.test(q.type) && Array.isArray(q.options) && q.options.indexOf('其他（请注明）') < 0) {
+            q.options = q.options.concat(['其他（请注明）']);
+          }
+        });
+        window._qAddOther = false;
+      }
+      // 量表级数
+      if (window._qScaleN) {
+        const n = Math.min(10, Math.max(3, window._qScaleN));
+        const opts = [];
+        for (let i = 1; i <= n; i++) opts.push(i + '分');
+        generatedQuestions.forEach(function (q) {
+          if (/量表/.test(q.type)) {
+            q.options = opts.slice();
+            q.type = String(q.type).replace(/\d级量表/, n + '级量表');
+          }
+        });
+        window._qScaleN = 0;
+      }
+      // 指定题改单选/多选
+      if (window._qTypeChange) {
+        Object.keys(window._qTypeChange).forEach(function (k) {
+          const idx = parseInt(k, 10) - 1;
+          const q = generatedQuestions[idx];
+          if (q) q.type = String(q.type).replace(/^(单选|多选)/, window._qTypeChange[k]);
+        });
+        window._qTypeChange = null;
+      }
+      // 追加质控题
+      if (window._qAddQC) {
+        const sec = generatedQuestions.length ? generatedQuestions[0].section : '第一部分 · 甄别与基本情况';
+        generatedQuestions.push({
+          section: sec, code: '', type: '质控检测题',
+          title: '为确保数据有效，本题请直接选择「比较同意」。',
+          options: ['1分', '2分', '3分', '4分', '5分']
+        });
+        window._qAddQC = false;
+      }
+
       // 去重：题干高度相似的只留第一道
       if (window._dedupeQ) {
         const sig = function (t) {
@@ -4285,7 +4421,7 @@
       const visualSlides = [
         {
           isCover: true, page: '01 / 09', tag: '第17届全国大学生市场调查与分析大赛',
-          title: cfg.topic, subtitle: `聚焦【${cfg.target}】的实证调查与供需适配策略`,
+          title: (window._coverTitle ? window._coverTitle : cfg.topic), subtitle: `聚焦【${cfg.target}】的实证调查与供需适配策略`,
           pills: [currentTrack.tag, `有效样本 N = ${d.validN}`, 'SOR模型 × 四分图矩阵']
         },
         {
@@ -4476,7 +4612,16 @@
               { color: 'amber', text: '核心痛点：' + topPain1.label + '（' + topPain1.pct + '%）' }
             ];
           }
+          const wantTable = !!window._slideTable;
           _slides.push({
+            tableHead: wantTable ? ['对比项', '数值', '判断'] : null,
+            tableRows: wantTable ? [
+              [dim1.name, dim1.mean + ' 分', '优势项'],
+              [dim2.name, dim2.mean + ' 分', '中等'],
+              [dim3.name, dim3.mean + ' 分', '短板'],
+              [dim4.name, dim4.mean + ' 分', '转化意愿'],
+              ['首要痛点：' + topPain1.label, topPain1.pct + '%', '优先解决']
+            ] : null,
             page: '00', tag: '补充页', title: tt,
             heroNum: topPain1.pct + '%',
             heroLabel: '「' + topPain1.label + '」的个案选择率（N = ' + d.validN + '）',
@@ -4498,6 +4643,28 @@
                   <div style="font-size:12.5px;color:#cbd5e1;margin-bottom:14px;">${escapeHTML(s.subtitle)}</div>
                   <div style="display:flex;gap:7px;flex-wrap:wrap;">
                     ${s.pills.map(p => `<span style="background:rgba(255,255,255,0.15);padding:3px 9px;border-radius:999px;font-size:11px;font-weight:600;">${escapeHTML(p)}</span>`).join('')}
+                  </div>
+                </div>
+              `;
+            }
+            if (s.tableRows) {
+              return `
+                <div class="visual-slide">
+                  <div class="vs-topbar">
+                    <span class="vs-tag">${escapeHTML(s.tag)}</span>
+                    <span class="vs-page">${s.page}</span>
+                  </div>
+                  <div class="vs-heading">${escapeHTML(s.title)}</div>
+                  <div style="padding:6px 16px 16px;">
+                    <table style="width:100%;border-collapse:collapse;font-size:11.5px;">
+                      <thead>
+                        <tr>${(s.tableHead || []).map(h => `<th style="text-align:left;padding:6px 8px;background:#e0f2fe;color:#0f172a;border-bottom:1px solid #bae6fd;">${escapeHTML(h)}</th>`).join('')}</tr>
+                      </thead>
+                      <tbody>
+                        ${s.tableRows.map((r, ri) => `<tr>${r.map((c, ci) => `<td style="padding:6px 8px;border-bottom:1px solid #e2e8f0;color:${ci === 0 ? '#0f172a' : '#334155'};font-weight:${ci === 0 ? 600 : 400};">${escapeHTML(String(c))}</td>`).join('')}</tr>`).join('')}
+                      </tbody>
+                    </table>
+                    <div style="margin-top:8px;font-size:10.5px;color:#64748b;">数据来源：本次模拟样本 N = ${d.validN}；得分越高表示该维度评价越好。</div>
                   </div>
                 </div>
               `;
@@ -4639,6 +4806,11 @@
             const i = a.idx - 1;
             if (arr[i]) arr[i] = Object.assign({}, arr[i], { html: arr[i].html + '<p>' + escapeHTML(a.text) + '</p>' });
           });
+        }
+        if (window._addLimitation) {
+          const last = arr[arr.length - 1];
+          if (last) last.html = last.html + '<p>【局限与展望】本次样本为模拟数据，覆盖区域以线上渠道为主，未来可补充线下抽样与真实问卷回收进行复核。</p>';
+          window._addLimitation = false;
         }
         arr.forEach((b, i) => { b.h1 = (i + 1) + '. ' + String(b.h1).replace(/^\d+\.\s*/, ''); });
         return arr;
