@@ -1622,6 +1622,8 @@
     let _qEdits = [];
     let _chDel = [];
     let _chAdd = [];
+    let _chSet = {};
+    let _slRetitle = {};
     let _trimCount = 0;
     let _expandCount = 0;
     let _extraQFoci = [];
@@ -2183,6 +2185,13 @@
       if (/排序题/.test(val)) window._qAddRank = true;
       // 加问卷说明 / 前言
       if (/说明|前言|知情同意|卷首/.test(val)) window._qAddIntro = true;
+      // 第 N 题选项替换
+      const optM = val.match(/第\s*(\d{1,2})\s*题[^。；\n]{0,6}?选项[^。；\n]{0,4}?(?:改成|改为|换成)[：:]?\s*([^。；\n]{4,80})/);
+      if (optM) {
+        window._qOpts = window._qOpts || {};
+        window._qOpts[parseInt(optM[1], 10)] = optM[2].split(/[、，,；;]+/).map(function (x) { return x.trim(); }).filter(Boolean);
+      }
+
       // 第 N 题改写题干
       const rw = val.match(/第\s*(\d{1,2})\s*题[^。；\n]{0,6}?(?:改成|改为|换成)[：:]?\s*[「“]?([^」”。；\n]{4,40})/);
       if (rw) {
@@ -2284,58 +2293,116 @@
     function applyStep4Note() {
       const val = document.getElementById('note4Input').value.trim();
       if (!val) { showToast('请先输入对报告或 PPT 的修改意见'); return; }
-      const ops4 = parseNoteIntent(val);
-      _parseLogs[4] = describeOps(ops4);
-      ops4.forEach(o => {
-        if (o.type === 'chapterDel') _chDel.push(o.idx);
-        if (o.type === 'chapterAdd') _chAdd.push({ idx: o.idx, text: o.text });
-      });
-
-      // “换成表格形式”：标记为表格页
-      if (/表格/.test(val)) {
-        window._slideTable = true;
-        if (_chAdd.length && !/章节|报告/.test(val)) _chAdd.pop();
-      }
-
-      // 丰富对策建议
-      if (/对策|建议|策略|方案/.test(val) && /丰富|多写|具体|展开|细化|加几条|写详细|落地/.test(val)) {
-        window._richAdvice = true;
-      }
-
-      // 封面标题
-      const covM = val.match(/封面[^。；\n]{0,6}?(?:标题|题目)[^。；\n]{0,4}?(?:改成|换成|改为)[：:]?\s*[「“]?([^」”。；\n]{4,30})/);
-      if (covM) window._coverTitle = covM[1].trim();
-      // 末尾加局限性说明
-      if (/局限性|不足|未来研究|研究限制/.test(val)) window._addLimitation = true;
-
-      // 删章节：“删掉第 7 章”
-      const chDel = val.match(/(?:删掉|删除|去掉|删)\s*第?\s*(\d{1,2})\s*章/g) || [];
-      chDel.forEach(function (str) { const m = str.match(/(\d{1,2})/); if (m) _chDel.push(parseInt(m[1], 10)); });
-
-      // 加章节：“加一章关于竞品对比的内容”
-      const chAdd = val.match(/(?:增加|补充|新增|加)\s*(?:一|1)?\s*章([^。；\n]{0,30})/);
-      if (chAdd) _chAdd.push({ idx: 0, text: ('补充：' + String(chAdd[1] || '').replace(/^[，,、\s]+/, '') + '。').slice(0, 80) });
-
-      // 删 PPT 页：“PPT 删掉第 9 页”
-      const slDel = val.match(/第\s*(\d{1,2})\s*页/g) || [];
-      slDel.forEach(function (str) { const m = str.match(/(\d{1,2})/); if (m) { window._slDel = window._slDel || []; window._slDel.push(parseInt(m[1], 10)); } });
-
-      // 加 PPT 页：“PPT 加一页竞品对比”
-      const slAdd = val.match(/(?:加|增加|补充|新增|多)\s*(?:一|1|两|2)?\s*页([^。；\n]{0,30})/);
-      if (slAdd) { window._slAdd = window._slAdd || []; window._slAdd.push(String(slAdd[1] || '补充页').trim() || '补充页'); }
-
-      // 删图表：“删掉第 2 张图”
-      const cDel = val.match(/第\s*(\d{1,2})\s*张?\s*图/g) || [];
-      cDel.forEach(function (str) {
-        const m = str.match(/(\d{1,2})/);
-        if (m) {
-          const idx = parseInt(m[1], 10) - 1;
-          const cards = document.querySelectorAll('.chart-card');
-          if (cards && cards[idx]) cards[idx].style.display = 'none';
-        }
-      });
       const _chBefore = (window._latestReportBlocks || []).length;
       const _slBefore = (window._visualSlides || []).length;
+      const blocks = window._latestReportBlocks || [];
+      const slides = window._visualSlides || [];
+      const logs = [];
+
+      // ===== 报告章节：删除 =====
+      const delNum = val.match(/(?:删掉|删除|去掉|不要)\s*第?\s*(\d{1,2})\s*章/g) || [];
+      delNum.forEach(function (str) {
+        const n = parseInt(str.match(/(\d{1,2})/)[1], 10);
+        _chDel.push(n); logs.push('删第' + n + '章');
+      });
+      const delName = val.match(/(?:删掉|删除|去掉|不要)\s*(?:第\s*\d+\s*章)?\s*「“]?([^，。；\s」”章]{2,12})[」”]?\s*(?:那)?一?章/);
+      if (delName) {
+        const nm = String(delName[1]).replace(/[那一]+$/, '');
+        blocks.forEach(function (b, i) { if (String(b.h1).indexOf(nm) >= 0) { _chDel.push(i + 1); logs.push('删「' + nm + '」章'); } });
+      }
+
+      // ===== 报告章节：改写 =====
+      const setM = val.match(/第?\s*(\d{1,2})\s*章[^。；\n]{0,10}?(?:改成|改为|换成|重写为)[：:]?\s*([^。；\n]{4,100})/);
+      if (setM) { _chSet[parseInt(setM[1], 10)] = setM[2].trim(); logs.push('改第' + setM[1] + '章'); }
+
+      // ===== 报告章节：补充内容 =====
+      const addTo = val.match(/第?\s*(\d{1,2})\s*章[^。；\n]{0,10}?(?:补充|加上|增加|再加)[：:]?\s*([^。；\n]{2,100})/);
+      if (addTo) { _chAdd.push({ idx: parseInt(addTo[1], 10), text: addTo[2].trim() }); logs.push('补充第' + addTo[1] + '章'); }
+
+      // ===== 报告章节：新增一章 =====
+      const addCh = val.match(/(?:增加|补充|新增|加)\s*(?:一|1)?\s*章[：:]?\s*([^。；\n]{0,40})/);
+      if (addCh && !addTo) { _chAdd.push({ idx: 0, text: ('补充：' + String(addCh[1] || '').trim() + '。').slice(0, 80) }); logs.push('加一章'); }
+
+      // ===== PPT：删页（按序号或标题）=====
+      const delPageNum = val.match(/第\s*(\d{1,2})\s*页/g) || [];
+      if (/删|去掉|不要/.test(val)) {
+        delPageNum.forEach(function (str) {
+          const n = parseInt(str.match(/(\d{1,2})/)[1], 10);
+          window._slDel = window._slDel || []; window._slDel.push(n); logs.push('删第' + n + '页');
+        });
+        const delPageName = val.match(/(?:删掉|删除|去掉|不要)\s*(?:第\s*\d+\s*页)?\s*[「“]?([^，。；\s」”页]{2,12})[」”]?\s*(?:那)?一?页/);
+        if (delPageName) {
+          const nm = String(delPageName[1]).replace(/[那一]+$/, '');
+          slides.forEach(function (sl, i) { if ((String(sl.title) + String(sl.tag)).indexOf(nm) >= 0) { window._slDel = window._slDel || []; window._slDel.push(i + 1); logs.push('删「' + nm + '」页'); } });
+        }
+      }
+
+      // ===== PPT：改页面标题 =====
+      const setPage = val.match(/第\s*(\d{1,2})\s*页[^。；\n]{0,6}?(?:标题|题目)[^。；\n]{0,4}?(?:改成|改为|换成)[：:]?\s*[「“]?([^」”。；\n]{2,30})/);
+      if (setPage) { _slRetitle[parseInt(setPage[1], 10)] = setPage[2].trim(); logs.push('改第' + setPage[1] + '页标题'); }
+
+      // ===== PPT：按小标题定位改标题 =====
+      const setByName = val.match(/(?:改成|改为|换成)[：:]?\s*[「“]?([^」”。；\n]{2,30})/);
+      if (setByName && !setPage) {
+        slides.forEach(function (sl, i) {
+          const key = String(sl.tag || '').replace(/^\d+\s*·\s*/, '').trim();
+          const key2 = String(sl.title || '').slice(0, 8);
+          if ((key && val.indexOf(key) >= 0) || (key2 && val.indexOf(key2) >= 0)) {
+            _slRetitle[i + 1] = setByName[1].trim();
+            logs.push('改「' + (key || key2) + '」页标题');
+          }
+        });
+      }
+
+      // ===== PPT：改内容（大字/说明/要点）=====
+      const slIdx = (function () {
+        let idx = 0;
+        const m = val.match(/第\s*(\d{1,2})\s*页/);
+        if (m) idx = parseInt(m[1], 10);
+        if (!idx) {
+          slides.forEach(function (sl, i) {
+            const k = String(sl.tag || '').replace(/^\d+\s*·\s*/, '').trim();
+            if (k && val.indexOf(k) >= 0) idx = i + 1;
+          });
+        }
+        return idx;
+      })();
+      if (slIdx) {
+        const E = window._slEdit = window._slEdit || {};
+        const e = E[slIdx] = E[slIdx] || {};
+        let m1;
+        if ((m1 = val.match(/(?:大字|主数字|数字|核心数字)[^。；\n]{0,6}?(?:改成|改为|换成)[：:]?\s*([^。；\n]{1,20})/))) { e.heroNum = m1[1].trim(); logs.push('改第' + slIdx + '页大字'); }
+        if ((m1 = val.match(/(?:说明|副标题|注释|描述)[^。；\n]{0,6}?(?:改成|改为|换成)[：:]?\s*([^。；\n]{2,40})/))) { e.heroLabel = m1[1].trim(); logs.push('改第' + slIdx + '页说明'); }
+        if ((m1 = val.match(/(?:要点|三条|内容)[^。；\n]{0,6}?(?:改成|改为|换成)[：:]?\s*([^。；\n]{4,90})/))) { e.pills = m1[1].split(/[、，,；;]+/).map(function (x) { return x.trim(); }).filter(Boolean); logs.push('改第' + slIdx + '页要点'); }
+        if ((m1 = val.match(/(?:加|增加|补充)\s*(?:一条|1条|一个)?\s*要点[：:]?\s*([^。；\n]{2,40})/))) { e.addPill = m1[1].trim(); logs.push('第' + slIdx + '页加要点'); }
+      }
+
+      // ===== PPT：加页 =====
+      const addPage = val.match(/(?:增加|补充|新增|加|多)\s*(?:一|1|两|2)?\s*页[：:]?\s*([^。；\n]{0,24})/);
+      if (addPage) { window._slAdd = window._slAdd || []; window._slAdd.push(String(addPage[1] || '补充页').trim() || '补充页'); logs.push('加一页'); }
+
+      // ===== PPT：换表格 =====
+      if (/表格/.test(val)) { window._slideTable = true; logs.push('改为表格'); }
+
+      // ===== 封面标题 / 局限性 / 对策丰富 =====
+      const covM = val.match(/封面[^。；\n]{0,6}?(?:标题|题目)[^。；\n]{0,4}?(?:改成|换成|改为)[：:]?\s*[「“]?([^」”。；\n]{4,30})/);
+      if (covM) { window._coverTitle = covM[1].trim(); logs.push('改封面标题'); }
+      if (/局限性|不足|研究限制|未来研究/.test(val)) { window._addLimitation = true; logs.push('加局限性'); }
+      if (/对策|建议|策略|方案/.test(val) && /丰富|多写|具体|展开|细化|加几条|详细|落地|更长|加长/.test(val)) {
+        window._richAdvice = true; logs.push('丰富对策建议');
+      }
+
+      // ===== 图表删除 =====
+      const cDel = val.match(/第\s*(\d{1,2})\s*张?\s*图/g) || [];
+      if (/删|去掉|不要/.test(val)) {
+        cDel.forEach(function (str) {
+          const idx = parseInt(str.match(/(\d{1,2})/)[1], 10) - 1;
+          const cards = document.querySelectorAll('.chart-card');
+          if (cards && cards[idx]) { cards[idx].style.display = 'none'; logs.push('删第' + (idx + 1) + '张图'); }
+        });
+      }
+
+      _parseLogs[4] = logs.length ? logs.join('；') : '已记录原话';
       stepNotes[4].push(val);
       document.getElementById('note4Input').value = '';
 
@@ -2343,7 +2410,7 @@
       generateReportAndPPT(false);
       _parseLogs[4] = (_parseLogs[4] || '') + ' ｜ 章数 ' + _chBefore + ' → ' + (window._latestReportBlocks || []).length + '，PPT ' + _slBefore + ' → ' + (window._visualSlides || []).length + ' 页';
       renderNoteLogs();
-      showToast('已同步：报告章节与答辩 PPT 均已更新');
+      showToast('已按你的意见更新报告与 PPT');
       renderStepSummaries();
     }
 
@@ -3429,6 +3496,14 @@
           options: []
         });
         window._qAddIntro = false;
+      }
+      // 第 N 题选项替换
+      if (window._qOpts) {
+        Object.keys(window._qOpts).forEach(function (k) {
+          const q = generatedQuestions[parseInt(k, 10) - 1];
+          if (q) q.options = window._qOpts[k].slice();
+        });
+        window._qOpts = null;
       }
       // 第 N 题改写题干
       if (window._qRewrite) {
@@ -4584,6 +4659,20 @@
       const _majorOk = !!(d.majorStats && d.majorStats.length);
       const _ctxOk = !!(d.answerStats || []).some(a => String(a.type).indexOf('·描述') >= 0);
       let _slides = visualSlides.filter(sl => (sl.need === 'psm' ? _psmOk : (sl.need === 'kano' ? _kanoOk : (sl.need === 'major' ? _majorOk : (sl.need === 'ctx' ? _ctxOk : true)))));
+      if (window._slEdit) {
+        Object.keys(window._slEdit).forEach(function (k) {
+          const sl = _slides[parseInt(k, 10) - 1];
+          const e = window._slEdit[k];
+          if (!sl || !e) return;
+          if (e.heroNum) sl.heroNum = e.heroNum;
+          if (e.heroLabel) sl.heroLabel = e.heroLabel;
+          if (e.pills) sl.pills = e.pills.map(function (t, i) { return { color: ['blue', 'teal', 'amber'][i % 3], text: t }; });
+          if (e.addPill) sl.pills = (sl.pills || []).concat([{ color: 'blue', text: e.addPill }]);
+        });
+      }
+      if (Object.keys(_slRetitle).length) {
+        Object.keys(_slRetitle).forEach(function (k) { const i = parseInt(k, 10) - 1; if (_slides[i]) _slides[i].title = _slRetitle[k]; });
+      }
       if (window._slDel && window._slDel.length) _slides = _slides.filter(function (_s, _i) { return window._slDel.indexOf(_i + 1) < 0; });
       if (window._slAdd && window._slAdd.length) {
         window._slAdd.forEach(function (t) {
@@ -4802,6 +4891,12 @@
         const hasK = !!(simulatedData.kanoStats && simulatedData.kanoStats.length);
         let arr = reportBlocks.filter(b => (b.need === 'psmOrKano' ? (hasP || hasK) : true));
         if (_chDel.length) arr = arr.filter((b, i) => _chDel.indexOf(i + 1) < 0);
+        if (Object.keys(_chSet).length) {
+          Object.keys(_chSet).forEach(function (k) {
+            const i = parseInt(k, 10) - 1;
+            if (arr[i]) arr[i] = Object.assign({}, arr[i], { html: '<p>' + escapeHTML(_chSet[k]) + '</p>' });
+          });
+        }
         if (_chAdd.length) {
           _chAdd.forEach(a => {
             if (!a.idx) {
