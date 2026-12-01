@@ -2135,6 +2135,13 @@
         if (o.type === 'dims') document.getElementById('dimsInput').value = o.value.join(',');
         if (o.type === 'target') document.getElementById('targetInput').value = o.value;
       });
+      // 目标题数模式：“控制在 27 题 / 精简到27题 / 压到 25 题”
+      const tgtM = val.match(/(?:控制|精简|压缩|压到|收|减|砍|降到|限)\D{0,6}?(\d{1,2})\s*题/);
+      if (tgtM) {
+        const target = parseInt(tgtM[1], 10);
+        if (target >= 10 && target <= 80) window._trimTarget = target;
+      }
+
       stepNotes[2].push(intent.focusTag);
       if (!window._rawStep2Notes) window._rawStep2Notes = [];
       window._rawStep2Notes.push(val);
@@ -3265,6 +3272,10 @@
           title: '围绕' + f + '，您目前的情况是？', options: ['1分', '2分', '3分', '4分', '5分']
         });
       });
+      // 若设置了“目标题数”，按目标计算要删多少
+      if (window._trimTarget > 0) {
+        _trimCount = Math.max(0, generatedQuestions.length - window._trimTarget);
+      }
       // 精简：先删“限选3项”这类可选题，不够再删末尾非量表题
       if (_trimCount > 0) {
         let left = _trimCount;
