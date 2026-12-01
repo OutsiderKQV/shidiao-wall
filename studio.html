@@ -2223,6 +2223,7 @@
         }
       })();
 
+      saveWorkState();
       renderNoteLogs();
       executeCascadeNow();
       showToast(`已提炼核心要点「${intent.focusTag}」，同步更新上方输入框与后续步骤！`);
@@ -2348,6 +2349,7 @@
       generateReportAndPPT(false);
       _parseLogs[2] = (_parseLogs[2] || '') + ' ｜ 题数 ' + _qBefore + ' → ' + generatedQuestions.length;
       renderNoteLogs();
+      saveWorkState();
       showToast(`已根据「${intent.focusTag}」重构问卷（${_qBefore} → ${generatedQuestions.length} 题），数据与报告已联动更新！`);
       renderStepSummaries();
     }
@@ -2577,11 +2579,75 @@
       generateReportAndPPT(false);
       _parseLogs[4] = (_parseLogs[4] || '') + ' ｜ 章数 ' + _chBefore + ' → ' + (window._latestReportBlocks || []).length + '，PPT ' + _slBefore + ' → ' + (window._visualSlides || []).length + ' 页';
       renderNoteLogs();
+      saveWorkState();
       showToast('已按你的意见更新报告与 PPT');
       renderStepSummaries();
     }
 
     // 支持扣子工作流 URL 传参（含 step 跳转与 note1~note4 留言同步）
+    // ===== 状态持久化（同一题目跨链接保留修改）=====
+    function saveWorkState() {
+      try {
+        const state = {
+          topic: document.getElementById('topicInput').value.trim(),
+          onlyScale: !!window._qOnlyScale,
+          dropOpen: !!window._qDropOpen,
+          dropPSM: !!window._qDropPSM,
+          dropKANO: !!window._qDropKANO,
+          addQC: !!window._qAddQC,
+          addIntro: !!window._qAddIntro,
+          trimTarget: window._trimTarget || 0,
+          removed: (typeof _removedQKeys !== 'undefined' ? _removedQKeys.slice() : []),
+          moveOrder: window._qMoveOrder || null,
+          chDel: (typeof _chDel !== 'undefined' ? _chDel.slice() : []),
+          chAdd: (typeof _chAdd !== 'undefined' ? _chAdd.slice() : []),
+          slDel: (window._slDel || []).slice(),
+          slAdd: (window._slAdd || []).slice(),
+          coverTitle: window._coverTitle || '',
+          richAdvice: !!window._richAdvice,
+          addLimitation: !!window._addLimitation
+        };
+        localStorage.setItem('sd_work_state', JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function loadWorkState() {
+      try {
+        const raw = localStorage.getItem('sd_work_state');
+        if (!raw) return;
+        const st = JSON.parse(raw);
+        const cur = document.getElementById('topicInput').value.trim();
+        // 题目变了就丢弃旧状态，避免串题
+        if (st.topic && cur && st.topic !== cur) {
+          localStorage.removeItem('sd_work_state');
+          return;
+        }
+        window._qOnlyScale = !!st.onlyScale;
+        window._qDropOpen = !!st.dropOpen;
+        window._qDropPSM = !!st.dropPSM;
+        window._qDropKANO = !!st.dropKANO;
+        window._qAddQC = !!st.addQC;
+        window._qAddIntro = !!st.addIntro;
+        window._trimTarget = st.trimTarget || 0;
+        if (Array.isArray(st.removed) && typeof _removedQKeys !== 'undefined') {
+          _removedQKeys.length = 0;
+          st.removed.forEach(function (k) { _removedQKeys.push(k); });
+        }
+        window._qMoveOrder = st.moveOrder || null;
+        if (Array.isArray(st.chDel) && typeof _chDel !== 'undefined') {
+          _chDel.length = 0; st.chDel.forEach(function (x) { _chDel.push(x); });
+        }
+        if (Array.isArray(st.chAdd) && typeof _chAdd !== 'undefined') {
+          _chAdd.length = 0; st.chAdd.forEach(function (x) { _chAdd.push(x); });
+        }
+        window._slDel = st.slDel || [];
+        window._slAdd = st.slAdd || [];
+        window._coverTitle = st.coverTitle || null;
+        window._richAdvice = !!st.richAdvice;
+        window._addLimitation = !!st.addLimitation;
+      } catch (e) {}
+    }
+
     function initFromURL() {
       const params = new URLSearchParams(window.location.search);
       const trackParam = params.get('track');
