@@ -2433,6 +2433,24 @@
       const addPage = val.match(/(?:增加|补充|新增|加|多)\s*(?:一|1|两|2)?\s*页[：:]?\s*([^。；\n]{0,24})/);
       if (addPage) { window._slAdd = window._slAdd || []; window._slAdd.push(String(addPage[1] || '补充页').trim() || '补充页'); logs.push('加一页'); }
 
+      // ===== PPT：一句话要多页（时间表/预算/指标/案例/竞品）=====
+      if (/PPT|幻灯片|页面|新增页|加页/.test(val) && /补充|添加|增加|加上|多|加/.test(val)) {
+        const kinds = [
+          ['落地建议案例', /案例|实例|落地建议/],
+          ['推进时间表', /时间表|时间轴|路线图|推进节奏|阶段/],
+          ['预算参考', /预算|成本|投入/],
+          ['效果指标', /指标|KPI|验收|考核/],
+          ['竞品对比', /竞品|竞对|对比/],
+          ['人群适配', /人群|客群|标签/]
+        ];
+        kinds.forEach(function (k) {
+          if (k[1].test(val)) {
+            window._slAdd = window._slAdd || [];
+            if (window._slAdd.indexOf(k[0]) < 0) { window._slAdd.push(k[0]); logs.push('加「' + k[0] + '」页'); }
+          }
+        });
+      }
+
       // ===== PPT：换表格 =====
       if (/表格/.test(val)) { window._slideTable = true; logs.push('改为表格'); }
 
@@ -2440,7 +2458,7 @@
       const covM = val.match(/封面[^。；\n]{0,6}?(?:标题|题目)[^。；\n]{0,4}?(?:改成|换成|改为)[：:]?\s*[「“]?([^」”。；\n]{4,30})/);
       if (covM) { window._coverTitle = covM[1].trim(); logs.push('改封面标题'); }
       if (/局限性|不足|研究限制|未来研究/.test(val)) { window._addLimitation = true; logs.push('加局限性'); }
-      if (/对策|建议|策略|方案/.test(val) && /丰富|多写|具体|展开|细化|加几条|详细|落地|更长|加长/.test(val)) {
+      if (/对策|建议|策略|方案/.test(val) && !/PPT|幻灯片|页面/.test(val) && /丰富|多写|具体|展开|细化|加几条|详细|更长|加长/.test(val)) {
         window._richAdvice = true; logs.push('丰富对策建议');
       }
 
