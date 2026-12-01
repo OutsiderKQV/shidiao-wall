@@ -4446,7 +4446,42 @@
       if (window._slDel && window._slDel.length) _slides = _slides.filter(function (_s, _i) { return window._slDel.indexOf(_i + 1) < 0; });
       if (window._slAdd && window._slAdd.length) {
         window._slAdd.forEach(function (t) {
-          _slides.push({ page: '00', tag: '补充页', title: String(t).slice(0, 30), heroNum: '—', heroLabel: '按你的要求补充的页面', pills: [], chartImg: '' });
+          const tt = String(t || '补充页').slice(0, 30);
+          const isComp = /竞品|对比|竞争|替代/.test(tt);
+          const isPrice = /价格|定价|付费|预算/.test(tt);
+          const isRisk = /风险|隐私|信任|顾虑/.test(tt);
+          let pills;
+          if (isComp) {
+            pills = [
+              { color: 'blue', text: '我方优势维度：' + dim1.name + '（' + dim1.mean + ' 分）' },
+              { color: 'teal', text: '相对短板：' + dim3.name + '（' + dim3.mean + ' 分）' },
+              { color: 'amber', text: '竞品可切入的顾虑点：' + topPain1.label + '（' + topPain1.pct + '%）' }
+            ];
+          } else if (isPrice) {
+            pills = [
+              { color: 'blue', text: '价格敏感人群占比：' + topPain2.pct + '%（' + topPain2.label + '）' },
+              { color: 'teal', text: '可接受区间参考：PSM 四条曲线交叉区间' },
+              { color: 'amber', text: '转化意愿均值：' + dim4.mean + ' 分' }
+            ];
+          } else if (isRisk) {
+            pills = [
+              { color: 'blue', text: '首要顾虑：' + topPain1.label + '（' + topPain1.pct + '%）' },
+              { color: 'teal', text: '信任相关维度得分：' + dim2.name + ' ' + dim2.mean + ' 分' },
+              { color: 'amber', text: '信任建立后转化意愿：' + dim4.mean + ' 分' }
+            ];
+          } else {
+            pills = [
+              { color: 'blue', text: dim1.name + '：' + dim1.mean + ' 分（影响最强）' },
+              { color: 'teal', text: dim2.name + '：' + dim2.mean + ' 分 ｜ ' + dim3.name + '：' + dim3.mean + ' 分' },
+              { color: 'amber', text: '核心痛点：' + topPain1.label + '（' + topPain1.pct + '%）' }
+            ];
+          }
+          _slides.push({
+            page: '00', tag: '补充页', title: tt,
+            heroNum: topPain1.pct + '%',
+            heroLabel: '「' + topPain1.label + '」的个案选择率（N = ' + d.validN + '）',
+            pills: pills, chartImg: ''
+          });
         });
       }
       _slides.forEach((sl, i) => { sl.page = String(i + 1).padStart(2, '0') + ' / ' + String(_slides.length).padStart(2, '0'); });
