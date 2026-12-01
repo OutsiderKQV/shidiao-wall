@@ -1701,11 +1701,16 @@
       if (topicM) ops.push({ type: 'topic', value: topicM[1].trim() });
       const targetM2 = text.match(new RegExp('(?:目标人群|调研对象|研究对象|对象|人群)[^，。；\\n]{0,12}?(?:改成|改为|换成|调整为|变成|是|为)[：:]?\\s*' + q + '(' + pick + ')' + qEnd));
       if (targetM2) ops.push({ type: 'target', value: targetM2[1].trim() });
-      // 关键词：“关键词换成 A、B、C”
-      const kwM = text.match(/(?:关键词|词云|背景词)[^，。；\n]{0,12}?(?:换成|改为|替换为|调整为|是|为|换成)[：:]?\s*([^。；\n]+)/);
+      // 关键词：“换成 A、B、C”替换 / “加上 X”追加
+      const kwM = text.match(/(?:关键词|词云|背景词)[^。；\n]{0,10}?(换成|改为|替换为|调整为|加上|新增|增加|补充|是|为)[：:]?\s*([^。；\n]+)/);
       if (kwM) {
-        const arr = kwM[1].split(/[、，,;；\s]+/).map(x => x.trim()).filter(x => x.length >= 2 && x.length <= 14);
-        if (arr.length >= 2) ops.push({ type: 'keywords', value: arr.slice(0, 10) });
+        const isAdd = /加上|新增|增加|补充/.test(kwM[1]);
+        const arr = kwM[2].split(/[、，,;；\s]+/)
+          .map(x => x.trim().replace(/^(加上|新增|增加|补充|再|另|并)/, ''))
+          .filter(x => x.length >= 2 && x.length <= 14 && !/维度|关键词|题项|指标/.test(x));
+        if (arr.length >= 1) {
+          ops.push({ type: isAdd ? 'addKeywords' : 'keywords', value: arr.slice(0, 10) });
+        }
       }
       // 维度：“关注 A、B、C 和 D”
       const dimsM = text.match(/(?:关注|侧重|重点看|重点考察|考察|衡量|测量)[：:]?\s*([^。；\n]{6,60})/);
@@ -1758,7 +1763,7 @@
             if (arr.length >= 2) ops.push({ type: 'dims', value: arr.slice(0, 4) });
           }
         }
-        if (aboutKw && !ops.some(o => o.type === 'keywords')) {
+        if (aboutKw && !ops.some(o => o.type === 'keywords' || o.type === 'addKeywords')) {
           const v = pickValue(cl);
           if (v) {
             const arr = v.split(/[,，、;；]+/).map(x => x.trim()).filter(x => x && x.length >= 1);
@@ -1869,6 +1874,7 @@
         if (o.type === 'topic') return '题目→' + o.value;
         if (o.type === 'subject') return '简称→' + o.value;
         if (o.type === 'keywords') return '关键词→' + o.value.join('、');
+        if (o.type === 'addKeywords') return '追加关键词→' + o.value.join('、');
         if (o.type === 'freeze') return '保持不变→' + Object.keys(o.value).map(k => ({ dims: '维度', target: '对象', topic: '题目', keywords: '关键词' }[k] || k)).join('、');
         if (o.type === 'addDims2') return '追加维度→' + o.value.join('、');
         if (o.type === 'setDimAt') return '替换第 ' + (o.idx + 1) + ' 个维度→' + o.value;
@@ -2015,6 +2021,11 @@
 
       // 维度/关键词的增、删、定位替换、强调
       ops.forEach(o => {
+        if (o.type === 'addKeywords') {
+          const base = _baseKw.split(/[,，、]/).map(x => x.trim()).filter(Boolean);
+          o.value.forEach(v => { if (base.indexOf(v) < 0) base.push(v); });
+          kwEl.value = base.slice(0, 10).join(',');
+        }
         const baseDims = _baseDims.split(/[,，、]/).map(x => x.trim()).filter(Boolean);
         const baseKw = _baseKw.split(/[,，、]/).map(x => x.trim()).filter(Boolean);
         let dArr = baseDims.slice();
@@ -2056,7 +2067,7 @@
         const t2 = {};
         ops.forEach(o => { t2[o.type] = 1; });
         const dimsTouched = t2.dims || t2.addDims || t2.addDims2 || t2.setDimAt || t2.delDim;
-        const kwTouched = t2.keywords || t2.delKeyword || t2.emphasize;
+        const kwTouched = t2.keywords || t2.addKeywords || t2.delKeyword || t2.emphasize;
         if (ops.length && !dimsTouched) dimsEl.value = _baseDims;
         if (ops.length && !kwTouched) kwEl.value = _baseKw;
         if (kwTouched) {
